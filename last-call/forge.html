@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Forge · Last Call</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%94%A8%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Write low-poly props for Last Call in a few lines, check they are watertight, preview them at bouncer scale and export glTF.">
+<style>
+  :root { color-scheme: dark; --bg: #07060b; --panel: #120f1b; --line: rgba(255,255,255,.12); --ink: #f4efe6; --dim: #a8a1b8; --pink: #ff4fa0; --gold: #ffd23f; --ok: #5dffa5; --bad: #ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 "Arial Narrow", "Helvetica Neue", sans-serif; }
+  main { display: grid; grid-template-columns: minmax(340px, 38%) 1fr; height: 100vh; }
+  #left { display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--panel); min-height: 0; }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .03em; }
+  h1 b { color: var(--pink); }
+  header p { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  select, button { font: inherit; color: var(--ink); background: #1d1829; border: 1px solid var(--line); padding: 6px 10px; border-radius: 3px; }
+  button { cursor: pointer; }
+  button.go { background: var(--pink); color: #14060d; border-color: var(--pink); font-weight: 700; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  label.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #about { color: var(--dim); font-size: 13px; padding: 0 16px 8px; min-height: 1.4em; }
+  textarea { flex: 1; min-height: 220px; margin: 0; padding: 12px 16px; border: 0; border-top: 1px solid var(--line); resize: none; background: #0b0911; color: #e9e3f5; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; tab-size: 2; }
+  #out { margin: 0; max-height: 34%; overflow: auto; padding: 10px 16px; border-top: 1px solid var(--line); font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; color: var(--dim); }
+  #out .ok { color: var(--ok); } #out .bad { color: var(--bad); } #out .warn { color: var(--gold); }
+  #view { position: relative; min-height: 0; }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hint { position: absolute; left: 12px; bottom: 10px; color: var(--dim); font-size: 12px; pointer-events: none; }
+  #badge { position: absolute; right: 12px; top: 10px; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); background: rgba(18,15,27,.85); }
+  a { color: var(--gold); }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; grid-template-rows: 46vh auto; height: auto; }
+    #view { order: -1; height: 46vh; }
+    #left { border-right: 0; }
+    textarea { min-height: 300px; }
+    #out { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section id="left" aria-label="Prop script">
+    <header>
+      <h1>Prop <b>Forge</b></h1>
+      <p>Write a prop in a few lines, check it is watertight, see it next to a bouncer, take it into <a href="./">Last Call</a>.</p>
+    </header>
+    <div class="bar">
+      <label class="sr" for="pick">Prop</label>
+      <select id="pick"></select>
+      <button class="go" id="run" title="Ctrl+Enter">Forge</button>
+      <button id="lint">Lint</button>
+      <button id="glb">Export .glb</button>
+      <button id="spec" title="Copy the language reference for an agent">Copy spec</button>
+    </div>
+    <div id="about"></div>
+    <label class="sr" for="code">Prop script</label>
+    <textarea id="code" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+    <pre id="out" aria-live="polite"></pre>
+  </section>
+  <section id="view" aria-label="3D preview">
+    <div id="badge">—</div>
+    <div id="hint">Drag to orbit · wheel or pinch to zoom · the grey figure is 1.8 m</div>
+  </section>
+</main>
+<script src="js/vendor/three.min.js"></script>
+<script src="js/forge/forge.js"></script>
+<script src="js/forge/props.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const PROPS = window.LC_PROPS;
+  // one session for the page; agents driving a browser can call window.forge.eval / inspect / tx / export
+  const forge = (window.forge = PropForge.create());
+  let current = null;
+
+  /* ---------- three.js preview ---------- */
+  const view = $('view');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  view.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#0d0a14');
+  scene.fog = new THREE.Fog('#0d0a14', 8, 20);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.005, 60);
+  scene.add(new THREE.HemisphereLight('#c9b8ff', '#2a1424', 0.75));
+  const key = new THREE.DirectionalLight('#ffe7c4', 0.9); key.position.set(2, 4, 3); scene.add(key);
+  const rim = new THREE.DirectionalLight('#ff4fa0', 0.6); rim.position.set(-3, 2, -2); scene.add(rim);
+  const grid = new THREE.GridHelper(6, 24, '#3b2f55', '#221b33'); scene.add(grid);
+  // scale reference: a 1.8 m figure standing beside the prop
+  const fig = new THREE.Group();
+  const figMat = new THREE.MeshLambertMaterial({ color: '#4a4558' });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 1.2, 10), figMat); body.position.y = 0.95; fig.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), figMat); head.position.y = 1.67; fig.add(head);
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.4, 8), figMat); leg.position.set(s * 0.09, 0.2, 0); fig.add(leg); }
+  scene.add(fig);
+  let propGroup = new THREE.Group(); scene.add(propGroup);
+  const lin = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+  const orbit = { yaw: 0.7, pitch: 0.35, dist: 2.4, tx: 0, ty: 0.5 };
+
+  function show() {
+    scene.remove(propGroup);
+    propGroup.traverse((o) => o.geometry && o.geometry.dispose());
+    propGroup = new THREE.Group();
+    const parts = forge.order.map((n) => forge.parts[n]);
+    const lit = { p: [], n: [], c: [], r: [] }, glow = { p: [], n: [], c: [], r: [] };
+    const I = new THREE.Matrix4().elements;
+    PropForge.toBuilders(parts, lit, glow, I, 0, lin);
+    for (const [gb, mat] of [[lit, new THREE.MeshLambertMaterial({ vertexColors: true })], [glow, new THREE.MeshBasicMaterial({ vertexColors: true })]]) {
+      if (!gb.p.length) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(gb.p, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(gb.n, 3));
+      g.setAttribute('color', new THREE.Float32BufferAttribute(gb.c.map((x) => Math.min(x, 1.6)), 3));
+      propGroup.add(new THREE.Mesh(g, mat));
+    }
+    scene.add(propGroup);
+    // frame the prop; a 1.8 m figure stands beside anything big enough for it to mean something
+    const bb = new THREE.Box3().setFromObject(propGroup);
+    if (!bb.isEmpty()) {
+      const size = bb.getSize(new THREE.Vector3());
+      fig.visible = size.y >= 0.4;
+      fig.position.set(bb.max.x + 0.45, 0, (bb.min.z + bb.max.z) / 2);
+      const box = bb.clone();
+      if (fig.visible) box.union(new THREE.Box3().setFromObject(fig));
+      const fs = box.getSize(new THREE.Vector3());
+      orbit.tx = (box.min.x + box.max.x) / 2; orbit.ty = fs.y * 0.45;
+      orbit.dist = Math.max(0.35, Math.max(fs.x, fs.y, fs.z) * 1.9 + 0.15);
+      $('hint').textContent = 'Drag to orbit · wheel or pinch to zoom · ' + (fig.visible ? 'the grey figure is 1.8 m' : 'grid squares are 25 cm');
+    }
+    draw();
+  }
+  function draw() {
+    const w = view.clientWidth, h = view.clientHeight;
+    if (renderer.domElement.width !== Math.floor(w * renderer.getPixelRatio())) renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
+    const cp = Math.cos(orbit.pitch);
+    camera.position.set(orbit.tx + Math.cos(orbit.yaw) * cp * orbit.dist, orbit.ty + Math.sin(orbit.pitch) * orbit.dist, Math.sin(orbit.yaw) * cp * orbit.dist);
+    camera.lookAt(orbit.tx, orbit.ty, 0);
+    renderer.render(scene, camera);
+  }
+  new ResizeObserver(draw).observe(view);
+  // pointer orbit + pinch / wheel zoom
+  const pts = new Map(); let pinch = 0;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); });
+  el.addEventListener('pointerup', (e) => { pts.delete(e.pointerId); pinch = 0; });
+  el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch = 0; });
+  el.addEventListener('pointermove', (e) => {
+    const p = pts.get(e.pointerId); if (!p) return;
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) orbit.dist = Math.min(12, Math.max(0.5, orbit.dist * (pinch / d)));
+      pinch = d;
+    } else {
+      orbit.yaw += (e.clientX - p[0]) * 0.008;
+      orbit.pitch = Math.min(1.4, Math.max(-0.1, orbit.pitch + (e.clientY - p[1]) * 0.006));
+    }
+    pts.set(e.pointerId, [e.clientX, e.clientY]); draw();
+  });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); orbit.dist = Math.min(12, Math.max(0.5, orbit.dist * (e.deltaY > 0 ? 1.1 : 0.9))); draw(); }, { passive: false });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let idle = 0;
+    el.addEventListener('pointerdown', () => (idle = performance.now() + 6000));
+    (function spin() { if (performance.now() > idle && !pts.size && !document.hidden) { orbit.yaw += 0.0025; draw(); } requestAnimationFrame(spin); })();
+  }
+
+  /* ---------- editor ---------- */
+  function print(text) {
+    const out = $('out'); out.textContent = '';
+    for (const l of text.split('\n')) {
+      const s = document.createElement('div');
+      s.className = /^(OK|FITS|lint: clean)/.test(l) ? 'ok' : /^(ERR|OPEN|FLOATING|INSIDE_OUT|NO_FIT|OVER_BUDGET)/.test(l) ? 'bad' : /^(warn|THIN)/.test(l) ? 'warn' : '';
+      s.textContent = l; out.appendChild(s);
+    }
+  }
+  function run() {
+    forge.tx({ action: 'reset' });
+    const r = forge.eval($('code').value);
+    let text = r.text;
+    if (r.ok) text += '\n' + forge.inspect({ lint: true, fit: current && current.fit }).text;
+    print(text);
+    $('badge').textContent = r.ok ? `${r.tris} tris · ${r.parts.length} parts · ${r.ms.toFixed(1)} ms` : 'error, nothing changed';
+    $('badge').style.borderColor = r.ok ? 'var(--ok)' : 'var(--bad)';
+    if (r.ok) show();
+    return r;
+  }
+  function load(name) {
+    current = PROPS[name];
+    $('code').value = current.src;
+    $('about').textContent = current.about + (current.fit ? ` · footprint ${current.fit.join(' × ')} m` : '');
+    history.replaceState(null, '', '#' + name);
+    run();
+  }
+  for (const k of Object.keys(PROPS)) { const o = document.createElement('option'); o.value = k; o.textContent = k.replace('_', ' '); $('pick').appendChild(o); }
+  $('pick').addEventListener('change', (e) => load(e.target.value));
+  $('run').addEventListener('click', run);
+  $('lint').addEventListener('click', () => print(forge.inspect({ lint: true, fit: current && current.fit }).text + '\n' + forge.inspect({}).text));
+  $('code').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  });
+  $('glb').addEventListener('click', () => {
+    const r = forge.export({ format: 'glb' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([r.bytes], { type: 'model/gltf-binary' }));
+    a.download = ($('pick').value || 'prop') + '.glb'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $('spec').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(PropForge.SPEC); $('spec').textContent = 'Copied'; } catch { print(PropForge.SPEC); }
+    setTimeout(() => ($('spec').textContent = 'Copy spec'), 1500);
+  });
+  const start = location.hash.slice(1);
+  $('pick').value = PROPS[start] ? start : 'stanchion';
+  load($('pick').value);
+  window.forgeReady = true;
+})();
+</script>
+</body>
+</html>

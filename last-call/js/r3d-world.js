@@ -420,6 +420,25 @@
   function P(kind, x, y, z, sx, sy, sz, col, room, ry = 0, rx = 0, rz = 0, seg) { S_LIT.add(R3.prim(kind, seg), R3.mtx(x, y, z, sx, sy, sz, ry, rx, rz), C(col), room); }
   function PE(kind, x, y, z, sx, sy, sz, col, k, room, ry = 0, rx = 0, rz = 0) { const c = C(col).clone().multiplyScalar(k || 1); S_EM.add(R3.prim(kind), R3.mtx(x, y, z, sx, sy, sz, ry, rx, rz), c, room); }
 
+  /* ---------------- Prop Forge props (js/forge) ---------------- */
+  // Props written as Prop Forge scripts (js/forge/props.js), compiled once at load and merged into
+  // the same static builders as the hand-placed furniture. ?forge=0 shows the old primitive props.
+  const FORGE_ON = !!(window.PropForge && window.LC_PROPS) && !/[?&]forge=0\b/.test(location.search);
+  LC.Forge = { on: FORGE_ON, stats: { props: {}, placed: 0, tris: 0, ms: 0 } };
+  const forged = {};
+  function forge(name) {
+    if (!forged[name]) {
+      const c = (forged[name] = window.PropForge.compile(window.LC_PROPS[name].src));
+      LC.Forge.stats.props[name] = { tris: c.tris, parts: c.names.length, ms: +c.ms.toFixed(2) };
+      LC.Forge.stats.ms += c.ms;
+    }
+    return forged[name];
+  }
+  function placeForged(name, x, y, z, ry, room) {
+    const n = window.PropForge.toBuilders(forge(name).parts, S_LIT, S_EM, R3.mtx(x, y, z, 1, 1, 1, ry || 0).elements, room, C);
+    LC.Forge.stats.placed++; LC.Forge.stats.tris += n;
+  }
+
   function furniture(f) {
     const b = F3(f), r = b.room, y = b.y;
     const { x0, x1, z0, z1, cx, cz, w, d } = b;
@@ -498,6 +517,7 @@
         B(x0, y + 0.02, z1 - 0.06, x1, y + 0.14, z1 - 0.02, '#1a1410', r);
         // brass foot rail
         P('cyl', cx, y + 0.22, z1 + 0.12, 0.05, w, 0.05, '#c8a040', r, 0, 0, Math.PI / 2, 8);
+        if (FORGE_ON && f.kind === 'counter') [0.16, 0.41, 0.44, 0.69, 0.9].forEach((k, i) => placeForged('cocktail', x0 + k * w, y + 1.05, cz + (i % 2 ? 0.12 : -0.05), i * 1.3, r));
         break;
       case 'pillar':
         B(x0, y, z0, x1, y + WH, z1, '#2a2332', r);
@@ -595,7 +615,9 @@
         break;
       case 'atm': B(x0, y, z0, x1, y + 1.45, z1, '#34383e', r); E(x0 + 0.15, y + 1.05, z0 - 0.01, x1 - 0.15, y + 1.3, z0, '#6ab8ff', 1.1, r); break;
       case 'lava': P('cyl', cx, y + 0.1, cz, 0.22, 0.2, 0.22, '#2a2230', r); PE('sph', cx, y + 0.45, cz, 0.18, 0.5, 0.18, f.cx < 66 * T ? '#b85aff' : '#ff5ab0', 2.2, r); break;
-      case 'podium': B(x0, y, z0, x1, y + 1.05, z1, '#3a2418', r); B(x0 - 0.03, y + 1.05, z0 - 0.03, x1 + 0.03, y + 1.1, z1 + 0.03, '#4a3020', r); PE('sph', x1 - 0.12, y + 1.25, z0 + 0.12, 0.08, 0.08, 0.08, '#ffe0a0', 3, r); break;
+      case 'podium': B(x0, y, z0, x1, y + 1.05, z1, '#3a2418', r); B(x0 - 0.03, y + 1.05, z0 - 0.03, x1 + 0.03, y + 1.1, z1 + 0.03, '#4a3020', r); PE('sph', x1 - 0.12, y + 1.25, z0 + 0.12, 0.08, 0.08, 0.08, '#ffe0a0', 3, r);
+        if (FORGE_ON) placeForged('id_scanner', cx - 0.08, y + 1.1, cz, 0, r);
+        break;
       case 'lamp':
         P('cyl', cx, y + 2.6, cz, 0.12, 5.2, 0.12, '#3a3c42', r, 0, 0, 0, 8);
         B(cx, y + 5.1, cz - 0.05, cx + 1.2, y + 5.2, cz + 0.05, '#3a3c42', r);
@@ -767,7 +789,13 @@
     const ty = C('#ffd23f').clone().multiplyScalar(0.55);
     for (let x = 41; x < 53; x += 0.6) { e.box(x, 0.005, 55.4, x + 0.35, 0.01, 55.47, ty, out); e.box(x, 0.005, 58.73, x + 0.35, 0.01, 58.8, ty, out); }
     // queue stanchions along the line
-    for (let x = 22; x <= 44; x += 2.2) {
+    if (FORGE_ON) {
+      for (let x = 22; x <= 44; x += 2.2) {
+        placeForged('stanchion', x, 0, 49.9, 0, out);
+        if (x < 44) placeForged('velvet_rope', x + 1.1, 0, 49.9, 0, out);
+      }
+      placeForged('aframe_sign', 41.2, 0, 49.0, 0.3, out);
+    } else for (let x = 22; x <= 44; x += 2.2) {
       g.add(R3.prim('cyl'), R3.mtx(x, 0.45, 49.9, 0.06, 0.9, 0.06), C('#d9b04a'), out);
       g.add(R3.prim('cyl'), R3.mtx(x, 0.02, 49.9, 0.28, 0.04, 0.28), C('#d9b04a'), out);
       if (x < 44) g.add(R3.prim('cyl'), R3.mtx(x + 1.1, 0.78, 49.9, 0.05, 2.2, 0.05, 0, 0, Math.PI / 2), C('#8a0f2a'), out);
