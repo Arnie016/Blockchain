@@ -1,0 +1,2379 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Yellow Room Lithography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Azeret+Mono:wght@400;500;600&family=Michroma&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --room: #12110b;
+  --bay: #1a1810;
+  --bay-2: #232016;
+  --well: #0c0b07;
+  --rule: #342f20;
+  --rule-2: #4a4330;
+  --ink: #efe7c9;
+  --ink-2: #bdb18d;
+  --ink-3: #8a8062;
+  --safelight: #f4b41a;
+  --safelight-2: #ffcf57;
+  --safelight-ink: #1c1504;
+  --uv: #9a82ff;
+  --good: #0ca30c;
+  --warn: #fab219;
+  --bad: #d03b3b;
+  --display: 'Michroma', 'Eurostile', 'Microgramma', 'Arial Black', sans-serif;
+  --ui: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--room); }
+body { color: var(--ink); font: 14px/1.45 var(--ui); -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--safelight); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.dim { color: var(--ink-3); }
+
+.app { max-width: 1580px; margin-inline: auto; padding-inline: 16px; padding-block: 14px 28px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- top bar ---------- */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; padding-block-end: 12px; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+.reticle { width: 30px; height: 30px; flex: none; position: relative; border: 1.5px solid var(--safelight); border-radius: 2px; box-shadow: 0 0 22px -6px rgba(244, 180, 26, .7), inset 0 0 0 4px var(--room), inset 0 0 0 5px rgba(244, 180, 26, .35); }
+.reticle::before, .reticle::after { content: ''; position: absolute; background: var(--safelight); }
+.reticle::before { left: 50%; top: 5px; bottom: 5px; width: 1.5px; transform: translateX(-50%); }
+.reticle::after { top: 50%; left: 5px; right: 5px; height: 1.5px; transform: translateY(-50%); }
+h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; }
+.brand p { margin: 2px 0 0; color: var(--ink-3); font-size: 12.5px; }
+.tape { display: flex; align-items: center; gap: 10px; }
+.tape label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+select { background: var(--bay-2); border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 30px 6px 10px; appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%; background-size: 5px 5px; background-repeat: no-repeat; cursor: pointer; max-width: 100%; }
+.gpu-chip { display: inline-flex; align-items: center; gap: 7px; font: 11px var(--mono); color: var(--ink-2); border: 1px solid var(--rule-2); border-radius: 999px; padding: 4px 10px; max-width: 100%; }
+.gpu-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.gpu-chip[data-state="ok"] .dot { background: var(--good); box-shadow: 0 0 8px var(--good); }
+.gpu-chip[data-state="err"] .dot { background: var(--bad); }
+.gpu-chip span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- layout ---------- */
+.main { display: grid; gap: 14px; grid-template-columns: 272px minmax(0, 1fr) 336px; grid-template-areas: "left stage right"; align-items: start; }
+.col-left { grid-area: left; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.col-stage { grid-area: stage; min-width: 0; }
+.col-right { grid-area: right; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 1260px) { .main { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "stage right" "left right"; } .col-left { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "right" "left"; } }
+
+.panel { background: var(--bay); border: 1px solid var(--rule); border-radius: 6px; min-width: 0; }
+.panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px 9px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.panel-h .mono { font-size: 11px; color: var(--ink-2); text-align: right; }
+
+/* ---------- stage column ---------- */
+.bench { width: 100%; max-width: max(520px, 76vh); margin-inline: auto; display: flex; flex-direction: column; gap: 10px; }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--bay); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.flow button { appearance: none; background: transparent; border: 0; border-right: 1px solid var(--rule); padding: 9px 10px 9px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; min-width: 0; position: relative; color: var(--ink-2); }
+.flow button:last-child { border-right: 0; }
+.flow button:hover { background: var(--bay-2); }
+.flow .n { font: 10.5px var(--mono); color: var(--ink-3); }
+.flow .t { font-family: var(--display); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow .s { font: 10.5px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.flow button[aria-selected="true"] { background: var(--bay-2); }
+.flow button[aria-selected="true"] .n { color: var(--safelight); }
+.flow button[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--safelight); }
+@media (max-width: 560px) { .flow .s { display: none; } .flow button { padding: 8px 6px; } .flow .t { font-size: 9px; letter-spacing: .03em; } }
+
+.viewport { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 100%; background: var(--well); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.viewport[data-view="3d"] canvas { cursor: grab; }
+.viewport[data-view="3d"] canvas:active { cursor: grabbing; }
+.ov { position: absolute; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.ov > * { pointer-events: auto; }
+.ov-tl { left: 10px; top: 10px; flex-wrap: wrap; right: 120px; }
+.ov-tr { right: 10px; top: 10px; }
+.ov-bl { left: 10px; bottom: 10px; right: 130px; }
+.ov-br { right: 10px; bottom: 10px; flex-direction: column; align-items: flex-end; gap: 4px; }
+.chip { font: 11px var(--mono); color: var(--ink); background: rgba(12, 11, 7, .78); border: 1px solid rgba(239, 231, 201, .12); border-radius: 4px; padding: 4px 8px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); white-space: nowrap; }
+.chip b { color: var(--safelight); font-weight: 500; }
+.chip.readout { white-space: normal; max-width: 100%; }
+.chip button { background: none; border: 0; color: var(--safelight); padding: 0 0 0 8px; cursor: pointer; font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.seg { display: inline-flex; background: rgba(12, 11, 7, .78); border: 1px solid rgba(239, 231, 201, .14); border-radius: 4px; padding: 2px; backdrop-filter: blur(4px); }
+.seg button { background: none; border: 0; border-radius: 3px; padding: 4px 10px; font: 11px var(--mono); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--safelight); color: var(--safelight-ink); }
+.seg button:disabled { opacity: .35; cursor: not-allowed; }
+.scalebar { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 10.5px var(--mono); color: var(--ink); text-shadow: 0 1px 2px #000; }
+.scalebar i { display: block; height: 5px; border: 1.5px solid var(--ink); border-top: 0; }
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(154, 130, 255, .65), rgba(154, 130, 255, .12) 55%, rgba(154, 130, 255, 0) 75%); mix-blend-mode: screen; }
+.flash.on { animation: flash 1.5s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.nogpu { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 28px; text-align: center; background: repeating-linear-gradient(135deg, rgba(244, 180, 26, .04) 0 10px, transparent 10px 20px), var(--well); }
+.nogpu h3 { font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; color: var(--safelight); }
+.nogpu p { margin: 0 auto; max-width: 42ch; color: var(--ink-2); }
+
+.xsec { position: relative; height: 184px; background: var(--bay); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.xsec canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.note { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.note h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.note p { margin: 0; color: var(--ink-2); max-width: 70ch; text-wrap: pretty; }
+.note-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.btn { appearance: none; background: var(--bay-2); border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 10px; font-size: 12.5px; color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.btn:hover { border-color: var(--ink-3); }
+.btn[aria-pressed="true"] { background: var(--safelight); color: var(--safelight-ink); border-color: var(--safelight); }
+.btn kbd { font: 10px var(--mono); color: inherit; opacity: .6; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.tools .sep { width: 1px; height: 20px; background: var(--rule-2); margin-inline: 4px; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
+.readouts div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.readouts dt { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.readouts dd { margin: 0; font: 13px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* ---------- right column ---------- */
+.score { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.score-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.fid { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.fid #fidNum { font-family: var(--display); font-size: 44px; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fid .of { font: 13px var(--mono); color: var(--ink-3); }
+.verdict { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 4px; font: 600 12px var(--ui); letter-spacing: .1em; text-transform: uppercase; border: 1px solid; white-space: nowrap; }
+.verdict[data-state="pass"] { color: var(--good); border-color: rgba(12, 163, 12, .55); background: rgba(12, 163, 12, .1); }
+.verdict[data-state="marginal"] { color: var(--warn); border-color: rgba(250, 178, 25, .5); background: rgba(250, 178, 25, .08); }
+.verdict[data-state="fail"] { color: #ec6a6a; border-color: rgba(208, 59, 59, .55); background: rgba(208, 59, 59, .1); }
+.verdict[data-state="idle"] { color: var(--ink-3); border-color: var(--rule-2); }
+.meter { position: relative; height: 8px; background: var(--well); border: 1px solid var(--rule); border-radius: 2px; }
+.meter-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #5a4213, var(--safelight)); transition: width .18s ease-out; }
+.meter-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.meter-scale { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--ink-3); margin-top: -6px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0; }
+.metrics div { min-width: 0; }
+.metrics dt { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+.metrics dd { margin: 2px 0 0; font: 13px var(--mono); font-variant-numeric: tabular-nums; }
+
+.ctl-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.ctl-body + .panel-h { border-top: 1px solid var(--rule); }
+.field { display: flex; flex-direction: column; gap: 7px; }
+.lbl-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.lbl-row label, .field .lbl { font-size: 12.5px; color: var(--ink-2); }
+output { font: 12.5px var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+output small { color: var(--ink-3); font-size: 11px; }
+.illum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.illum button { appearance: none; background: var(--well); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: var(--ink-3); min-width: 0; }
+.illum button span { font: 9.5px var(--mono); color: var(--ink-2); white-space: nowrap; }
+.illum button[aria-checked="true"] { border-color: var(--uv); color: var(--uv); background: rgba(154, 130, 255, .08); }
+.illum button[aria-checked="true"] span { color: var(--ink); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.switch input { appearance: none; -webkit-appearance: none; width: 34px; height: 18px; border-radius: 9px; background: var(--well); border: 1px solid var(--rule-2); position: relative; cursor: pointer; flex: none; margin: 0; }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); transition: transform .15s; }
+.switch input:checked { background: rgba(244, 180, 26, .18); border-color: var(--safelight); }
+.switch input:checked::after { transform: translateX(16px); background: var(--safelight); }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 20px; background: transparent; margin: 0; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--rule-2), var(--rule-2)); border-radius: 2px; }
+input[type="range"]::-moz-range-track { height: 4px; background: var(--rule-2); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 18px; margin-top: -7px; background: var(--safelight); border: 2px solid var(--well); border-radius: 3px; box-shadow: 0 0 0 1px var(--safelight); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 16px; background: var(--safelight); border: 2px solid var(--well); border-radius: 3px; }
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(244, 180, 26, .45); }
+.range-scale { display: flex; justify-content: space-between; font: 10px var(--mono); color: var(--ink-3); margin-top: -4px; }
+
+.fem-wrap, .wafer-wrap { position: relative; }
+#fem { display: block; width: 100%; height: 214px; cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 0 14px 12px; font: 10.5px var(--mono); color: var(--ink-2); }
+.legend .ramp { width: 70px; height: 8px; border-radius: 1px; background: linear-gradient(90deg, #2b2517, #5a4213, #8f6511, #c98f14, #ffd166); }
+.legend .key { display: inline-flex; align-items: center; gap: 6px; }
+.legend .box { width: 12px; height: 9px; border: 1.5px solid var(--ink); }
+.legend .ring { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; }
+.tip { position: absolute; z-index: 5; pointer-events: none; font: 11px/1.4 var(--mono); background: var(--well); border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 8px; color: var(--ink); white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
+.gpu-stats { padding: 10px 14px; font: 10.5px/1.6 var(--mono); color: var(--ink-3); border-top: 1px solid var(--rule); }
+.gpu-stats b { color: var(--ink-2); font-weight: 500; }
+
+/* ---------- left column ---------- */
+.brief-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.brief-body h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; text-wrap: balance; }
+.brief-body p { margin: 0; color: var(--ink-2); }
+.spec { margin: 0; display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--rule-2); padding-top: 10px; }
+.spec div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+.spec dt { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; padding-top: 2px; }
+.spec dd { margin: 0; font: 12px var(--mono); color: var(--ink); }
+details { border-top: 1px dashed var(--rule-2); padding-top: 10px; }
+summary { cursor: pointer; color: var(--safelight); font-size: 12.5px; }
+details p { margin-top: 8px !important; font-size: 13px; }
+.cleared { font: 600 11px var(--ui); letter-spacing: .1em; text-transform: uppercase; color: var(--good); }
+
+#wafer { display: block; width: 100%; aspect-ratio: 1 / 1; max-width: 100%; cursor: pointer; }
+.lot-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.yield-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big { font-size: 22px; line-height: 1.15; margin-top: 2px; }
+.primary { appearance: none; border: 0; border-radius: 5px; padding: 11px 14px; background: var(--safelight); color: var(--safelight-ink); font-family: var(--display); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .3), 0 8px 24px -10px rgba(244, 180, 26, .6); }
+.primary:hover { background: var(--safelight-2); }
+.primary:disabled { opacity: .5; cursor: progress; }
+.primary .uvdot { width: 8px; height: 8px; border-radius: 50%; background: #3a2a9c; box-shadow: 0 0 0 2px rgba(58, 42, 156, .3); }
+.lot-msg { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.lot-msg[data-state="win"] { color: var(--ink); }
+.lot-msg[data-state="win"] strong { color: var(--good); }
+.lot-msg[data-state="lose"] strong { color: #ec6a6a; }
+.lot-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- watch mode ---------- */
+.mode button { padding: 5px 14px; font-size: 12px; }
+.app[data-mode="tour"] .col-left, .app[data-mode="tour"] .col-right, .app[data-mode="tour"] .xsec, .app[data-mode="tour"] .note, .app[data-mode="tour"] .tape, .app[data-mode="tour"] .ov-bl, .app[data-mode="tour"] .ov-tr, .app[data-mode="tour"] .ov-br { display: none; }
+.app[data-mode="tour"] .main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage"; }
+.app[data-mode="tour"] .bench { max-width: max(360px, min(940px, 80vh)); }
+.app[data-playing="true"] .flow { pointer-events: none; }
+.tour-card { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 45%, rgba(12, 11, 7, .5), rgba(12, 11, 7, .9)); }
+.tour-card > div { max-width: 46ch; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.tour-card h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(18px, 3.2vw, 28px); letter-spacing: .06em; text-transform: uppercase; text-wrap: balance; }
+.tour-card p { margin: 0; color: var(--ink-2); font-size: 15px; text-wrap: pretty; }
+.tour-card .primary { font-size: 14px; padding: 14px 30px; }
+.tour-card .linkish { background: none; border: 0; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: 13px; }
+.tour-card .big-fid { font-family: var(--display); font-size: clamp(44px, 9vw, 72px); line-height: 1; color: var(--safelight); font-variant-numeric: tabular-nums; }
+.tour-card .big-fid small { font-size: .3em; color: var(--ink-3); }
+.tour-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.caption { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; background: rgba(12, 11, 7, .86); border: 1px solid rgba(239, 231, 201, .14); border-radius: 6px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.caption .cap-step { font: 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--safelight); }
+.caption h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.caption p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 72ch; }
+.cap-bar { height: 3px; background: var(--rule); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.cap-bar i { display: block; height: 100%; width: 0; background: var(--safelight); }
+
+/* ---------- guide ---------- */
+.guide { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(8, 7, 4, .78); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.guide-box { width: min(920px, 100%); max-height: calc(100% - 8px); overflow: auto; background: var(--bay); border: 1px solid var(--rule-2); border-radius: 8px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); display: flex; flex-direction: column; }
+.guide-head, .guide-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.guide-head { border-bottom: 1px solid var(--rule); }
+.guide-foot { border-top: 1px solid var(--rule); flex-wrap: wrap; }
+.guide-foot > div:last-child { display: flex; gap: 8px; }
+.guide .x { background: none; border: 1px solid var(--rule-2); border-radius: 4px; color: var(--ink-2); width: 30px; height: 30px; cursor: pointer; }
+.guide-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; padding: 18px 20px; align-items: center; }
+@media (max-width: 720px) { .guide-body { grid-template-columns: minmax(0, 1fr); } }
+.guide-fig { background: var(--well); border: 1px solid var(--rule); border-radius: 6px; aspect-ratio: 400 / 280; }
+.guide-fig svg { display: block; width: 100%; height: 100%; }
+.guide-text { display: flex; flex-direction: column; gap: 10px; }
+.guide-text h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; text-wrap: balance; }
+.guide-text p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.guide-text ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.guide-text li { font-size: 13.5px; color: var(--ink); padding: 8px 10px 8px 12px; border: 1px solid var(--rule); border-radius: 5px; background: var(--bay-2); }
+.guide-text li b { color: var(--safelight); font-weight: 600; }
+.dots { display: flex; gap: 6px; }
+.dots button { width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; background: var(--rule-2); cursor: pointer; }
+.dots button[aria-current="true"] { background: var(--safelight); }
+.g-t { font: 10px var(--mono); fill: var(--ink-2); }
+.g-t.hi { fill: var(--ink); }
+.g-ray { fill: none; stroke: var(--uv); stroke-width: 2; stroke-dasharray: 5 7; animation: g-flow .9s linear infinite; }
+.g-ray.thin { stroke-width: 1.2; opacity: .8; }
+.g-si { fill: #3a3d46; } .g-film { fill: #4d5fa8; } .g-res { fill: #e0962a; } .g-chrome { fill: #9a9ca3; } .g-quartz { fill: #1f3340; stroke: #3d5b6e; }
+.g-latent { fill: #7b5ce0; animation: g-expose 3.4s ease-in-out infinite; }
+.g-dissolve { transform-box: fill-box; transform-origin: 50% 100%; animation: g-dissolve 3.6s ease-in-out infinite; }
+.g-etch { transform-box: fill-box; transform-origin: 50% 100%; animation: g-dissolve 3.6s ease-in-out infinite; animation-delay: .4s; }
+.g-drop { fill: #7fb2d9; animation: g-drop 1.5s linear infinite; }
+.g-ion { stroke: #ff8f5a; stroke-width: 2; stroke-dasharray: 3 9; fill: none; animation: g-flow .5s linear infinite; }
+.g-beam { animation: g-scan 3.2s ease-in-out infinite alternate; }
+.g-pulse { animation: g-pulse 1.4s ease-in-out infinite; }
+.g-stage { animation: g-slide 4s ease-in-out infinite alternate; }
+@keyframes g-flow { to { stroke-dashoffset: -24; } }
+@keyframes g-expose { 0%, 15% { fill-opacity: 0; } 55%, 85% { fill-opacity: .9; } 100% { fill-opacity: 0; } }
+@keyframes g-dissolve { 0%, 15% { transform: scaleY(1); } 60%, 88% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+@keyframes g-drop { 0% { transform: translateY(-14px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+@keyframes g-scan { from { transform: translateX(0); } to { transform: translateX(250px); } }
+@keyframes g-pulse { 50% { opacity: .35; } }
+@keyframes g-slide { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+@media (prefers-reduced-motion: reduce) { .guide svg * { animation: none !important; } }
+
+/* ---------- friendlier lab ---------- */
+.hint { margin: -2px 0 0; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font: 11px var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule-2); color: var(--ink-2); white-space: nowrap; }
+.pill[data-s="ok"] { color: #4cc64c; border-color: rgba(12, 163, 12, .5); }
+.pill[data-s="warn"] { color: var(--warn); border-color: rgba(250, 178, 25, .45); }
+.pill[data-s="bad"] { color: #ec6a6a; border-color: rgba(208, 59, 59, .5); }
+.aid-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.coach { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 5px; background: var(--bay-2); border: 1px solid var(--rule-2); font-size: 13.5px; line-height: 1.45; }
+.coach b { color: var(--safelight); font-weight: 600; flex: none; }
+.score-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.legend-chip { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: flex-end; max-width: 330px; white-space: normal; }
+.legend-chip span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-chip i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+.guide-btn { font-size: 12.5px; }
+
+footer { color: var(--ink-3); font-size: 12px; border-top: 1px solid var(--rule); padding-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
+footer p { margin: 0; max-width: 90ch; }
+@media (prefers-reduced-motion: reduce) { .flash.on { animation: none; } .meter-fill { transition: none; } }
+</style>
+
+<div class="app" data-mode="tour">
+  <header class="topbar">
+    <div class="brand">
+      <div class="reticle" aria-hidden="true"></div>
+      <div>
+        <h1>Yellow Room Lithography</h1>
+        <p>Pattern a wafer from reticle to SEM. Every step runs as WebGPU compute.</p>
+      </div>
+    </div>
+    <button class="btn guide-btn" type="button" id="guideBtn">How it works</button>
+    <div class="seg mode" role="group" aria-label="Mode"><button type="button" id="modeWatch" aria-pressed="true">Watch</button><button type="button" id="modeLab" aria-pressed="false">Lab</button></div>
+    <div class="tape">
+      <label for="levelSel">Tape-out</label>
+      <select id="levelSel"></select>
+    </div>
+    <div class="gpu-chip" id="gpuChip" data-state="wait"><span class="dot"></span><span id="gpuText">Starting WebGPU…</span></div>
+  </header>
+
+  <main class="main">
+    <!-- LEFT: brief + lot -->
+    <div class="col-left">
+      <section class="panel" aria-labelledby="lvName">
+        <div class="panel-h"><span class="eyebrow">Tape-out <span id="lvNum">01</span></span><span class="cleared" id="lvCleared" hidden>✓ Cleared</span></div>
+        <div class="brief-body">
+          <h2 id="lvName">Gate lines</h2>
+          <p id="lvBlurb"></p>
+          <dl class="spec">
+            <div><dt>Scanner</dt><dd id="lvTool"></dd></div>
+            <div><dt>Target</dt><dd id="lvTarget"></dd></div>
+            <div><dt>Die passes</dt><dd id="lvPass"></dd></div>
+            <div><dt>Lot goal</dt><dd id="lvGoal"></dd></div>
+          </dl>
+          <details id="hintBox"><summary>Process engineer's hint</summary><p id="lvHint"></p></details>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Wafer lot">
+        <div class="panel-h"><span class="eyebrow">Lot LX-0417</span><span class="mono">Wafer <b id="waferNo">00</b> / 25</span></div>
+        <div class="wafer-wrap"><canvas id="wafer" aria-label="Wafer map: each square is one die, colored by pass or fail after exposure"></canvas><div class="tip" id="waferTip" hidden></div></div>
+        <div class="lot-body">
+          <div class="yield-row">
+            <div><div class="eyebrow">Last yield</div><div class="big mono" id="yieldNum">—</div></div>
+            <div><div class="eyebrow">Best yield</div><div class="big mono" id="bestNum">—</div></div>
+          </div>
+          <button class="primary" id="exposeBtn" type="button"><span class="uvdot"></span>Expose wafer</button>
+          <p class="lot-msg" id="lotMsg">Each exposure uses one wafer from the 25-wafer lot. Dies across the wafer see small focus and dose shifts, so a setting with margin beats a lucky peak.</p>
+          <div class="lot-actions" id="lotActions"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CENTER: process flow + viewport -->
+    <div class="col-stage">
+      <div class="bench">
+        <nav class="flow" id="flow" role="tablist" aria-label="Process steps"></nav>
+        <div class="viewport" id="viewport" data-view="plan">
+          <canvas id="gpu" aria-label="Simulation viewport"></canvas>
+          <div class="flash" id="flash"></div>
+          <div class="ov ov-tl" id="ovTL"><span class="chip" id="stageChip">MASK · plan view</span></div>
+          <div class="ov ov-tr"><div class="seg" role="group" aria-label="View"><button type="button" id="viewPlan" aria-pressed="true">Plan</button><button type="button" id="view3d" aria-pressed="false">3D</button></div></div>
+          <div class="ov ov-bl"><span class="chip readout" id="readout">Hover the field to read values</span></div>
+          <div class="ov ov-br"><div class="chip legend-chip" id="vpLegend"></div><div class="scalebar" id="scalebar"><span>500 nm</span><i></i></div></div>
+          <div class="tour-card" id="tourStart"><div>
+            <div class="eyebrow">Guided run · about 30 seconds</div>
+            <h2>Watch a chip get printed</h2>
+            <p>Follow one pattern from mask to finished nanostructures on a High-NA EUV scanner, the newest generation of chipmaking machine. Just press start.</p>
+            <button class="primary" type="button" id="tourGo"><span class="uvdot"></span>Start</button>
+            <button class="linkish" type="button" id="tourGuide">New to chipmaking? Read the 1-minute guide</button>
+            <button class="linkish" type="button" id="tourToLab">or open the full lab controls</button>
+          </div></div>
+          <div class="caption" id="tourCap" hidden>
+            <div class="cap-step" id="capStep"></div>
+            <h3 id="capTitle"></h3>
+            <p id="capText"></p>
+            <div class="cap-bar"><i id="capBar"></i></div>
+          </div>
+          <div class="tour-card" id="tourEnd" hidden><div>
+            <div class="eyebrow">Finished structures</div>
+            <div class="big-fid"><span id="endFid">—</span><small> / 100</small></div>
+            <p id="endText"></p>
+            <div class="tour-actions"><button class="primary" type="button" id="tourAgain">Watch again</button><button class="btn" type="button" id="tourLab">Play the lab game</button><button class="btn" type="button" id="tourGuide2">How it works</button></div>
+          </div></div>
+          <div class="nogpu" id="nogpu" hidden><div><h3>WebGPU is not available</h3><p id="nogpuText">This simulator runs every step as WebGPU compute shaders. Open it in Chrome or Edge 113+, Safari 26+, or Firefox 141+ on Windows with hardware acceleration on.</p></div></div>
+        </div>
+        <div class="xsec"><canvas id="xsec" aria-label="Cross-section along the dashed cut line"></canvas></div>
+        <section class="panel note" id="note">
+          <div class="note-head"><h2 id="noteTitle">Reticle</h2><span class="mono dim" id="noteMeta"></span></div>
+          <p id="noteText"></p>
+          <div class="tools" id="maskTools">
+            <button class="btn" type="button" id="toolPaint" aria-pressed="true">Paint chrome <kbd>B</kbd></button>
+            <button class="btn" type="button" id="toolErase" aria-pressed="false">Erase <kbd>E</kbd></button>
+            <button class="btn" type="button" id="brushSize" aria-pressed="false">Brush 1 × 1</button>
+            <span class="sep"></span>
+            <button class="btn" type="button" id="biasMinus" title="Shrink all chrome by one cell">Bias −32 nm</button>
+            <button class="btn" type="button" id="biasPlus" title="Grow all chrome by one cell">Bias +32 nm</button>
+            <span class="sep"></span>
+            <button class="btn" type="button" id="undoBtn">Undo <kbd>⌘Z</kbd></button>
+            <button class="btn" type="button" id="resetMask">Reset to target</button>
+            <button class="btn" type="button" id="clearMask">Clear</button>
+          </div>
+          <dl class="readouts" id="readouts"></dl>
+        </section>
+      </div>
+    </div>
+
+    <!-- RIGHT: score + controls + process window -->
+    <div class="col-right">
+      <section class="panel score" aria-live="polite">
+        <div class="score-top">
+          <div>
+            <div class="eyebrow">Die fidelity</div>
+            <div class="fid"><span id="fidNum">—</span><span class="of">/ 100</span></div>
+          </div>
+          <div class="verdict" id="verdict" data-state="idle"><span id="verdictIco">·</span><span id="verdictText">Waiting</span></div>
+        </div>
+        <div>
+          <div class="meter"><div class="meter-fill" id="fidBar"></div><div class="meter-tick" id="fidTick"></div></div>
+        </div>
+        <dl class="metrics">
+          <div><dt>Edge placement</dt><dd id="mEpe">—</dd></div>
+          <div><dt>CD at cut</dt><dd id="mCd">—</dd></div>
+          <div><dt>Defects</dt><dd id="mDef">—</dd></div>
+          <div><dt>Printed area</dt><dd id="mIou">—</dd></div>
+        </dl>
+        <div class="coach" id="coach"><b>Coach</b><span id="coachText">Working out the first result…</span></div>
+        <div class="score-actions"><button class="btn" type="button" id="autoTune">Auto-tune dose and focus</button><button class="btn" type="button" id="openGuide2">How it works</button></div>
+      </section>
+
+      <section class="panel" aria-label="Process controls">
+        <div class="panel-h"><span class="eyebrow">Scanner</span><span class="mono" id="toolTag"></span></div>
+        <div class="ctl-body">
+          <div class="field" id="toolField" hidden>
+            <label class="lbl" for="toolSel">Tool generation</label>
+            <select id="toolSel"></select>
+          </div>
+          <div class="field">
+            <div class="lbl" id="illumLbl">Illumination (pupil fill)</div>
+            <div class="illum" id="illum" role="radiogroup" aria-labelledby="illumLbl"></div>
+            <p class="hint">The shape of the light source. Conv suits most layouts; Dipole X sharpens tightly packed vertical lines.</p>
+          </div>
+          <div class="field">
+            <div class="lbl-row"><label for="dose">Exposure dose</label><output id="doseOut" for="dose"></output></div>
+            <input type="range" id="dose">
+            <div class="range-scale"><span id="doseMin"></span><span id="doseMax"></span></div>
+            <p class="hint">How much light hits the wafer. More light makes lines thinner and holes bigger.</p>
+            <div class="aid-row"><span class="pill" id="dosePill">—</span></div>
+          </div>
+          <div class="field">
+            <div class="lbl-row"><label for="focus">Focus offset</label><output id="focusOut" for="focus"></output></div>
+            <input type="range" id="focus">
+            <div class="range-scale"><span id="focusMin"></span><span>0</span><span id="focusMax"></span></div>
+            <p class="hint">Like focusing a camera. 0 is sharpest; far from 0 the image blurs and small shapes vanish.</p>
+            <div class="aid-row"><span class="pill" id="focusPill">—</span></div>
+          </div>
+        </div>
+        <div class="panel-h"><span class="eyebrow">Track · develop</span><span class="mono" id="eclearTag"></span></div>
+        <div class="ctl-body">
+          <div class="field">
+            <div class="lbl-row"><label for="tdev">Develop time (TMAH)</label><output id="tdevOut" for="tdev"></output></div>
+            <input type="range" id="tdev" min="20" max="120" step="1">
+            <p class="hint">How long the liquid developer works. Longer removes more resist.</p>
+          </div>
+          <label class="switch" for="barc">Bottom anti-reflective coat<input type="checkbox" id="barc" checked></label>
+          <p class="hint">Stops light bouncing back up. Turn it off to see ripples (standing waves) in the cross-section.</p>
+        </div>
+        <div class="panel-h"><span class="eyebrow">Plasma etch</span><span class="mono" id="endpointTag"></span></div>
+        <div class="ctl-body">
+          <div class="field">
+            <div class="lbl-row"><label for="tetch">Etch time</label><output id="tetchOut" for="tetch"></output></div>
+            <input type="range" id="tetch" step="0.5">
+            <p class="hint">A bit past the endpoint clears every opening; too long wears through the resist.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Process window">
+        <div class="panel-h"><span class="eyebrow">Process window</span><span class="mono" id="femMeta">focus × dose matrix</span></div>
+        <div class="fem-wrap"><canvas id="fem" aria-label="Focus-exposure matrix: fidelity for each dose and focus pair; click a cell to jump to it"></canvas><div class="tip" id="femTip" hidden></div></div>
+        <div class="legend">
+          <span class="key"><span>50</span><span class="ramp"></span><span>100</span></span>
+          <span class="key"><span class="box"></span>passes</span>
+          <span class="key"><span class="ring"></span>your setting</span>
+        </div>
+        <div class="gpu-stats" id="gpuStats">GPU timings appear after the first run.</div>
+      </section>
+    </div>
+  </main>
+
+  <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-box">
+      <div class="guide-head"><span class="eyebrow" id="guideStep"></span><button class="x" type="button" id="guideClose" aria-label="Close guide">✕</button></div>
+      <div class="guide-body">
+        <div class="guide-fig" id="guideFig"></div>
+        <div class="guide-text"><h2 id="guideTitle"></h2><p id="guideText"></p><ul id="guideTips"></ul></div>
+      </div>
+      <div class="guide-foot"><div class="dots" id="guideDots"></div><div><button class="btn" type="button" id="guidePrev">Back</button><button class="primary" type="button" id="guideNext">Next</button></div></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Educational model, not a fab recipe. Scalar Abbe imaging with a defocused pupil, Dill/Mack-style resist dissolution, and a height-field etch, all simplified for play. Real processes involve far more physics and calibration.</p>
+    <p class="mono">256 × 256 field · 8 nm pixels · 2.048 µm</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================================
+   Constants and data
+   ========================================================================= */
+const N = 256, NN = N * N, G = 64, CELL = 4, DX = 8, FOV = N * DX;
+const K = 9, J = 16, SMAX = 16, CMAX = 160, LAYERS = 48, LOT = 25;
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const TOOLS = {
+  iline: { id: 'iline', name: 'Hg i-line stepper', short: 'i-line', lambda: 365, na: 0.62, nImm: 1, focusRange: 1000, resistT: 360, filmT: 140, blurNm: 40, nRes: 1.7, absorb: 0.62, eClear: 14, noiseK: 0 },
+  krf:   { id: 'krf', name: 'KrF scanner', short: 'KrF', lambda: 248, na: 0.80, nImm: 1, focusRange: 500, resistT: 240, filmT: 120, blurNm: 26, nRes: 1.76, absorb: 0.7, eClear: 12, noiseK: 0 },
+  arf:   { id: 'arf', name: 'ArF dry scanner', short: 'ArF', lambda: 193, na: 0.93, nImm: 1, focusRange: 300, resistT: 140, filmT: 100, blurNm: 18, nRes: 1.7, absorb: 0.72, eClear: 10, noiseK: 0 },
+  arfi:  { id: 'arfi', name: 'ArF immersion scanner', short: 'ArFi', lambda: 193, na: 1.35, nImm: 1.44, focusRange: 160, resistT: 100, filmT: 80, blurNm: 13, nRes: 1.7, absorb: 0.75, eClear: 10, noiseK: 0 },
+  hna:   { id: 'hna', name: 'High-NA EUV scanner', short: 'High-NA EUV', lambda: 13.5, na: 0.55, nImm: 1, focusRange: 100, resistT: 35, filmT: 30, blurNm: 6, nRes: 0.97, absorb: 0.8, eClear: 14, noiseK: 3, euv: true },
+  euv:   { id: 'euv', name: 'EUV scanner', short: 'EUV', lambda: 13.5, na: 0.33, nImm: 1, focusRange: 180, resistT: 50, filmT: 40, blurNm: 8, nRes: 0.97, absorb: 0.8, eClear: 14, noiseK: 3, euv: true },
+};
+const ETCH = { rate: 2, selRes: 2.5, selSi: 6 };
+const MACK = { n: 5, mth: 0.5, rmax: 100, rmin: 0.08 };
+MACK.a = (MACK.n + 1) / (MACK.n - 1) * Math.pow(1 - MACK.mth, MACK.n);
+
+const ILLUM = [
+  { id: 'conv', label: 'Conv', name: 'Conventional σ 0.5' },
+  { id: 'annular', label: 'Annular', name: 'Annular σ 0.68–0.86' },
+  { id: 'dipx', label: 'Dipole X', name: 'Dipole X σ 0.8' },
+  { id: 'dipy', label: 'Dipole Y', name: 'Dipole Y σ 0.8' },
+  { id: 'quasar', label: 'Quasar', name: 'Quasar σ 0.75' },
+];
+function sourcePoints(mode) {
+  const pts = [];
+  const ring = (n, r, off = 0) => { for (let i = 0; i < n; i++) { const a = off + i * 2 * Math.PI / n; pts.push([r * Math.cos(a), r * Math.sin(a)]); } };
+  const pole = (cx, cy, r) => { pts.push([cx, cy], [cx + r, cy], [cx - r, cy], [cx, cy + r], [cx, cy - r]); };
+  if (mode === 'conv') { pts.push([0, 0]); ring(5, 0.26, 0.3); ring(10, 0.5); }
+  else if (mode === 'annular') { ring(8, 0.68); ring(8, 0.86, Math.PI / 8); }
+  else if (mode === 'dipx') { pole(0.8, 0, 0.09); pole(-0.8, 0, 0.09); }
+  else if (mode === 'dipy') { pole(0, 0.8, 0.09); pole(0, -0.8, 0.09); }
+  else if (mode === 'quasar') { for (let q = 0; q < 4; q++) { const a = Math.PI / 4 + q * Math.PI / 2, r = 0.75; const cx = r * Math.cos(a), cy = r * Math.sin(a); pts.push([cx, cy], [cx - 0.08 * Math.sin(a), cy + 0.08 * Math.cos(a)], [cx + 0.08 * Math.sin(a), cy - 0.08 * Math.cos(a)]); } }
+  return pts.slice(0, SMAX);
+}
+
+/* ---------- level layouts on a 64 × 64 grid of 32 nm cells ---------- */
+const rect = (g, x, y, w, h, v = 1) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && i < G && j >= 0 && j < G) g[j * G + i] = v; };
+const FONT = {
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+};
+function drawWord(g, word, x0, y0, s) {
+  let x = x0;
+  for (const ch of word) { const rows = FONT[ch]; rows.forEach((row, r) => { for (let c = 0; c < 5; c++) if (row[c] === '1') rect(g, x + c * s, y0 + r * s, s, s); }); x += 5 * s + s; }
+}
+
+const LEVELS = [
+  { id: 'gate', num: '01', name: 'Gate lines', tool: 'krf', phase: 'lines',
+    blurb: 'Three gate lines on a KrF scanner. At 192 nm they sit well above the resolution limit, so this run is about dose and focus.',
+    target: '3 lines · 192 nm · 512 nm pitch', pass: 85, goal: 70, dose: [10, 70], dose0: 21, focus0: 340, illum0: 'conv', cutRow: 130,
+    hint: 'The scanner starts 340 nm out of focus and under-dosed, so the lines print fat and soft. Walk focus back toward zero until the aerial image sharpens, then raise dose until the CD at the cut matches 192 nm. Pick a point in the middle of the outlined window, not on its edge.',
+    draw: (g) => { rect(g, 13, 10, 6, 44); rect(g, 29, 10, 6, 44); rect(g, 45, 10, 6, 44); } },
+  { id: 'contacts', num: '02', name: 'Contact array', tool: 'arf', phase: 'holes',
+    blurb: 'A 3 × 3 array of 160 nm contact holes on an ArF dry scanner. Small clear openings pass little light, so holes need far more dose than lines.',
+    target: '9 holes · 160 nm · 384 nm pitch', pass: 78, goal: 70, dose: [20, 120], dose0: 40, focus0: -150, illum0: 'annular', cutRow: 126,
+    hint: 'Square holes print round; that costs a little fidelity and is expected. Raise dose until every hole opens cleanly. Holes lose focus faster than lines, and annular illumination is tuned for dense lines, so try Conventional here and compare the process window.',
+    draw: (g) => { rect(g, 0, 0, G, G); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) rect(g, 17 + 12 * a, 17 + 12 * b, 5, 5, 0); } },
+  { id: 'ends', num: '03', name: 'Line ends', tool: 'arf', phase: 'lines',
+    blurb: '64 nm wires with tips, corners and a T-junction on a dry ArF scanner, close to its resolution limit. Diffraction pulls line ends back and rounds every corner.',
+    target: '64 nm lines · 96 nm tip-to-tip', pass: 86, goal: 70, dose: [14, 40], dose0: 22, focus0: 0, illum0: 'conv', cutRow: 146,
+    hint: 'Dose and focus alone will not pass this one. Open the Mask step and add optical proximity correction: extend each line end by a cell and widen it into a hammerhead, and put a serif on the outside corner of the L. Keep an eye on the 96 nm gap so the facing tips do not bridge.',
+    draw: (g) => { rect(g, 6, 10, 22, 2); rect(g, 31, 10, 27, 2); rect(g, 8, 20, 2, 30); rect(g, 8, 48, 26, 2); rect(g, 24, 20, 32, 2); rect(g, 39, 22, 2, 18); rect(g, 50, 28, 2, 26); rect(g, 38, 46, 4, 4); } },
+  { id: 'dense', num: '04', name: 'Dense pitch', tool: 'arfi', phase: 'lines',
+    blurb: 'Eleven 32 nm lines at 96 nm pitch on an immersion scanner. At this pitch the first diffraction orders fall outside the lens pupil for most of a conventional source.',
+    target: '11 lines · 32 nm · 96 nm pitch', pass: 80, goal: 70, dose: [10, 40], dose0: 30, focus0: 0, illum0: 'conv', cutRow: 130,
+    hint: 'With a conventional source most of the first-order light misses the pupil and image contrast collapses. Off-axis illumination fixes that: Dipole X tilts the light so each pole sends the zero order and one first order through the lens. Then re-tune dose.',
+    draw: (g) => { for (let i = 0; i < 11; i++) rect(g, 16 + 3 * i, 12, 1, 40); } },
+  { id: 'sram', num: '05', name: 'SRAM metal', tool: 'euv', phase: 'lines',
+    blurb: 'A metal layer with 32 nm and 64 nm features on a 13.5 nm EUV scanner. Resolution is easy here; photon shot noise is the problem.',
+    target: 'Mixed 32–64 nm wires, pads, rails', pass: 88, goal: 70, dose: [10, 70], dose0: 20, focus0: 60, illum0: 'annular', cutRow: 98,
+    hint: 'Each EUV photon carries about 14× the energy of an ArF photon, so the same dose delivers far fewer photons and edges turn ragged. Low dose shows up as rough edges and random pinches. Buy margin with dose, then check the wafer map for stochastic failures.',
+    draw: (g) => {
+      rect(g, 6, 5, 52, 2); rect(g, 6, 57, 52, 2);
+      rect(g, 10, 11, 2, 42); rect(g, 52, 11, 2, 42);
+      rect(g, 16, 13, 13, 2); rect(g, 27, 15, 2, 12); rect(g, 27, 25, 11, 2);
+      rect(g, 35, 49, 13, 2); rect(g, 35, 37, 2, 12); rect(g, 26, 37, 11, 2);
+      rect(g, 16, 20, 1, 24); rect(g, 47, 20, 1, 24);
+      rect(g, 20, 31, 9, 1); rect(g, 30, 31, 14, 1);
+      rect(g, 40, 14, 3, 3); rect(g, 21, 46, 3, 3);
+    } },
+  { id: 'sandbox', num: '06', name: 'Sandbox', tool: 'arfi', phase: 'lines', sandbox: true,
+    blurb: 'Draw anything and switch between scanner generations. The target follows your mask, so the score measures how faithfully the tool reproduces your drawing.',
+    target: 'Your drawing', pass: 85, goal: 70, dose: [5, 100], dose0: 30, focus0: 0, illum0: 'conv', cutRow: 90,
+    hint: 'Try the same drawing on the i-line stepper and on EUV. The 365 nm tool cannot resolve 64 nm strokes at all, while EUV reproduces them with room to spare.',
+    draw: (g) => drawWord(g, 'LITHO', 3, 25, 2) },
+];
+
+const STAGES = [
+  { id: 'mask', name: 'Mask', title: 'Reticle', text: 'Chrome on quartz. A real reticle is drawn 4× larger and the scanner shrinks it; here it is shown at wafer scale on a 32 nm grid. Chrome blocks light. The amber outline is the design target, and hatched cells mark where your mask departs from it, which is how optical proximity correction looks.' },
+  { id: 'expose', name: 'Expose', title: 'Aerial image', text: 'Light intensity arriving at the top of the resist. It is computed by Abbe imaging: the mask spectrum passes through the lens pupil once per source point, each result goes through an inverse FFT, and the intensities add. The amber contour marks where the current dose just clears the resist.' },
+  { id: 'develop', name: 'Develop', title: 'Developed resist', text: 'Positive-tone resist dissolves wherever it absorbed enough dose. Develop time moves the clearing threshold. Switch off the anti-reflective coat and light bouncing off the substrate sets up standing waves that band the resist; the cross-section shows them.' },
+  { id: 'etch', name: 'Etch', title: 'Plasma etch', text: 'The remaining resist masks a directional etch into the oxide film. Resist erodes at 1/2.5 of the film rate, so thin or partly developed resist can punch through. Overetch recesses the silicon underneath.' },
+  { id: 'inspect', name: 'Inspect', title: 'CD-SEM', text: 'Top-down SEM view after resist strip, with the design outline in amber. Red marks extra material and cyan marks missing material. The score compares this pattern to the target.' },
+];
+
+/* =========================================================================
+   State
+   ========================================================================= */
+const S = {
+  level: 0, stage: 1, view: 'plan', toolId: 'krf', illum: 'conv',
+  dose: 30, focus: 0, tDev: 60, barc: true, tEtch: 52,
+  mask: new Uint32Array(G * G), target: new Uint32Array(G * G), undo: [],
+  brush: 'paint', brushSize: 1, cutRow: 128, hover: -1, hoverPx: null,
+  inspectDie: null,
+  wafer: { n: 0, dies: null, best: null, last: null, reveal: 1, cleared: false },
+  cam: { yaw: -0.62, pitch: 0.66, dist: 3.05 },
+  fem: null, live: null, gen: 0,
+};
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem('yrl-progress') || '{}') || {}; } catch (e) { progress = {}; }
+const saveProgress = () => { try { localStorage.setItem('yrl-progress', JSON.stringify(progress)); } catch (e) { /* storage unavailable */ } };
+
+const tool = () => TOOLS[S.toolId];
+const level = () => LEVELS[S.level];
+
+/* =========================================================================
+   CPU physics helpers (mirror of the shader's develop model)
+   ========================================================================= */
+const PH = { C: 0.03, lf: new Float32Array(LAYERS), dz: 2, eClear: 10, endpoint: 40 };
+function layerFactors(t, barc) {
+  const R = t.euv ? 0 : (barc ? 0.004 : 0.30);
+  const sw = 2 * Math.sqrt(R) / (1 + R);
+  const k = 4 * Math.PI * t.nRes / t.lambda;
+  const alpha = -Math.log(t.absorb) / t.resistT;
+  const couple = (1 + R) / 1.004;
+  const dz = t.resistT / LAYERS, out = new Float32Array(LAYERS);
+  for (let i = 0; i < LAYERS; i++) { const z = (i + 0.5) * dz; out[i] = Math.exp(-alpha * z) * (1 - sw * Math.cos(k * (t.resistT - z))) * couple; }
+  return out;
+}
+function mackRate(m) { const q = Math.pow(Math.max(1 - m, 1e-6), MACK.n); return MACK.rmax * (MACK.a + 1) * q / (MACK.a + q) + MACK.rmin; }
+function devDepth(d0, C, lf, dz, tDev) {
+  let t = tDev, depth = 0;
+  for (let i = 0; i < LAYERS; i++) { const r = mackRate(Math.exp(-C * d0 * lf[i])); const dt = dz / r; if (dt <= t) { t -= dt; depth += dz; } else { depth += r * t; break; } }
+  return depth;
+}
+function calibrateC(t) {
+  const lf = layerFactors(t, true), dz = t.resistT / LAYERS;
+  let lo = 1e-4, hi = 3;
+  for (let i = 0; i < 60; i++) { const mid = Math.sqrt(lo * hi); if (devDepth(t.eClear, mid, lf, dz, 60) >= t.resistT - 1e-3) hi = mid; else lo = mid; }
+  return hi;
+}
+function doseToClear() {
+  const t = tool(); let lo = 0.01, hi = 2000;
+  for (let i = 0; i < 50; i++) { const mid = Math.sqrt(lo * hi); if (devDepth(mid, PH.C, PH.lf, PH.dz, S.tDev) >= t.resistT - 1e-3) hi = mid; else lo = mid; }
+  return hi;
+}
+function updatePhysics(recal) {
+  const t = tool();
+  if (recal) PH.C = calibrateC(t);
+  PH.lf = layerFactors(t, S.barc);
+  PH.dz = t.resistT / LAYERS;
+  PH.eClear = doseToClear();
+  PH.endpoint = t.filmT / ETCH.rate;
+}
+function thinFilmRGB(tnm, n1) {
+  const r01 = (1 - n1) / (1 + n1), r12 = (n1 - 3.9) / (n1 + 3.9), lam = [610, 545, 465];
+  return lam.map((l) => { const cd = Math.cos(4 * Math.PI * n1 * tnm / l); const R = (r01 * r01 + r12 * r12 + 2 * r01 * r12 * cd) / (1 + r01 * r01 * r12 * r12 + 2 * r01 * r12 * cd); return Math.round(255 * Math.pow(clamp(R * 2.2, 0, 1), 0.8)); });
+}
+
+/* =========================================================================
+   Pattern analysis on the CPU (components, defects, CD)
+   ========================================================================= */
+const labA = new Int32Array(NN), labB = new Int32Array(NN), stack = new Int32Array(NN);
+function label(bin, lab) {
+  lab.fill(0); const sizes = [0]; let n = 0;
+  for (let p = 0; p < NN; p++) {
+    if (!bin[p] || lab[p]) continue;
+    n++; let sp = 0, cnt = 0; stack[sp++] = p; lab[p] = n;
+    while (sp) {
+      const q = stack[--sp]; cnt++; const x = q & 255, y = q >> 8;
+      if (x > 0 && bin[q - 1] && !lab[q - 1]) { lab[q - 1] = n; stack[sp++] = q - 1; }
+      if (x < 255 && bin[q + 1] && !lab[q + 1]) { lab[q + 1] = n; stack[sp++] = q + 1; }
+      if (y > 0 && bin[q - N] && !lab[q - N]) { lab[q - N] = n; stack[sp++] = q - N; }
+      if (y < 255 && bin[q + N] && !lab[q + N]) { lab[q + N] = n; stack[sp++] = q + N; }
+    }
+    sizes.push(cnt);
+  }
+  return { n, sizes };
+}
+const TG = { pix: new Uint8Array(NN), feat: new Uint8Array(NN), lab: null, perimNm: 1, area: 0 };
+function prepareTarget() {
+  const holes = level().phase === 'holes';
+  let per = 0, area = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = S.target[(y >> 2) * G + (x >> 2)]; TG.pix[y * N + x] = v; TG.feat[y * N + x] = holes ? 1 - v : v; }
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const v = S.target[j * G + i]; area += v;
+    if (i < G - 1 && v !== S.target[j * G + i + 1]) per++;
+    if (j < G - 1 && v !== S.target[(j + 1) * G + i]) per++;
+  }
+  TG.perimNm = Math.max(per * CELL * DX, 1); TG.area = area;
+  const r = label(TG.feat, labA); TG.lab = Int32Array.from(labA); TG.n = r.n; TG.sizes = r.sizes;
+}
+function analyzeDefects(printedFeat) {
+  const r = label(printedFeat, labB);
+  const tl = TG.lab, ov = new Map();
+  for (let p = 0; p < NN; p++) { const a = tl[p], b = labB[p]; if (a && b) { const k = a * 100000 + b; ov.set(k, (ov.get(k) || 0) + 1); } }
+  const tCover = new Float64Array(TG.n + 1), tHits = new Int32Array(TG.n + 1), pHits = new Int32Array(r.n + 1);
+  for (const [k, c] of ov) {
+    const a = Math.floor(k / 100000), b = k % 100000;
+    tCover[a] += c;
+    if (c >= 8 && r.sizes[b] >= 8) tHits[a]++;
+    if (c >= 4) pHits[b]++;
+  }
+  let missing = 0, broken = 0, bridges = 0, extras = 0;
+  for (let a = 1; a <= TG.n; a++) { if (tCover[a] / TG.sizes[a] < 0.3) missing++; else if (tHits[a] >= 2) broken++; }
+  for (let b = 1; b <= r.n; b++) { if (r.sizes[b] < 8) continue; if (pHits[b] >= 2) bridges++; else if (pHits[b] === 0 && r.sizes[b] >= 12) extras++; }
+  return { missing, broken, bridges, extras, total: missing + broken + bridges + extras };
+}
+// Counts are for the film phase. Fidelity is the IoU of the feature phase:
+// film lines for line layers, open holes for contact layers.
+function scoreFromCounts(tp, fp, fn) {
+  const tn = NN - tp - fp - fn, holes = level().phase === 'holes';
+  const hit = holes ? tn : tp, extra = holes ? fn : fp, miss = holes ? fp : fn;
+  const iou = hit / Math.max(hit + extra + miss, 1);
+  return { fid: 100 * iou, epe: (fp + fn) * DX * DX / TG.perimNm, area: (hit + extra) / Math.max(hit + miss, 1) };
+}
+function measureCD(film) {
+  const holes = level().phase === 'holes', th = tool().filmT * 0.5, row = clamp(Math.round(S.cutRow), 0, N - 1);
+  const feat = (x) => holes ? film[(row * N + x) * 4 + 2] < th : film[(row * N + x) * 4 + 2] > th;
+  const tAt = (x) => { const v = S.target[(row >> 2) * G + (x >> 2)]; return holes ? !v : !!v; };
+  const runs = []; let s = -1;
+  for (let x = 0; x <= N; x++) { const v = x < N && tAt(x); if (v && s < 0) s = x; if (!v && s >= 0) { runs.push([s, x]); s = -1; } }
+  if (!runs.length) return null;
+  runs.sort((a, b) => Math.abs((a[0] + a[1]) / 2 - 128) - Math.abs((b[0] + b[1]) / 2 - 128));
+  const [a, b] = runs[0]; const target = (b - a) * DX; const c = Math.floor((a + b) / 2);
+  if (!feat(c)) return { cd: 0, target, left: c, right: c };
+  const val = (x) => film[(row * N + x) * 4 + 2];
+  let l = c; while (l > 0 && feat(l - 1)) l--;
+  let r = c; while (r < N - 1 && feat(r + 1)) r++;
+  const edge = (x0, x1) => { const v0 = val(x0), v1 = val(x1); const f = (v0 - th) / ((v0 - v1) || 1e-6); return x0 + clamp(f, 0, 1) * (x1 - x0); };
+  const le = l > 0 ? edge(l, l - 1) : l, re = r < N - 1 ? edge(r, r + 1) : r;
+  return { cd: (re - le) * DX, target, left: le + 0.5, right: re + 0.5 };
+}
+
+/* =========================================================================
+   WGSL
+   ========================================================================= */
+const WGSL_COMMON = /* wgsl */`
+const N: u32 = 256u;
+const NN: u32 = 65536u;
+const PI: f32 = 3.14159265358979;
+`;
+
+const WGSL_EXPAND = WGSL_COMMON + /* wgsl */`
+@group(0) @binding(0) var<storage, read> cells: array<u32>;
+@group(0) @binding(1) var<storage, read_write> spec: array<vec2f>;
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) g: vec3u) {
+  let p = g.x;
+  if (p >= NN) { return; }
+  let x = p % N; let y = p / N;
+  let chrome = cells[(y / 4u) * 64u + (x / 4u)];
+  let t = select(1.0, 0.0, chrome == 1u);
+  spec[p] = vec2f(t / f32(NN), 0.0);
+}`;
+
+const WGSL_FFT = WGSL_COMMON + /* wgsl */`
+override AXIS: u32 = 0u;
+override DIR: f32 = -1.0;
+@group(0) @binding(0) var<storage, read_write> data: array<vec2f>;
+var<workgroup> sh: array<vec2f, 256>;
+fn addr(base: u32, line: u32, i: u32) -> u32 {
+  if (AXIS == 0u) { return base + line * N + i; }
+  return base + i * N + line;
+}
+@compute @workgroup_size(128)
+fn main(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_index) li: u32) {
+  let line = wg.x;
+  let base = wg.y * NN;
+  for (var k = 0u; k < 2u; k++) {
+    let i = li + k * 128u;
+    sh[reverseBits(i) >> 24u] = data[addr(base, line, i)];
+  }
+  workgroupBarrier();
+  for (var s = 1u; s <= 8u; s++) {
+    let half = 1u << (s - 1u);
+    let j = li & (half - 1u);
+    let i0 = ((li >> (s - 1u)) << s) + j;
+    let i1 = i0 + half;
+    let ang = DIR * PI * f32(j) / f32(half);
+    let w = vec2f(cos(ang), sin(ang));
+    let a = sh[i0];
+    let b = sh[i1];
+    let t = vec2f(w.x * b.x - w.y * b.y, w.x * b.y + w.y * b.x);
+    sh[i0] = a + t;
+    sh[i1] = a - t;
+    workgroupBarrier();
+  }
+  for (var k = 0u; k < 2u; k++) {
+    let i = li + k * 128u;
+    data[addr(base, line, i)] = sh[i];
+  }
+}`;
+
+const WGSL_SLICE = /* wgsl */`
+struct SliceU { focus: f32, slice: u32, nSrc: u32, wsum: f32, lambda: f32, na: f32, nImm: f32, df: f32 };
+`;
+
+const WGSL_PUPIL = WGSL_COMMON + WGSL_SLICE + /* wgsl */`
+@group(0) @binding(0) var<storage, read> spec: array<vec2f>;
+@group(0) @binding(1) var<storage, read_write> field: array<vec2f>;
+@group(0) @binding(2) var<storage, read> src: array<vec4f>;
+@group(0) @binding(3) var<uniform> U: SliceU;
+@compute @workgroup_size(16, 16)
+fn main(@builtin(global_invocation_id) g: vec3u) {
+  let x = g.x; let y = g.y; let s = g.z;
+  if (s >= U.nSrc) { return; }
+  let kx = f32(x) - select(0.0, f32(N), x >= N / 2u);
+  let ky = f32(y) - select(0.0, f32(N), y >= N / 2u);
+  let fx = kx * U.df + src[s].x;
+  let fy = ky * U.df + src[s].y;
+  let f2 = fx * fx + fy * fy;
+  let fc = U.na / U.lambda;
+  var o = vec2f(0.0);
+  if (f2 <= fc * fc) {
+    let k0 = U.nImm / U.lambda;
+    let ph = -2.0 * PI * U.focus * f2 / (sqrt(max(k0 * k0 - f2, 0.0)) + k0);
+    let m = spec[y * N + x];
+    let c = cos(ph); let sn = sin(ph);
+    o = vec2f(m.x * c - m.y * sn, m.x * sn + m.y * c);
+  }
+  field[s * NN + y * N + x] = o;
+}`;
+
+const WGSL_INTENSITY = WGSL_COMMON + WGSL_SLICE + /* wgsl */`
+@group(0) @binding(0) var<storage, read> field: array<vec2f>;
+@group(0) @binding(1) var<storage, read_write> aerial: array<f32>;
+@group(0) @binding(2) var<storage, read> src: array<vec4f>;
+@group(0) @binding(3) var<uniform> U: SliceU;
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) g: vec3u) {
+  let p = g.x;
+  if (p >= NN) { return; }
+  var acc = 0.0;
+  for (var s = 0u; s < U.nSrc; s++) {
+    let e = field[s * NN + p];
+    acc += src[s].z * dot(e, e);
+  }
+  aerial[U.slice * NN + p] = acc / U.wsum;
+}`;
+
+const WGSL_BLUR = WGSL_COMMON + /* wgsl */`
+override HORIZ: u32 = 1u;
+struct BlurU { sigma: f32, radius: u32, base: u32, pad: u32 };
+@group(0) @binding(0) var<storage, read> inp: array<f32>;
+@group(0) @binding(1) var<storage, read_write> outp: array<f32>;
+@group(0) @binding(2) var<uniform> U: BlurU;
+@compute @workgroup_size(16, 16)
+fn main(@builtin(global_invocation_id) g: vec3u) {
+  let x = i32(g.x); let y = i32(g.y);
+  let base = (U.base + g.z) * NN;
+  let r = i32(U.radius);
+  var acc = 0.0; var ws = 0.0;
+  for (var k = -r; k <= r; k++) {
+    let w = exp(-0.5 * f32(k * k) / (U.sigma * U.sigma));
+    var xx = x; var yy = y;
+    if (HORIZ == 1u) { xx = (x + k + 256) & 255; } else { yy = (y + k + 256) & 255; }
+    acc += w * inp[base + u32(yy) * N + u32(xx)];
+    ws += w;
+  }
+  outp[base + g.y * N + g.x] = acc / ws;
+}`;
+
+const WGSL_PROCESS = WGSL_COMMON + /* wgsl */`
+struct ProcU {
+  nCombo: u32, writeMaps: u32, writeBits: u32, seed: u32,
+  resistT: f32, dz: f32, C: f32, rmax: f32,
+  rmin: f32, nMack: f32, aMack: f32, tDev: f32,
+  filmT: f32, etchRate: f32, selRes: f32, tEtch: f32,
+  selSi: f32, noiseK: f32, pad0: f32, pad1: f32,
+  layer: array<vec4f, 12>,
+};
+@group(0) @binding(0) var<storage, read> aerial: array<f32>;
+@group(0) @binding(1) var<storage, read> combos: array<vec4f>;
+@group(0) @binding(2) var<storage, read> tgt: array<u32>;
+@group(0) @binding(3) var<storage, read_write> live: array<vec4f>;
+@group(0) @binding(4) var<storage, read_write> scores: array<atomic<u32>>;
+@group(0) @binding(5) var<storage, read_write> bits: array<atomic<u32>>;
+@group(0) @binding(6) var<uniform> U: ProcU;
+var<workgroup> wc: array<atomic<u32>, 3>;
+var<workgroup> wb: array<atomic<u32>, 16>;
+
+fn pcg(v: u32) -> u32 {
+  let s = v * 747796405u + 2891336453u;
+  let w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+fn u01(v: u32) -> f32 { return f32(pcg(v) >> 8u) * (1.0 / 16777216.0); }
+fn gauss(v: u32) -> f32 {
+  let a = max(u01(v), 1e-7);
+  let b = u01(v ^ 0x5bd1e995u);
+  return sqrt(-2.0 * log(a)) * cos(2.0 * PI * b);
+}
+fn lat(ix: u32, iy: u32, s: u32) -> f32 { return gauss(pcg(s) ^ ((iy & 255u) * 256u + (ix & 255u))); }
+fn shotNoise(x: u32, y: u32, s: u32) -> f32 {
+  let gx = x >> 1u; let gy = y >> 1u;
+  let fx = f32(x & 1u) * 0.5; let fy = f32(y & 1u) * 0.5;
+  let a = lat(gx, gy, s); let b = lat(gx + 1u, gy, s);
+  let c = lat(gx, gy + 1u, s); let d = lat(gx + 1u, gy + 1u, s);
+  return mix(mix(a, b, fx), mix(c, d, fx), fy) * 1.25;
+}
+
+@compute @workgroup_size(16, 16)
+fn main(@builtin(global_invocation_id) g: vec3u, @builtin(local_invocation_index) li: u32, @builtin(workgroup_id) wg: vec3u) {
+  let c = g.z;
+  if (li < 3u) { atomicStore(&wc[li], 0u); }
+  if (li < 16u) { atomicStore(&wb[li], 0u); }
+  workgroupBarrier();
+
+  let x = g.x; let y = g.y; let p = y * N + x;
+  let cb = combos[c];
+  let I = mix(aerial[u32(cb.y) * NN + p], aerial[u32(cb.z) * NN + p], cb.w);
+  var d0 = max(cb.x * I, 0.0);
+  if (U.noiseK > 0.0) {
+    let photons = max(d0 * U.noiseK, 0.5);
+    d0 = max(d0 * (1.0 + shotNoise(x, y, U.seed + c * 7919u) / sqrt(photons)), 0.0);
+  }
+
+  // Development: march down through the resist, layer by layer.
+  var tRem = U.tDev;
+  var depth = 0.0;
+  var done = false;
+  for (var k = 0u; k < 48u; k++) {
+    if (!done) {
+      let f = U.layer[k / 4u][k % 4u];
+      let m = exp(-U.C * d0 * f);
+      let q = pow(max(1.0 - m, 1e-6), U.nMack);
+      let rate = U.rmax * (U.aMack + 1.0) * q / (U.aMack + q) + U.rmin;
+      let dt = U.dz / rate;
+      if (dt <= tRem) { tRem -= dt; depth += U.dz; }
+      else { depth += rate * tRem; done = true; }
+    }
+  }
+  let hDev = max(U.resistT - depth, 0.0);
+
+  // Etch: resist erodes first, then the film, then silicon.
+  let rRes = U.etchRate / U.selRes;
+  let tFilm = max(U.tEtch - hDev / rRes, 0.0);
+  let film = max(U.filmT - U.etchRate * tFilm, 0.0);
+  let tOver = max(tFilm - U.filmT / U.etchRate, 0.0);
+  let recess = U.etchRate * tOver / U.selSi;
+  let hEtch = max(hDev - rRes * U.tEtch, 0.0);
+
+  let printed = film > 0.5 * U.filmT;
+  let t = tgt[(y / 4u) * 64u + (x / 4u)] == 1u;
+  if (U.writeMaps == 1u && c == 0u) { live[p] = vec4f(hDev, hEtch, film, recess); }
+  if (printed && t) { atomicAdd(&wc[0], 1u); }
+  if (printed && !t) { atomicAdd(&wc[1], 1u); }
+  if (!printed && t) { atomicAdd(&wc[2], 1u); }
+  if (U.writeBits == 1u && printed) { atomicOr(&wb[li / 16u], 1u << (x % 32u)); }
+  workgroupBarrier();
+  if (li < 3u) { atomicAdd(&scores[c * 3u + li], atomicLoad(&wc[li])); }
+  if (U.writeBits == 1u && li < 16u) {
+    let row = wg.y * 16u + li;
+    let word = row * 8u + (wg.x * 16u) / 32u;
+    atomicOr(&bits[c * 2048u + word], atomicLoad(&wb[li]));
+  }
+}`;
+
+const WGSL_FILM = /* wgsl */`
+fn thinFilm(t: f32, n1: f32) -> vec3f {
+  let r01 = (1.0 - n1) / (1.0 + n1);
+  let r12 = (n1 - 3.9) / (n1 + 3.9);
+  let lam = vec3f(610.0, 545.0, 465.0);
+  let cd = cos(4.0 * PI * n1 * t / lam);
+  let num = vec3f(r01 * r01 + r12 * r12) + 2.0 * r01 * r12 * cd;
+  let den = vec3f(1.0 + r01 * r01 * r12 * r12) + 2.0 * r01 * r12 * cd;
+  return pow(clamp(num / den * 2.2, vec3f(0.0), vec3f(1.0)), vec3f(0.8));
+}
+const AMBER = vec3f(0.957, 0.706, 0.102);
+const UVC = vec3f(0.604, 0.51, 1.0);
+fn resistCol(h: f32) -> vec3f {
+  let tf = thinFilm(h, 1.7);
+  return mix(vec3f(0.88, 0.55, 0.14), tf * vec3f(1.0, 0.78, 0.45), 0.28);
+}
+fn filmCol(t: f32) -> vec3f { return thinFilm(t, 1.46); }
+`;
+
+const WGSL_PLAN = WGSL_COMMON + WGSL_FILM + /* wgsl */`
+struct PlanU { stage: u32, showTarget: u32, cutRow: f32, hover: i32, iTh: f32, resistT: f32, filmT: f32, time: f32, brush: u32, showCut: u32, pa: f32, pb: f32 };
+@group(0) @binding(0) var<uniform> P: PlanU;
+@group(0) @binding(1) var<storage, read> mask: array<u32>;
+@group(0) @binding(2) var<storage, read> tgt: array<u32>;
+@group(0) @binding(3) var<storage, read> aer: array<f32>;
+@group(0) @binding(4) var<storage, read> live: array<vec4f>;
+
+struct VO { @builtin(position) pos: vec4f, @location(0) uv: vec2f };
+@vertex fn vs(@builtin(vertex_index) i: u32) -> VO {
+  let p = vec2f(f32((i << 1u) & 2u), f32(i & 2u));
+  var o: VO;
+  o.pos = vec4f(p * 2.0 - 1.0, 0.0, 1.0);
+  o.uv = vec2f(p.x, 1.0 - p.y);
+  return o;
+}
+fn maskAt(c: vec2i) -> bool { let q = clamp(c, vec2i(0), vec2i(63)); return mask[u32(q.y) * 64u + u32(q.x)] == 1u; }
+fn tgtAt(c: vec2i) -> bool { let q = clamp(c, vec2i(0), vec2i(63)); return tgt[u32(q.y) * 64u + u32(q.x)] == 1u; }
+fn Lv(x: i32, y: i32) -> vec4f { return live[u32(clamp(y, 0, 255)) * N + u32(clamp(x, 0, 255))]; }
+fn Av(x: i32, y: i32) -> f32 { return aer[u32(clamp(y, 0, 255)) * N + u32(clamp(x, 0, 255))]; }
+fn liveBil(p: vec2f) -> vec4f {
+  let q = p - vec2f(0.5); let f0 = floor(q); let f = q - f0; let i = vec2i(f0);
+  return mix(mix(Lv(i.x, i.y), Lv(i.x + 1, i.y), f.x), mix(Lv(i.x, i.y + 1), Lv(i.x + 1, i.y + 1), f.x), f.y);
+}
+fn aerBil(p: vec2f) -> f32 {
+  let q = p - vec2f(0.5); let f0 = floor(q); let f = q - f0; let i = vec2i(f0);
+  return mix(mix(Av(i.x, i.y), Av(i.x + 1, i.y), f.x), mix(Av(i.x, i.y + 1), Av(i.x + 1, i.y + 1), f.x), f.y);
+}
+fn uvRamp(I: f32) -> vec3f {
+  let t = clamp(I / 1.15, 0.0, 1.0);
+  let c0 = vec3f(0.03, 0.02, 0.06); let c1 = vec3f(0.20, 0.09, 0.45);
+  let c2 = vec3f(0.44, 0.32, 0.86); let c3 = vec3f(0.80, 0.74, 0.98);
+  if (t < 0.35) { return mix(c0, c1, t / 0.35); }
+  if (t < 0.72) { return mix(c1, c2, (t - 0.35) / 0.37); }
+  return mix(c2, c3, (t - 0.72) / 0.28);
+}
+fn heightStage(v: vec4f) -> f32 {
+  if (P.stage == 2u) { return v.x; }
+  let ft = select(-v.w, v.z, v.z > 0.5);
+  if (P.stage == 3u) { return ft + v.y; }
+  return ft;
+}
+fn shade(gx: f32, gy: f32) -> f32 {
+  let n = normalize(vec3f(-gx, -gy, 1.0));
+  let l = normalize(vec3f(-0.55, -0.65, 0.55));
+  return 0.42 + 0.62 * max(dot(n, l), 0.0);
+}
+fn hash2(p: vec2f) -> f32 { return fract(sin(dot(p, vec2f(12.9898, 78.233))) * 43758.5453); }
+
+@fragment fn fs(i: VO) -> @location(0) vec4f {
+  let px = i.uv * 256.0;
+  let fw = max(fwidth(px.x), 1e-4);
+  let cellf = px / 4.0;
+  let ci = vec2i(floor(cellf));
+  let fr = cellf - floor(cellf);
+  let cw = fw / 4.0;
+  let I = aerBil(px);
+  let fwI = fwidth(I);
+  let v = liveBil(px);
+  let tg = tgtAt(ci);
+  var col = vec3f(0.0);
+
+  if (P.stage == 0u) {
+    let ch = maskAt(ci);
+    if (ch) {
+      let brushed = 0.5 + 0.5 * sin(px.y * 7.0 + sin(px.x * 0.37) * 2.0);
+      col = vec3f(0.55, 0.565, 0.59) + vec3f(0.045) * brushed + vec3f(0.07) * (1.0 - i.uv.y);
+    } else {
+      col = mix(vec3f(0.05, 0.07, 0.09), vec3f(0.09, 0.12, 0.15), clamp(i.uv.y * 0.7 + 0.12 * sin(i.uv.x * 4.0 + i.uv.y * 3.0), 0.0, 1.0));
+    }
+    let minor = select(0.0, 1.0, fr.x < cw || fr.y < cw);
+    let major = select(0.0, 1.0, (fr.x < cw && (ci.x % 8) == 0) || (fr.y < cw && (ci.y % 8) == 0));
+    col = mix(col, vec3f(0.95, 0.88, 0.7), 0.05 * minor + 0.07 * major);
+    if (ch != tg) {
+      let hs = fract((px.x + px.y) * 0.25) < 0.5;
+      col = mix(col, AMBER, select(0.12, 0.3, hs));
+    }
+    if (P.hover >= 0) {
+      let hc = vec2i(P.hover % 64, P.hover / 64);
+      let bs = i32(P.brush);
+      if (ci.x >= hc.x && ci.x < hc.x + bs && ci.y >= hc.y && ci.y < hc.y + bs) { col = mix(col, AMBER, 0.4); }
+    }
+  } else if (P.stage == 1u) {
+    col = uvRamp(I);
+    let d = abs(I - P.iTh) / max(fwI, 1e-6);
+    if (P.time < 0.0) { col = mix(col, AMBER, clamp(1.5 - d, 0.0, 1.0) * 0.95); }
+    else { col = mix(vec3f(0.03, 0.02, 0.06), col, clamp(P.time, 0.0, 1.0)); }
+  } else {
+    let e = vec2f(1.0, 0.0);
+    let hx = heightStage(liveBil(px + e.xy)) - heightStage(liveBil(px - e.xy));
+    let hy = heightStage(liveBil(px + e.yx)) - heightStage(liveBil(px - e.yx));
+    if (P.stage == 2u) {
+      let sh = shade(hx / 16.0 * 3.0, hy / 16.0 * 3.0);
+      var base = filmCol(P.filmT);
+      if (v.x > 0.8) { base = resistCol(v.x); }
+      col = base * sh;
+    } else if (P.stage == 3u) {
+      let sh = shade(hx / 16.0 * 3.0, hy / 16.0 * 3.0);
+      var base = filmCol(0.0) * clamp(0.85 - 0.01 * v.w, 0.5, 1.0);
+      if (v.z > 0.5) { base = filmCol(v.z); }
+      if (v.y > 0.8) { base = mix(base, resistCol(v.y), 0.8); }
+      col = base * sh;
+    } else {
+      let ft = heightStage(v);
+      let gm = length(vec2f(hx, hy)) / 16.0;
+      var s = 0.18 + 0.2 * clamp(ft / P.filmT, -0.3, 1.0) + 0.6 * smoothstep(0.2, 2.2, gm);
+      s += (hash2(floor(i.pos.xy)) - 0.5) * 0.1;
+      col = vec3f(s) * vec3f(0.96, 0.98, 1.0);
+      let printed = v.z > 0.5 * P.filmT;
+      if (printed && !tg) { col = mix(col, vec3f(0.95, 0.3, 0.3), 0.45); }
+      if (!printed && tg) { col = mix(col, vec3f(0.3, 0.78, 1.0), 0.45); }
+    }
+  }
+
+  if (P.showTarget == 1u) {
+    let lw = 1.3 * cw;
+    var edge = false;
+    if (fr.x < lw && tgtAt(ci - vec2i(1, 0)) != tg) { edge = true; }
+    if (fr.x > 1.0 - lw && tgtAt(ci + vec2i(1, 0)) != tg) { edge = true; }
+    if (fr.y < lw && tgtAt(ci - vec2i(0, 1)) != tg) { edge = true; }
+    if (fr.y > 1.0 - lw && tgtAt(ci + vec2i(0, 1)) != tg) { edge = true; }
+    if (edge) {
+      if (P.stage == 1u) { col = mix(col, vec3f(1.0), 0.35); }
+      else if (P.stage == 0u || P.stage == 4u) { col = mix(col, AMBER, 0.95); }
+      else {
+        let dash = fract((px.x + px.y) / 6.0) < 0.6;
+        if (dash) { col = mix(col, AMBER, 0.85); }
+      }
+    }
+  }
+  if (P.showCut == 1u) {
+    let dy = abs(px.y - (P.cutRow + 0.5)) / fw;
+    if (dy < 0.9 && fract(px.x / 5.0) < 0.55) { col = mix(col, AMBER, 0.9); }
+  }
+  return vec4f(col, 1.0);
+}`;
+
+const WGSL_MESH = WGSL_COMMON + WGSL_FILM + /* wgsl */`
+struct MeshU { mvp: mat4x4f, eye: vec4f, stage: u32, vscale: f32, resistT: f32, filmT: f32, base: f32, iTh: f32, time: f32, pad: f32 };
+@group(0) @binding(0) var<uniform> M: MeshU;
+@group(0) @binding(1) var<storage, read> live: array<vec4f>;
+@group(0) @binding(2) var<storage, read> aer: array<f32>;
+fn Lv(x: i32, y: i32) -> vec4f { return live[u32(clamp(y, 0, 255)) * N + u32(clamp(x, 0, 255))]; }
+fn Av(x: i32, y: i32) -> f32 { return aer[u32(clamp(y, 0, 255)) * N + u32(clamp(x, 0, 255))]; }
+fn liveBil(p: vec2f) -> vec4f {
+  let q = p - vec2f(0.5); let f0 = floor(q); let f = q - f0; let i = vec2i(f0);
+  return mix(mix(Lv(i.x, i.y), Lv(i.x + 1, i.y), f.x), mix(Lv(i.x, i.y + 1), Lv(i.x + 1, i.y + 1), f.x), f.y);
+}
+fn aerBil(p: vec2f) -> f32 {
+  let q = p - vec2f(0.5); let f0 = floor(q); let f = q - f0; let i = vec2i(f0);
+  return mix(mix(Av(i.x, i.y), Av(i.x + 1, i.y), f.x), mix(Av(i.x, i.y + 1), Av(i.x + 1, i.y + 1), f.x), f.y);
+}
+fn filmThick(v: vec4f) -> f32 { if (M.stage <= 2u) { return M.filmT; } return v.z; }
+fn filmTop(v: vec4f) -> f32 { let t = filmThick(v); if (t > 0.5) { return t; } return -v.w; }
+fn heightOf(v: vec4f) -> f32 {
+  if (M.stage <= 1u) { return M.filmT + M.resistT; }
+  if (M.stage == 2u) { return M.filmT + v.x; }
+  if (M.stage == 3u) { return filmTop(v) + v.y; }
+  return filmTop(v);
+}
+fn H(x: i32, y: i32) -> f32 { return heightOf(Lv(x, y)); }
+
+struct VO3 { @builtin(position) pos: vec4f, @location(0) world: vec3f, @location(1) n: vec3f, @location(2) px: vec2f, @location(3) wall: f32 };
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> VO3 {
+  let GG = 258u;
+  let i = vi % GG; let j = vi / GG;
+  let x = clamp(i32(i) - 1, 0, 255); let y = clamp(i32(j) - 1, 0, 255);
+  let edge = i == 0u || i == GG - 1u || j == 0u || j == GG - 1u;
+  let s = 2.0 / 256.0;
+  var wy = H(x, y) * M.vscale;
+  var n = vec3f(0.0, 1.0, 0.0);
+  var wall = 0.0;
+  if (edge) {
+    wy = M.base; wall = 1.0;
+    if (i == 0u) { n = vec3f(-1.0, 0.0, 0.0); } else if (i == GG - 1u) { n = vec3f(1.0, 0.0, 0.0); } else if (j == 0u) { n = vec3f(0.0, 0.0, -1.0); } else { n = vec3f(0.0, 0.0, 1.0); }
+  } else {
+    let hx = (H(x + 1, y) - H(x - 1, y)) * M.vscale / (2.0 * s);
+    let hz = (H(x, y + 1) - H(x, y - 1)) * M.vscale / (2.0 * s);
+    n = normalize(vec3f(-hx, 1.0, -hz));
+  }
+  let w = vec3f((f32(x) + 0.5) * s - 1.0, wy, (f32(y) + 0.5) * s - 1.0);
+  var o: VO3;
+  o.pos = M.mvp * vec4f(w, 1.0);
+  o.world = w; o.n = n; o.px = vec2f(f32(x) + 0.5, f32(y) + 0.5); o.wall = wall;
+  return o;
+}
+@fragment fn fs(i: VO3) -> @location(0) vec4f {
+  let dn = normalize(cross(dpdy(i.world), dpdx(i.world)));
+  var n = normalize(i.n);
+  if (i.wall > 0.001) { n = dn; }
+  let V = normalize(M.eye.xyz - i.world);
+  if (dot(n, V) < 0.0) { n = -n; }
+  let v = liveBil(i.px);
+  let yNm = i.world.y / M.vscale;
+  let ftk = filmThick(v);
+  let ftop = filmTop(v);
+  var base = vec3f(0.0);
+  var specK = 0.18; var gloss = 30.0;
+  let top = n.y > 0.55;
+  if (yNm > ftop + 0.8 && M.stage <= 3u) {
+    if (M.stage <= 1u) {
+      var r = aerBil(i.px) / max(M.iTh, 1e-4);
+      if (M.time >= 0.0) { let sx = -1.2 + M.time * 2.4; r *= clamp((sx - i.world.x) / 0.05 + 0.5, 0.0, 1.0); }
+      base = mix(resistCol(M.resistT), vec3f(0.36, 0.2, 0.42), clamp(r * 0.55, 0.0, 0.85));
+    } else {
+      base = resistCol(heightOf(v) - ftop);
+    }
+    specK = 0.35; gloss = 48.0;
+  } else if (yNm > 0.0 && ftk > 0.5) {
+    base = filmCol(ftk) * select(0.72, 1.0, top);
+    specK = 0.25;
+  } else {
+    if (top) { base = vec3f(0.6, 0.62, 0.68); specK = 0.4; gloss = 60.0; }
+    else {
+      let band = 0.5 + 0.5 * sin(yNm * 0.35);
+      base = vec3f(0.19, 0.2, 0.23) + vec3f(0.025) * band;
+    }
+  }
+  let L = normalize(vec3f(-0.5, 0.85, 0.38));
+  let diff = max(dot(n, L), 0.0);
+  let hv = normalize(L + V);
+  let sp = pow(max(dot(n, hv), 0.0), gloss) * specK;
+  let rim = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+  var c = base * (0.3 + 0.78 * diff) * vec3f(1.0, 0.96, 0.86) + vec3f(1.0, 0.94, 0.8) * sp + UVC * rim * 0.16;
+  if (M.stage <= 1u && M.time >= 0.0 && M.time < 1.0) {
+    let sx = -1.2 + M.time * 2.4;
+    let g = exp(-pow((i.world.x - sx) / 0.045, 2.0));
+    c += UVC * g * (0.2 + 0.9 * aerBil(i.px));
+  }
+  return vec4f(c, 1.0);
+}`;
+
+/* =========================================================================
+   GPU setup
+   ========================================================================= */
+let device = null, ctx = null, canvasFormat = null;
+const B = {}, P = {}, BG = {};
+const stats = { live: null, fem: null, wafer: null, dies: 0 };
+let msaaTex = null, depthTex = null, needsRender = true;
+
+async function initGPU() {
+  if (!navigator.gpu) throw new Error('This browser does not expose navigator.gpu.');
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) throw new Error('No WebGPU adapter was found. Hardware acceleration may be off.');
+  device = await adapter.requestDevice();
+  device.lost.then((info) => { if (info.reason !== 'destroyed') showNoGPU('The GPU device was lost (' + (info.message || info.reason) + '). Reload the page to restart the simulator.'); });
+  device.addEventListener && device.addEventListener('uncapturederror', (e) => console.error('WebGPU error:', e.error && e.error.message));
+  const info = adapter.info || {};
+  const name = [info.vendor, info.architecture].filter(Boolean).join(' ') || 'adapter ready';
+  $('gpuChip').dataset.state = 'ok';
+  $('gpuText').textContent = 'WebGPU · ' + name;
+
+  const canvas = $('gpu');
+  ctx = canvas.getContext('webgpu');
+  canvasFormat = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({ device, format: canvasFormat, alphaMode: 'opaque' });
+
+  const buf = (size, usage) => device.createBuffer({ size, usage });
+  const ST = GPUBufferUsage.STORAGE, CD = GPUBufferUsage.COPY_DST, CS = GPUBufferUsage.COPY_SRC, UN = GPUBufferUsage.UNIFORM;
+  B.cells = buf(G * G * 4, ST | CD);
+  B.tgt = buf(G * G * 4, ST | CD);
+  B.spec = buf(NN * 8, ST);
+  B.field = buf(SMAX * NN * 8, ST);
+  B.src = buf(SMAX * 16, ST | CD);
+  B.aerial = buf((K + 1) * NN * 4, ST | CS);
+  B.tmp = buf((K + 1) * NN * 4, ST);
+  B.aerialB = buf((K + 1) * NN * 4, ST);
+  B.sliceU = Array.from({ length: K + 1 }, () => buf(32, UN | CD));
+  B.blurU = [buf(16, UN | CD), buf(16, UN | CD)];
+  B.combos = buf(CMAX * 16, ST | CD);
+  B.live = buf(NN * 16, ST | CS);
+  B.scores = buf(CMAX * 12, ST | CS | CD);
+  B.bits = buf(CMAX * 2048 * 4, ST | CS | CD);
+  B.procU = buf(272, UN | CD);
+  B.planU = buf(48, UN | CD);
+  B.meshU = buf(112, UN | CD);
+  const MR = GPUBufferUsage.MAP_READ;
+  B.stLive = buf(NN * 16 + NN * 4 + 16, MR | CD);
+  B.stFem = buf(CMAX * 12, MR | CD);
+  B.stWafer = buf(CMAX * 12 + CMAX * 2048 * 4, MR | CD);
+
+  const GG = 258, idx = new Uint32Array((GG - 1) * (GG - 1) * 6); let q = 0;
+  for (let j = 0; j < GG - 1; j++) for (let i = 0; i < GG - 1; i++) { const a = j * GG + i, b = a + 1, c = a + GG, d = c + 1; idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
+  B.index = device.createBuffer({ size: idx.byteLength, usage: GPUBufferUsage.INDEX | CD });
+  device.queue.writeBuffer(B.index, 0, idx);
+  B.indexCount = idx.length;
+
+  device.pushErrorScope('validation');
+  const mod = (code, label) => device.createShaderModule({ code, label });
+  const cpipe = (code, label, constants) => device.createComputePipeline({ label, layout: 'auto', compute: { module: mod(code, label), entryPoint: 'main', constants } });
+  P.expand = cpipe(WGSL_EXPAND, 'expand');
+  P.fftFR = cpipe(WGSL_FFT, 'fft-fwd-row', { AXIS: 0, DIR: -1 });
+  P.fftFC = cpipe(WGSL_FFT, 'fft-fwd-col', { AXIS: 1, DIR: -1 });
+  P.fftIR = cpipe(WGSL_FFT, 'fft-inv-row', { AXIS: 0, DIR: 1 });
+  P.fftIC = cpipe(WGSL_FFT, 'fft-inv-col', { AXIS: 1, DIR: 1 });
+  P.pupil = cpipe(WGSL_PUPIL, 'pupil');
+  P.inten = cpipe(WGSL_INTENSITY, 'intensity');
+  P.blurH = cpipe(WGSL_BLUR, 'blur-h', { HORIZ: 1 });
+  P.blurV = cpipe(WGSL_BLUR, 'blur-v', { HORIZ: 0 });
+  P.process = cpipe(WGSL_PROCESS, 'process');
+  const planMod = mod(WGSL_PLAN, 'plan');
+  P.plan = device.createRenderPipeline({ label: 'plan', layout: 'auto', vertex: { module: planMod, entryPoint: 'vs' }, fragment: { module: planMod, entryPoint: 'fs', targets: [{ format: canvasFormat }] }, primitive: { topology: 'triangle-list' } });
+  const meshMod = mod(WGSL_MESH, 'mesh');
+  P.mesh = device.createRenderPipeline({ label: 'mesh', layout: 'auto', vertex: { module: meshMod, entryPoint: 'vs' }, fragment: { module: meshMod, entryPoint: 'fs', targets: [{ format: canvasFormat }] }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: { format: 'depth24plus', depthWriteEnabled: true, depthCompare: 'less' }, multisample: { count: 4 } });
+
+  const bg = (pipe, bufs) => device.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: bufs.map((b, i) => ({ binding: i, resource: { buffer: b } })) });
+  BG.expand = bg(P.expand, [B.cells, B.spec]);
+  BG.fftFR = bg(P.fftFR, [B.spec]); BG.fftFC = bg(P.fftFC, [B.spec]);
+  BG.fftIR = bg(P.fftIR, [B.field]); BG.fftIC = bg(P.fftIC, [B.field]);
+  BG.pupil = B.sliceU.map((u) => bg(P.pupil, [B.spec, B.field, B.src, u]));
+  BG.inten = B.sliceU.map((u) => bg(P.inten, [B.field, B.aerial, B.src, u]));
+  BG.blurH = B.blurU.map((u) => bg(P.blurH, [B.aerial, B.tmp, u]));
+  BG.blurV = B.blurU.map((u) => bg(P.blurV, [B.tmp, B.aerialB, u]));
+  BG.process = bg(P.process, [B.aerialB, B.combos, B.tgt, B.live, B.scores, B.bits, B.procU]);
+  BG.plan = bg(P.plan, [B.planU, B.cells, B.tgt, B.aerial, B.live]);
+  BG.mesh = bg(P.mesh, [B.meshU, B.live, B.aerial]);
+  const err = await device.popErrorScope();
+  if (err) throw new Error('Shader setup failed: ' + err.message);
+
+  new ResizeObserver(() => { resizeCanvas(); needsRender = true; }).observe(canvas);
+  resizeCanvas();
+}
+
+function resizeCanvas() {
+  const cv = $('gpu'); const r = cv.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(64, Math.round(r.width * dpr)), h = Math.max(64, Math.round(r.height * dpr));
+  if (cv.width === w && cv.height === h && msaaTex) return;
+  cv.width = w; cv.height = h;
+  if (!device) return;
+  if (msaaTex) msaaTex.destroy(); if (depthTex) depthTex.destroy();
+  msaaTex = device.createTexture({ size: [w, h], sampleCount: 4, format: canvasFormat, usage: GPUTextureUsage.RENDER_ATTACHMENT });
+  depthTex = device.createTexture({ size: [w, h], sampleCount: 4, format: 'depth24plus', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+}
+
+/* ---------- uniform writers ---------- */
+let srcInfo = { n: 1, wsum: 1, pts: [] };
+function uploadSources() {
+  const t = tool(), pts = sourcePoints(S.illum), s = t.na / t.lambda, data = new Float32Array(SMAX * 4);
+  pts.forEach((p, i) => { data[i * 4] = p[0] * s; data[i * 4 + 1] = p[1] * s; data[i * 4 + 2] = 1; });
+  srcInfo = { n: pts.length, wsum: pts.length, pts };
+  device.queue.writeBuffer(B.src, 0, data);
+}
+function focusOfSlice(k) { const R = tool().focusRange; return -R + (k - 1) * 2 * R / (K - 1); }
+function writeSliceU(k, focus) {
+  const t = tool(), ab = new ArrayBuffer(32), f = new Float32Array(ab), u = new Uint32Array(ab);
+  f[0] = focus; u[1] = k; u[2] = srcInfo.n; f[3] = srcInfo.wsum; f[4] = t.lambda; f[5] = t.na; f[6] = t.nImm; f[7] = 1 / FOV;
+  device.queue.writeBuffer(B.sliceU[k], 0, ab);
+}
+function writeBlurU() {
+  const sig = Math.max(tool().blurNm / DX, 0.3);
+  for (let w = 0; w < 2; w++) { const ab = new ArrayBuffer(16), f = new Float32Array(ab), u = new Uint32Array(ab); f[0] = sig; u[1] = Math.max(1, Math.ceil(sig * 3)); u[2] = w; device.queue.writeBuffer(B.blurU[w], 0, ab); }
+}
+function writeProcU(nCombo, writeMaps, writeBits, seed) {
+  const t = tool(), ab = new ArrayBuffer(272), f = new Float32Array(ab), u = new Uint32Array(ab);
+  u[0] = nCombo; u[1] = writeMaps; u[2] = writeBits; u[3] = seed >>> 0;
+  f[4] = t.resistT; f[5] = PH.dz; f[6] = PH.C; f[7] = MACK.rmax; f[8] = MACK.rmin; f[9] = MACK.n; f[10] = MACK.a; f[11] = S.tDev;
+  f[12] = t.filmT; f[13] = ETCH.rate; f[14] = ETCH.selRes; f[15] = S.tEtch; f[16] = ETCH.selSi; f[17] = t.noiseK;
+  f.set(PH.lf, 20);
+  device.queue.writeBuffer(B.procU, 0, ab);
+}
+
+/* ---------- compute encoders ---------- */
+let specDirty = true, liveAerialDirty = true, femAerialDirty = true;
+function encSpectrum(pass) {
+  pass.setPipeline(P.expand); pass.setBindGroup(0, BG.expand); pass.dispatchWorkgroups(NN / 256);
+  pass.setPipeline(P.fftFR); pass.setBindGroup(0, BG.fftFR); pass.dispatchWorkgroups(N, 1);
+  pass.setPipeline(P.fftFC); pass.setBindGroup(0, BG.fftFC); pass.dispatchWorkgroups(N, 1);
+  specDirty = false;
+}
+function encSlice(pass, k) {
+  pass.setPipeline(P.pupil); pass.setBindGroup(0, BG.pupil[k]); pass.dispatchWorkgroups(N / 16, N / 16, srcInfo.n);
+  pass.setPipeline(P.fftIR); pass.setBindGroup(0, BG.fftIR); pass.dispatchWorkgroups(N, srcInfo.n);
+  pass.setPipeline(P.fftIC); pass.setBindGroup(0, BG.fftIC); pass.dispatchWorkgroups(N, srcInfo.n);
+  pass.setPipeline(P.inten); pass.setBindGroup(0, BG.inten[k]); pass.dispatchWorkgroups(NN / 256);
+}
+function encBlur(pass, which, count) {
+  pass.setPipeline(P.blurH); pass.setBindGroup(0, BG.blurH[which]); pass.dispatchWorkgroups(N / 16, N / 16, count);
+  pass.setPipeline(P.blurV); pass.setBindGroup(0, BG.blurV[which]); pass.dispatchWorkgroups(N / 16, N / 16, count);
+}
+function encFemAerial(pass) {
+  for (let k = 1; k <= K; k++) { writeSliceU(k, focusOfSlice(k)); encSlice(pass, k); }
+  encBlur(pass, 1, K);
+  femAerialDirty = false;
+}
+function encProcess(pass, n) { pass.setPipeline(P.process); pass.setBindGroup(0, BG.process); pass.dispatchWorkgroups(N / 16, N / 16, n); }
+function sliceCoord(focus) {
+  const R = tool().focusRange; const u = clamp((focus + R) / (2 * R) * (K - 1), 0, K - 1);
+  const a = Math.min(Math.floor(u), K - 2); return [1 + a, 2 + a, u - a];
+}
+
+/* ---------- jobs ---------- */
+const job = { live: { busy: false, dirty: false }, fem: { busy: false, dirty: false, timer: 0 }, wafer: { busy: false } };
+const LIVE_SEED = 1234;
+function requestLive() { job.live.dirty = true; pump(); }
+function scheduleFem(delay = 320) { clearTimeout(job.fem.timer); job.fem.timer = setTimeout(() => { job.fem.timer = 0; job.fem.dirty = true; pump(); }, delay); }
+function pump() {
+  if (!device) return;
+  if (job.live.dirty && !job.live.busy) runLive();
+  if (job.fem.dirty && !job.fem.busy && !job.wafer.busy) runFem();
+}
+function markDirty(kind) {
+  if (kind === 'mask') { specDirty = liveAerialDirty = femAerialDirty = true; }
+  if (kind === 'optics') { liveAerialDirty = femAerialDirty = true; }
+  if (kind === 'focus') { liveAerialDirty = true; }
+  if (kind !== 'die') S.inspectDie = null;
+  requestLive();
+  if (kind !== 'focus' && kind !== 'dose' && kind !== 'die') scheduleFem(kind === 'mask' ? 380 : 200);
+  updateDieBanner();
+}
+
+const cpu = { live: new Float32Array(NN * 4), aer: new Float32Array(NN), counts: [0, 0, 0], ready: false };
+const liveWaiters = [];
+const liveOnce = () => device ? new Promise((r) => { liveWaiters.push(r); requestLive(); }) : Promise.resolve();
+async function runLive() {
+  job.live.busy = true; job.live.dirty = false;
+  const waiters = liveWaiters.splice(0);
+  const t0 = performance.now(), gen = S.gen;
+  try {
+    const enc = device.createCommandEncoder();
+    enc.clearBuffer(B.scores, 0, 12);
+    const pass = enc.beginComputePass();
+    if (specDirty) encSpectrum(pass);
+    let combo, seed = LIVE_SEED;
+    const die = S.inspectDie;
+    if (liveAerialDirty) { writeSliceU(0, S.focus); encSlice(pass, 0); encBlur(pass, 0, 1); liveAerialDirty = false; }
+    if (die) {
+      if (femAerialDirty) encFemAerial(pass);
+      const sc = sliceCoord(die.focus); combo = [die.dose, sc[0], sc[1], sc[2]]; seed = die.seed;
+    } else combo = [S.dose, 0, 0, 0];
+    device.queue.writeBuffer(B.combos, 0, new Float32Array(combo));
+    writeProcU(1, 1, 0, seed);
+    encProcess(pass, 1);
+    pass.end();
+    enc.copyBufferToBuffer(B.live, 0, B.stLive, 0, NN * 16);
+    enc.copyBufferToBuffer(B.aerial, 0, B.stLive, NN * 16, NN * 4);
+    enc.copyBufferToBuffer(B.scores, 0, B.stLive, NN * 20, 12);
+    device.queue.submit([enc.finish()]);
+    await B.stLive.mapAsync(GPUMapMode.READ);
+    const ab = B.stLive.getMappedRange();
+    cpu.live.set(new Float32Array(ab, 0, NN * 4));
+    cpu.aer.set(new Float32Array(ab, NN * 16, NN));
+    const c = new Uint32Array(ab, NN * 20, 3); cpu.counts = [c[0], c[1], c[2]];
+    B.stLive.unmap();
+    if (gen !== S.gen) throw new Error('stale');
+    cpu.ready = true;
+    stats.live = performance.now() - t0;
+    onLiveResult();
+  } catch (e) { if (e.message !== 'stale') console.error(e); }
+  job.live.busy = false;
+  needsRender = true;
+  waiters.forEach((r) => r());
+  pump();
+}
+async function runFem() {
+  job.fem.busy = true; job.fem.dirty = false;
+  const t0 = performance.now(), gen = S.gen;
+  const L = level(), R = tool().focusRange, n = J * K;
+  try {
+    const enc = device.createCommandEncoder();
+    enc.clearBuffer(B.scores, 0, CMAX * 12);
+    const pass = enc.beginComputePass();
+    if (specDirty) encSpectrum(pass);
+    if (femAerialDirty) encFemAerial(pass);
+    const combos = new Float32Array(n * 4);
+    for (let k = 0; k < K; k++) for (let j = 0; j < J; j++) { const c = k * J + j; combos[c * 4] = L.dose[0] + j * (L.dose[1] - L.dose[0]) / (J - 1); combos[c * 4 + 1] = k + 1; combos[c * 4 + 2] = k + 1; }
+    device.queue.writeBuffer(B.combos, 0, combos);
+    writeProcU(n, 0, 0, LIVE_SEED);
+    encProcess(pass, n);
+    pass.end();
+    enc.copyBufferToBuffer(B.scores, 0, B.stFem, 0, n * 12);
+    device.queue.submit([enc.finish()]);
+    await B.stFem.mapAsync(GPUMapMode.READ);
+    const c = new Uint32Array(B.stFem.getMappedRange(0, n * 12).slice(0));
+    B.stFem.unmap();
+    if (gen !== S.gen) throw new Error('stale');
+    const fid = new Float32Array(n);
+    for (let i = 0; i < n; i++) fid[i] = scoreFromCounts(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]).fid;
+    S.fem = { fid, dose: L.dose.slice(), R };
+    stats.fem = performance.now() - t0;
+    drawFem(); updateStats(); $('autoTune').disabled = false;
+  } catch (e) { if (e.message !== 'stale') console.error(e); }
+  job.fem.busy = false;
+  pump();
+}
+
+/* ---------- wafer ---------- */
+function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function waferDies(seed) {
+  const rnd = mulberry(seed), gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+  const R = tool().focusRange, bowl = R * 0.12, tiltX = (rnd() - 0.5) * R * 0.08, tiltY = (rnd() - 0.5) * R * 0.08;
+  const dies = [];
+  for (let j = 0; j < 10; j++) for (let i = 0; i < 10; i++) {
+    const x = i - 4.5, y = j - 4.5, r = Math.hypot(x, y);
+    if (r > 4.45) continue;
+    const rn = r / 4.45;
+    const focus = S.focus + bowl * (rn * rn - 0.35) + tiltX * x / 4.5 + tiltY * y / 4.5 + gauss() * R * 0.035;
+    const dose = S.dose * (1 + 0.03 * (rn * rn - 0.4) + gauss() * 0.012);
+    dies.push({ i, j, x, y, focus: clamp(focus, -R, R), dose, seed: (seed * 131 + dies.length * 7) >>> 0 });
+  }
+  return dies;
+}
+async function runWafer() {
+  if (job.wafer.busy || !device) return;
+  if (S.wafer.n >= LOT) return;
+  job.wafer.busy = true; $('exposeBtn').disabled = true;
+  const t0 = performance.now(), gen = S.gen;
+  S.wafer.n++;
+  const seed = 9000 + S.level * 97 + S.wafer.n * 13;
+  const dies = waferDies(seed), n = dies.length;
+  try {
+    const enc = device.createCommandEncoder();
+    enc.clearBuffer(B.scores, 0, CMAX * 12);
+    enc.clearBuffer(B.bits, 0, n * 2048 * 4);
+    const pass = enc.beginComputePass();
+    if (specDirty) encSpectrum(pass);
+    if (femAerialDirty) encFemAerial(pass);
+    const combos = new Float32Array(n * 4);
+    dies.forEach((d, i) => { const sc = sliceCoord(d.focus); combos.set([d.dose, sc[0], sc[1], sc[2]], i * 4); });
+    device.queue.writeBuffer(B.combos, 0, combos);
+    writeProcU(n, 0, 1, seed);
+    encProcess(pass, n);
+    pass.end();
+    enc.copyBufferToBuffer(B.scores, 0, B.stWafer, 0, n * 12);
+    enc.copyBufferToBuffer(B.bits, 0, B.stWafer, CMAX * 12, n * 2048 * 4);
+    device.queue.submit([enc.finish()]);
+    await B.stWafer.mapAsync(GPUMapMode.READ);
+    const ab = B.stWafer.getMappedRange();
+    const counts = new Uint32Array(ab, 0, n * 3).slice(0);
+    const bits = new Uint32Array(ab, CMAX * 12, n * 2048).slice(0);
+    B.stWafer.unmap();
+    if (gen !== S.gen) throw new Error('stale');
+    stats.wafer = performance.now() - t0; stats.dies = n;
+    const holes = level().phase === 'holes', feat = new Uint8Array(NN), L = level();
+    dies.forEach((d, i) => {
+      const sc = scoreFromCounts(counts[i * 3], counts[i * 3 + 1], counts[i * 3 + 2]);
+      for (let p = 0; p < NN; p++) { const b = (bits[i * 2048 + (p >> 5)] >>> (p & 31)) & 1; feat[p] = holes ? 1 - b : b; }
+      d.fid = sc.fid; d.epe = sc.epe; d.def = analyzeDefects(feat);
+      d.pass = d.fid >= L.pass && d.def.total === 0;
+    });
+  } catch (e) { if (e.message !== 'stale') { console.error(e); S.wafer.n--; } job.wafer.busy = false; updateLot(); pump(); return; }
+  S.wafer.dies = dies; S.wafer.reveal = 0;
+  flashExposure();
+  const passN = dies.filter((d) => d.pass).length, y = 100 * passN / dies.length;
+  S.wafer.last = { y, passN, n: dies.length };
+  const finish = () => {
+    S.wafer.reveal = 1; drawWafer(); job.wafer.busy = false;
+    const L = level();
+    if (S.wafer.best == null || y > S.wafer.best) S.wafer.best = y;
+    if (y >= L.goal && !S.wafer.cleared) { S.wafer.cleared = true; progress[L.id] = Math.max(progress[L.id] || 0, y); saveProgress(); }
+    else if (y >= L.goal) { progress[L.id] = Math.max(progress[L.id] || 0, y); saveProgress(); }
+    updateLot(); updateStats(); fillLevelSelect(); pump();
+  };
+  if (reduceMotion) finish();
+  else {
+    const start = performance.now(), dur = 1500;
+    const step = (now) => { S.wafer.reveal = clamp((now - start) / dur, 0, 1); drawWafer(); if (S.wafer.reveal < 1) requestAnimationFrame(step); else finish(); };
+    requestAnimationFrame(step);
+  }
+  updateLot();
+}
+function flashExposure() { if (reduceMotion) return; const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
+/* =========================================================================
+   Rendering (viewport)
+   ========================================================================= */
+const planAB = new ArrayBuffer(48), planF = new Float32Array(planAB), planU = new Uint32Array(planAB), planI = new Int32Array(planAB);
+function iTh() { return PH.eClear / Math.max(S.inspectDie ? S.inspectDie.dose : S.dose, 1e-3); }
+function mat4Mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+function perspective(fovy, aspect, near, far) { const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far); return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, far * nf, -1, 0, 0, far * near * nf, 0]); }
+function lookAt(e, t, up) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], nrm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const z = nrm(sub(e, t)), x = nrm(cross(up, z)), y = cross(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]);
+}
+function vscale() { const t = tool(); return 0.5 / (t.resistT + t.filmT); }
+function render() {
+  if (!device || !ctx) return;
+  const t = tool(), cv = $('gpu');
+  const enc = device.createCommandEncoder();
+  const view = ctx.getCurrentTexture().createView();
+  if (S.view === '3d' && S.stage > 0) {
+    const vs = vscale(), c = S.cam, tgt = [0, (t.resistT + t.filmT) * vs * 0.35, 0];
+    const eye = [tgt[0] + c.dist * Math.cos(c.pitch) * Math.sin(c.yaw), tgt[1] + c.dist * Math.sin(c.pitch), tgt[2] + c.dist * Math.cos(c.pitch) * Math.cos(c.yaw)];
+    const mvp = mat4Mul(perspective(0.62, cv.width / cv.height, 0.05, 20), lookAt(eye, tgt, [0, 1, 0]));
+    const ab = new ArrayBuffer(112), f = new Float32Array(ab), u = new Uint32Array(ab);
+    f.set(mvp, 0); f.set([eye[0], eye[1], eye[2], 1], 16); u[20] = S.stage; f[21] = vs; f[22] = t.resistT; f[23] = t.filmT; f[24] = -0.16; f[25] = iTh(); f[26] = TOUR.slit;
+    device.queue.writeBuffer(B.meshU, 0, ab);
+    const pass = enc.beginRenderPass({ colorAttachments: [{ view: msaaTex.createView(), resolveTarget: view, loadOp: 'clear', storeOp: 'discard', clearValue: { r: 0.047, g: 0.043, b: 0.027, a: 1 } }], depthStencilAttachment: { view: depthTex.createView(), depthLoadOp: 'clear', depthClearValue: 1, depthStoreOp: 'discard' } });
+    pass.setPipeline(P.mesh); pass.setBindGroup(0, BG.mesh); pass.setIndexBuffer(B.index, 'uint32'); pass.drawIndexed(B.indexCount); pass.end();
+  } else {
+    planU[0] = S.stage; planU[1] = 1; planF[2] = S.cutRow; planI[3] = S.stage === 0 ? S.hover : -1; planF[4] = iTh(); planF[5] = t.resistT; planF[6] = t.filmT; planF[7] = TOUR.planT; planU[8] = S.brushSize; planU[9] = 1;
+    device.queue.writeBuffer(B.planU, 0, planAB);
+    const pass = enc.beginRenderPass({ colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store', clearValue: { r: 0, g: 0, b: 0, a: 1 } }] });
+    pass.setPipeline(P.plan); pass.setBindGroup(0, BG.plan); pass.draw(3); pass.end();
+  }
+  device.queue.submit([enc.finish()]);
+}
+function frame() {
+  requestAnimationFrame(frame);
+  if (TOUR.playing && S.view === '3d' && S.stage > 0 && !reduceMotion) { S.cam.yaw += 0.0028; needsRender = true; }
+  if (needsRender) { needsRender = false; render(); }
+}
+
+/* =========================================================================
+   2D panels
+   ========================================================================= */
+const COL = { bay: '#1a1810', well: '#0c0b07', rule: '#342f20', rule2: '#4a4330', ink: '#efe7c9', ink2: '#bdb18d', ink3: '#8a8062', amber: '#f4b41a', uv: '#9a82ff', good: '#0ca30c', bad: '#d03b3b' };
+function fit(cv, fixedH) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(10, r.width), h = Math.max(10, fixedH || r.height);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c, w, h, dpr };
+}
+const fmt = (v, d = 1) => Number.isFinite(v) ? v.toFixed(d) : '—';
+const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
+
+const xsOff = document.createElement('canvas');
+function drawXsec() {
+  const cv = $('xsec'); const { c, w, h, dpr } = fit(cv);
+  c.fillStyle = COL.bay; c.fillRect(0, 0, w, h);
+  const t = tool(), row = clamp(Math.round(S.cutRow), 0, N - 1), padL = 12, padR = 12, pw = w - padL - padR, xOf = (px) => padL + px / N * pw;
+  c.font = '500 10.5px "Azeret Mono", monospace'; c.textBaseline = 'alphabetic';
+  c.fillStyle = COL.ink3; c.fillText('CROSS-SECTION  y = ' + fmtInt((row + 0.5) * DX) + ' nm', padL, 15);
+  c.textAlign = 'right'; c.fillText('aerial intensity above, stack below', w - padR, 15); c.textAlign = 'left';
+  // mask strip
+  for (let x = 0; x < N; x++) { if (S.mask[(row >> 2) * G + (x >> 2)]) { c.fillStyle = '#8b8d93'; c.fillRect(xOf(x), 22, pw / N + 0.6, 5); } }
+  if (!cpu.ready) return;
+  // aerial
+  const aTop = 32, aBot = 78, yI = (I) => aBot - clamp(I / 1.2, 0, 1) * (aBot - aTop);
+  c.beginPath(); c.moveTo(xOf(0), aBot);
+  for (let x = 0; x < N; x++) c.lineTo(xOf(x + 0.5), yI(cpu.aer[row * N + x]));
+  c.lineTo(xOf(N), aBot); c.closePath(); c.fillStyle = 'rgba(154,130,255,0.16)'; c.fill();
+  c.beginPath(); for (let x = 0; x < N; x++) { const X = xOf(x + 0.5), Y = yI(cpu.aer[row * N + x]); x ? c.lineTo(X, Y) : c.moveTo(X, Y); }
+  c.strokeStyle = COL.uv; c.lineWidth = 1.5; c.stroke();
+  const th = iTh();
+  if (th < 1.2) { const Y = yI(th); c.setLineDash([4, 3]); c.strokeStyle = COL.amber; c.lineWidth = 1; c.beginPath(); c.moveTo(padL, Y); c.lineTo(w - padR, Y); c.stroke(); c.setLineDash([]); c.fillStyle = COL.amber; c.textAlign = 'right'; c.fillText('clears at I = ' + fmt(th, 2), w - padR, Y - 4); c.textAlign = 'left'; }
+  // stack via offscreen image, 256 columns wide
+  const yb = h - 30, stackPx = yb - 88, ppn = stackPx / (t.resistT + t.filmT), siPx = 12;
+  const oh = Math.round((stackPx + siPx + 4) * dpr); xsOff.width = N; xsOff.height = oh;
+  const oc = xsOff.getContext('2d'), img = oc.createImageData(N, oh), d = img.data;
+  const topPx = (stackPx + 4) * dpr;
+  const lf = PH.lf, st = S.stage;
+  for (let x = 0; x < N; x++) {
+    const L = cpu.live, p = (row * N + x) * 4;
+    const dose0 = (S.inspectDie ? S.inspectDie.dose : S.dose) * cpu.aer[row * N + x];
+    const film = st <= 2 ? t.filmT : L[p + 2], recess = st >= 3 ? L[p + 3] : 0;
+    const res = st <= 1 ? t.resistT : st === 2 ? L[p] : st === 3 ? L[p + 1] : 0;
+    const fcol = thinFilmRGB(film, 1.46);
+    const ftop = film > 0.5 ? film : 0;
+    for (let r = 0; r < oh; r++) {
+      const yNm = (topPx - r) / dpr / ppn; let col = null;
+      if (yNm < 0) { col = (film <= 0.5 && -yNm < recess) ? null : [50, 52, 58]; }
+      else if (yNm < ftop) col = fcol;
+      else if (yNm < ftop + res) {
+        const depth = t.resistT - (yNm - ftop), k = clamp(Math.floor(depth / PH.dz), 0, LAYERS - 1);
+        const m = Math.exp(-PH.C * dose0 * lf[k]);
+        const a = st >= 1 ? 1 - m : 0;
+        col = [Math.round(226 - 120 * a), Math.round(146 - 80 * a), Math.round(40 + 30 * a)];
+      }
+      if (col) { const o = (r * N + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255; }
+    }
+  }
+  oc.putImageData(img, 0, 0);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(xsOff, padL, yb - stackPx - 4, pw, oh / dpr);
+  c.imageSmoothingEnabled = true;
+  // axis
+  c.fillStyle = COL.ink3; c.strokeStyle = COL.rule2; c.lineWidth = 1;
+  for (let nm = 0; nm <= FOV; nm += 500) { const X = xOf(nm / DX); c.beginPath(); c.moveTo(X, h - 16); c.lineTo(X, h - 12); c.stroke(); c.textAlign = nm === 0 ? 'left' : nm >= 2000 ? 'right' : 'center'; c.fillText(nm === 0 ? '0' : fmtInt(nm) + (nm >= 2000 ? ' nm' : ''), X, h - 3); }
+  c.textAlign = 'left';
+  const ex = vscale() / (2 / FOV);
+  // CD annotation
+  const cd = S.live && S.live.cd;
+  if (cd && st >= 2 && cd.cd > 0) {
+    const x1 = xOf(cd.left), x2 = xOf(cd.right), Y = yb - stackPx - 10;
+    c.strokeStyle = COL.ink; c.fillStyle = COL.ink; c.beginPath(); c.moveTo(x1, Y - 4); c.lineTo(x1, Y + 4); c.moveTo(x2, Y - 4); c.lineTo(x2, Y + 4); c.moveTo(x1, Y); c.lineTo(x2, Y); c.stroke();
+    const label = 'CD ' + fmt(cd.cd, 1) + ' nm · target ' + fmtInt(cd.target);
+    c.textAlign = 'center'; const tw = c.measureText(label).width; const cx = clamp((x1 + x2) / 2, padL + tw / 2, w - padR - tw / 2);
+    c.fillStyle = COL.bay; c.fillRect(cx - tw / 2 - 4, Y - 16, tw + 8, 12); c.fillStyle = COL.ink; c.fillText(label, cx, Y - 6); c.textAlign = 'left';
+  }
+  c.fillStyle = COL.ink3; c.textAlign = 'right'; c.fillText('vertical ×' + fmt(ex, 1), w - padR, yb - stackPx - 2); c.textAlign = 'left';
+}
+
+const RAMP = [[43, 37, 23], [90, 66, 19], [143, 101, 17], [201, 143, 20], [255, 209, 102]];
+function rampColor(v) {
+  const t = clamp((v - 50) / 50, 0, 1) * (RAMP.length - 1), i = Math.min(Math.floor(t), RAMP.length - 2), f = t - i;
+  const a = RAMP[i], b = RAMP[i + 1]; return `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)},${Math.round(a[1] + (b[1] - a[1]) * f)},${Math.round(a[2] + (b[2] - a[2]) * f)})`;
+}
+const femGeom = { left: 44, right: 10, top: 10, bottom: 34 };
+function drawFem() {
+  const cv = $('fem'); const { c, w, h } = fit(cv);
+  if (w < 80 || h < 60) return;
+  c.fillStyle = COL.bay; c.fillRect(0, 0, w, h);
+  const g = femGeom, pw = w - g.left - g.right, ph = h - g.top - g.bottom, cw = pw / J, ch = ph / K;
+  const L = level(), R = tool().focusRange;
+  c.font = '10px "Azeret Mono", monospace';
+  if (!S.fem) { c.fillStyle = COL.ink3; c.fillText('Computing 144 simulations…', g.left, g.top + 20); return; }
+  const fid = S.fem.fid;
+  for (let k = 0; k < K; k++) for (let j = 0; j < J; j++) {
+    const v = fid[k * J + j], x = g.left + j * cw, y = g.top + (K - 1 - k) * ch;
+    c.fillStyle = rampColor(v); c.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+  }
+  // pass outline
+  const pass = (k, j) => k >= 0 && k < K && j >= 0 && j < J && fid[k * J + j] >= L.pass;
+  c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath();
+  for (let k = 0; k < K; k++) for (let j = 0; j < J; j++) {
+    if (!pass(k, j)) continue; const x = g.left + j * cw, y = g.top + (K - 1 - k) * ch;
+    if (!pass(k + 1, j)) { c.moveTo(x, y); c.lineTo(x + cw, y); }
+    if (!pass(k - 1, j)) { c.moveTo(x, y + ch); c.lineTo(x + cw, y + ch); }
+    if (!pass(k, j - 1)) { c.moveTo(x, y); c.lineTo(x, y + ch); }
+    if (!pass(k, j + 1)) { c.moveTo(x + cw, y); c.lineTo(x + cw, y + ch); }
+  }
+  c.stroke();
+  // axes
+  c.fillStyle = COL.ink3; c.textAlign = 'center';
+  const dx = (d) => g.left + cw / 2 + (d - L.dose[0]) / (L.dose[1] - L.dose[0]) * (pw - cw);
+  const fy = (f) => g.top + ch / 2 + (R - f) / (2 * R) * (ph - ch);
+  [L.dose[0], (L.dose[0] + L.dose[1]) / 2, L.dose[1]].forEach((d) => c.fillText(fmt(d, 0), dx(d), h - g.bottom + 13));
+  c.fillText('dose (mJ/cm²)', g.left + pw / 2, h - 4);
+  c.textAlign = 'right';
+  [R, 0, -R].forEach((f) => c.fillText((f > 0 ? '+' : '') + fmt(f, 0), g.left - 5, fy(f) + 3));
+  c.save(); c.translate(10, g.top + ph / 2); c.rotate(-Math.PI / 2); c.textAlign = 'center'; c.fillText('focus (nm)', 0, 0); c.restore();
+  // operating point
+  const ox = dx(clamp(S.dose, L.dose[0], L.dose[1])), oy = fy(clamp(S.focus, -R, R));
+  c.strokeStyle = 'rgba(239,231,201,.35)'; c.lineWidth = 1; c.setLineDash([2, 3]);
+  c.beginPath(); c.moveTo(ox, g.top); c.lineTo(ox, g.top + ph); c.moveTo(g.left, oy); c.lineTo(g.left + pw, oy); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.well; c.beginPath(); c.arc(ox, oy, 6, 0, 2 * Math.PI); c.fill();
+  c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.arc(ox, oy, 6, 0, 2 * Math.PI); c.stroke();
+  c.fillStyle = COL.amber; c.beginPath(); c.arc(ox, oy, 2.2, 0, 2 * Math.PI); c.fill();
+  c.textAlign = 'left';
+  const passN = Array.from(fid).filter((v) => v >= L.pass).length;
+  $('femMeta').textContent = passN ? passN + ' of ' + J * K + ' settings pass' : 'no setting passes yet';
+}
+function femCellAt(ev) {
+  const cv = $('fem'), r = cv.getBoundingClientRect(), g = femGeom;
+  const x = ev.clientX - r.left, y = ev.clientY - r.top, pw = r.width - g.left - g.right, ph = r.height - g.top - g.bottom;
+  const j = Math.floor((x - g.left) / (pw / J)), kk = Math.floor((y - g.top) / (ph / K));
+  if (j < 0 || j >= J || kk < 0 || kk >= K) return null;
+  const k = K - 1 - kk, L = level(), R = tool().focusRange;
+  return { j, k, x, y, dose: L.dose[0] + j * (L.dose[1] - L.dose[0]) / (J - 1), focus: -R + k * 2 * R / (K - 1), fid: S.fem ? S.fem.fid[k * J + j] : NaN };
+}
+
+const waferGeom = { cx: 0, cy: 0, R: 0, ds: 0 };
+function drawWafer() {
+  const cv = $('wafer'); const { c, w, h } = fit(cv);
+  if (w < 60 || h < 60) return;
+  c.fillStyle = COL.bay; c.fillRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 12, ds = 2 * R / 10.2;
+  Object.assign(waferGeom, { cx, cy, R, ds });
+  const gr = c.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R);
+  gr.addColorStop(0, '#4a4d57'); gr.addColorStop(0.6, '#2f3139'); gr.addColorStop(1, '#23242a');
+  c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.fill();
+  if (c.createConicGradient) { const cg = c.createConicGradient(0.6, cx, cy); cg.addColorStop(0, 'rgba(154,130,255,.10)'); cg.addColorStop(0.33, 'rgba(244,180,26,.07)'); cg.addColorStop(0.66, 'rgba(80,200,200,.07)'); cg.addColorStop(1, 'rgba(154,130,255,.10)'); c.fillStyle = cg; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.fill(); }
+  c.strokeStyle = 'rgba(239,231,201,.25)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.stroke();
+  c.fillStyle = COL.bay; c.beginPath(); c.moveTo(cx - 5, cy + R + 1); c.lineTo(cx, cy + R - 6); c.lineTo(cx + 5, cy + R + 1); c.closePath(); c.fill();
+  const dies = S.wafer.dies || waferDies(1), reveal = S.wafer.dies ? S.wafer.reveal : 0;
+  const slitX = cx - R + reveal * 2 * R;
+  dies.forEach((d) => {
+    const x = cx + d.x * ds - ds / 2 + 1, y = cy + d.y * ds - ds / 2 + 1, s = ds - 2;
+    const shown = S.wafer.dies && x + s / 2 <= slitX;
+    if (shown) {
+      c.fillStyle = d.pass ? 'rgba(12,163,12,.85)' : 'rgba(208,59,59,.88)'; c.fillRect(x, y, s, s);
+      if (!d.pass && s > 9) { c.strokeStyle = 'rgba(12,11,7,.75)'; c.lineWidth = 1.5; const m = s * 0.3; c.beginPath(); c.moveTo(x + m, y + m); c.lineTo(x + s - m, y + s - m); c.moveTo(x + s - m, y + m); c.lineTo(x + m, y + s - m); c.stroke(); }
+    } else { c.fillStyle = 'rgba(239,231,201,.05)'; c.fillRect(x, y, s, s); c.strokeStyle = 'rgba(239,231,201,.12)'; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, s - 1, s - 1); }
+    if (S.inspectDie && S.inspectDie === d) { c.strokeStyle = COL.amber; c.lineWidth = 2; c.strokeRect(x - 1, y - 1, s + 2, s + 2); }
+  });
+  if (S.wafer.dies && reveal < 1) {
+    const g2 = c.createLinearGradient(slitX - 26, 0, slitX + 6, 0);
+    g2.addColorStop(0, 'rgba(154,130,255,0)'); g2.addColorStop(0.8, 'rgba(154,130,255,.55)'); g2.addColorStop(1, 'rgba(230,222,255,.9)');
+    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, 2 * Math.PI); c.clip(); c.fillStyle = g2; c.fillRect(slitX - 26, cy - R, 32, 2 * R); c.restore();
+  }
+  c.font = '10px "Azeret Mono", monospace'; c.fillStyle = COL.ink3; c.textAlign = 'left';
+  c.fillText('300 mm · ' + dies.length + ' dies', 8, 14);
+  if (S.wafer.dies && reveal >= 1) {
+    const p = dies.filter((d) => d.pass).length; c.textAlign = 'right';
+    c.fillStyle = COL.ink2; c.fillText('✓ ' + p + ' pass   ✕ ' + (dies.length - p) + ' fail', w - 8, 14); c.textAlign = 'left';
+  }
+}
+function dieAt(ev) {
+  if (!S.wafer.dies || S.wafer.reveal < 1) return null;
+  const r = $('wafer').getBoundingClientRect(), g = waferGeom, x = ev.clientX - r.left, y = ev.clientY - r.top;
+  return S.wafer.dies.find((d) => Math.abs(x - (g.cx + d.x * g.ds)) <= g.ds / 2 && Math.abs(y - (g.cy + d.y * g.ds)) <= g.ds / 2) || null;
+}
+
+/* =========================================================================
+   UI updates
+   ========================================================================= */
+function onLiveResult() {
+  const [tp, fp, fn] = cpu.counts;
+  const sc = scoreFromCounts(tp, fp, fn);
+  const holes = level().phase === 'holes', th = tool().filmT * 0.5, feat = new Uint8Array(NN);
+  for (let p = 0; p < NN; p++) { const printed = cpu.live[p * 4 + 2] > th; feat[p] = holes ? !printed : printed; }
+  const def = analyzeDefects(feat);
+  const cd = measureCD(cpu.live);
+  S.live = { ...sc, def, cd };
+  const L = level();
+  $('fidNum').textContent = fmt(sc.fid, 1);
+  $('fidBar').style.width = clamp((sc.fid - 50) * 2, 0, 100) + '%';
+  $('fidTick').style.left = 'calc(' + clamp((L.pass - 50) * 2, 0, 100) + '% - 1px)';
+  const pass = sc.fid >= L.pass && def.total === 0, marginal = !pass && def.total === 0 && sc.fid >= L.pass - 3;
+  const vd = $('verdict'); vd.dataset.state = pass ? 'pass' : marginal ? 'marginal' : 'fail';
+  $('verdictIco').textContent = pass ? '✓' : marginal ? '!' : '✕';
+  $('verdictText').textContent = pass ? 'Die passes' : marginal ? 'Marginal' : 'Die fails';
+  $('mEpe').textContent = fmt(sc.epe, 1) + ' nm mean';
+  $('mCd').textContent = cd ? (cd.cd > 0 ? fmt(cd.cd, 1) + ' / ' + cd.target + ' nm' : 'not resolved') : '—';
+  const parts = []; if (def.bridges) parts.push(def.bridges + ' bridge' + (def.bridges > 1 ? 's' : '')); if (def.missing) parts.push(def.missing + ' missing'); if (def.broken) parts.push(def.broken + ' broken'); if (def.extras) parts.push(def.extras + ' extra');
+  $('mDef').textContent = def.total ? parts.join(', ') : 'none';
+  $('mDef').style.color = def.total ? '#ec6a6a' : '';
+  $('mIou').textContent = fmt(sc.area * 100, 0) + '% of target';
+  drawXsec(); updateNote(); updateFlow(); updateStats(); updateReadout(); updateAids();
+  $('autoTune').disabled = !S.fem;
+}
+function updateStats() {
+  const parts = [];
+  parts.push('Live: <b>' + srcInfo.n + ' source points → ' + (srcInfo.n * 2) + ' FFT passes</b> + resist sim' + (stats.live != null ? ' · ' + fmt(stats.live, 1) + ' ms' : ''));
+  parts.push('Window: <b>' + (J * K) + ' full sims</b>, ' + (K * srcInfo.n) + ' pupil fields' + (stats.fem != null ? ' · ' + fmt(stats.fem, 0) + ' ms' : ''));
+  if (stats.wafer != null) parts.push('Wafer: <b>' + stats.dies + ' dies</b> · ' + fmt(stats.wafer, 0) + ' ms');
+  $('gpuStats').innerHTML = parts.join('<br>');
+}
+function updateFlow() {
+  const t = tool(), chrome = S.mask.reduce((a, v) => a + v, 0);
+  let diff = 0; for (let i = 0; i < G * G; i++) if (S.mask[i] !== S.target[i]) diff++;
+  const sub = [
+    diff ? diff + ' OPC cells' : chrome + ' chrome',
+    'λ ' + t.lambda + ' · NA ' + t.na.toFixed(2),
+    'E₀ ' + fmt(PH.eClear, 1) + ' mJ',
+    '+' + Math.round((S.tEtch / PH.endpoint - 1) * 100) + '% overetch',
+    S.live ? 'fidelity ' + fmt(S.live.fid, 1) : '—',
+  ];
+  document.querySelectorAll('#flow .s').forEach((el, i) => { el.textContent = sub[i]; });
+}
+function updateNote() {
+  const st = STAGES[S.stage], t = tool();
+  $('noteTitle').textContent = st.title;
+  $('noteText').textContent = st.text;
+  $('maskTools').hidden = S.stage !== 0;
+  const rows = [];
+  const dof = t.lambda / (2 * t.nImm * (1 - Math.sqrt(1 - Math.pow(t.na / t.nImm, 2))));
+  if (S.stage === 0) {
+    let add = 0, rem = 0; for (let i = 0; i < G * G; i++) { if (S.mask[i] && !S.target[i]) add++; if (!S.mask[i] && S.target[i]) rem++; }
+    rows.push(['Grid', '64 × 64 · 32 nm cells'], ['Chrome cells', fmtInt(S.mask.reduce((a, v) => a + v, 0))], ['OPC added', add + ' cells'], ['OPC removed', rem + ' cells']);
+    $('noteMeta').textContent = 'binary chrome mask';
+  } else if (S.stage === 1) {
+    rows.push(['Wavelength', t.lambda + ' nm'], ['Numerical aperture', t.na.toFixed(2) + (t.nImm > 1 ? ' (water)' : '')], ['Resolution k₁ = 0.25', fmt(t.lambda / (4 * t.na), 0) + ' nm half-pitch'], ['Depth of focus', '± ' + fmt(dof, 0) + ' nm'], ['Illumination', ILLUM.find((i) => i.id === S.illum).name], ['Clears at', 'I ≥ ' + fmt(iTh(), 3)]);
+    $('noteMeta').textContent = srcInfo.n + ' source points';
+  } else if (S.stage === 2) {
+    rows.push(['Resist', t.resistT + ' nm positive-tone'], ['Dose to clear', fmt(PH.eClear, 1) + ' mJ/cm²'], ['Develop', S.tDev + ' s'], ['Standing waves', t.euv ? 'negligible at 13.5 nm' : (S.barc ? 'suppressed by BARC' : 'strong, period ' + fmt(t.lambda / (2 * t.nRes), 0) + ' nm')], ['Acid blur', t.blurNm + ' nm']);
+    $('noteMeta').textContent = 'Mack dissolution model';
+  } else if (S.stage === 3) {
+    rows.push(['Film', t.filmT + ' nm oxide'], ['Endpoint', fmt(PH.endpoint, 0) + ' s'], ['Etch time', fmt(S.tEtch, 1) + ' s'], ['Overetch', Math.round((S.tEtch / PH.endpoint - 1) * 100) + '%'], ['Resist budget', fmt(ETCH.rate / ETCH.selRes * S.tEtch, 0) + ' nm eroded']);
+    $('noteMeta').textContent = 'selectivity 2.5 : 1';
+  } else {
+    const l = S.live;
+    rows.push(['Fidelity', l ? fmt(l.fid, 1) : '—'], ['Mean edge error', l ? fmt(l.epe, 1) + ' nm' : '—'], ['CD at cut', l && l.cd ? fmt(l.cd.cd, 1) + ' nm' : '—'], ['Defects', l ? String(l.def.total) : '—']);
+    $('noteMeta').textContent = S.inspectDie ? 'die (' + S.inspectDie.i + ', ' + S.inspectDie.j + ')' : 'nominal die';
+  }
+  $('readouts').innerHTML = rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('');
+}
+function updateReadout() {
+  const el = $('readout');
+  if (!S.hoverPx || S.view === '3d') { el.textContent = S.stage === 0 ? 'Paint on the field to edit chrome · shift-drag moves the cut line' : 'Click or drag on the field to move the cut line'; return; }
+  const [x, y] = S.hoverPx, p = y * N + x, t = tool();
+  const pos = 'x ' + fmtInt((x + 0.5) * DX) + ' · y ' + fmtInt((y + 0.5) * DX) + ' nm';
+  let v = '';
+  if (S.stage === 0) v = S.mask[(y >> 2) * G + (x >> 2)] ? 'chrome' : 'clear quartz';
+  else if (cpu.ready) {
+    const L = cpu.live;
+    if (S.stage === 1) v = 'I = ' + fmt(cpu.aer[p], 3) + ' · ' + fmt(cpu.aer[p] * S.dose, 1) + ' mJ/cm²';
+    if (S.stage === 2) v = 'resist ' + fmt(L[p * 4], 0) + ' of ' + t.resistT + ' nm';
+    if (S.stage === 3) v = 'film ' + fmt(L[p * 4 + 2], 0) + ' nm · resist ' + fmt(L[p * 4 + 1], 0) + ' nm';
+    if (S.stage === 4) v = (L[p * 4 + 2] > t.filmT / 2 ? 'film' : 'open') + ' · target ' + (S.target[(y >> 2) * G + (x >> 2)] ? 'film' : 'open');
+  }
+  el.innerHTML = pos + (v ? ' · <b>' + v + '</b>' : '');
+}
+function updateDieBanner() {
+  const tl = $('ovTL');
+  const existing = $('dieChip'); if (existing) existing.remove();
+  if (S.inspectDie) {
+    const d = S.inspectDie, chip = document.createElement('span'); chip.className = 'chip'; chip.id = 'dieChip';
+    chip.innerHTML = 'Die (' + d.i + ', ' + d.j + ') · ' + (d.focus > 0 ? '+' : '') + fmt(d.focus, 0) + ' nm · ' + fmt(d.dose, 1) + ' mJ';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Back to nominal'; b.addEventListener('click', () => { S.inspectDie = null; markDirty('die'); drawWafer(); });
+    chip.appendChild(b); tl.appendChild(chip);
+  }
+}
+function updateLot() {
+  const L = level(), w = S.wafer;
+  $('waferNo').textContent = String(w.n).padStart(2, '0');
+  $('yieldNum').textContent = w.last ? fmt(w.last.y, 0) + '%' : '—';
+  $('bestNum').textContent = w.best != null ? fmt(w.best, 0) + '%' : '—';
+  $('exposeBtn').disabled = job.wafer.busy || w.n >= LOT || !device;
+  const msg = $('lotMsg'), act = $('lotActions'); act.innerHTML = '';
+  if (job.wafer.busy) { msg.dataset.state = ''; msg.textContent = 'Scanning wafer ' + String(w.n).padStart(2, '0') + ' die by die…'; return; }
+  if (!w.last) { msg.dataset.state = ''; msg.textContent = 'Each exposure uses one wafer from the 25-wafer lot. Dies across the wafer see small focus and dose shifts, so a setting with margin beats a lucky peak.'; }
+  else if (w.cleared) {
+    msg.dataset.state = 'win';
+    msg.innerHTML = 'Wafer ' + String(w.n).padStart(2, '0') + ': ' + w.last.passN + ' of ' + w.last.n + ' dies pass (' + fmt(w.last.y, 0) + '%). <strong>Tape-out cleared</strong> against a ' + L.goal + '% goal. Click any die to inspect it.';
+    if (S.level < LEVELS.length - 1) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Next tape-out →'; b.addEventListener('click', () => loadLevel(S.level + 1)); act.appendChild(b); }
+  } else if (w.n >= LOT) {
+    msg.dataset.state = 'lose'; msg.innerHTML = '<strong>Lot exhausted.</strong> All 25 wafers are used and yield peaked at ' + fmt(w.best, 0) + '%. Start a new lot to keep tuning.';
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = 'Start a new lot'; b.addEventListener('click', () => { S.wafer = { n: 0, dies: null, best: null, last: null, reveal: 1, cleared: false }; updateLot(); drawWafer(); }); act.appendChild(b);
+  } else {
+    msg.dataset.state = 'lose'; msg.innerHTML = 'Wafer ' + String(w.n).padStart(2, '0') + ': ' + w.last.passN + ' of ' + w.last.n + ' dies pass (' + fmt(w.last.y, 0) + '%). <strong>Below the ' + L.goal + '% goal.</strong> Click red dies to see what failed, then adjust.';
+  }
+  $('lvCleared').hidden = !(progress[L.id] >= L.goal);
+}
+function fillLevelSelect() {
+  const sel = $('levelSel'); const cur = S.level;
+  sel.innerHTML = LEVELS.map((l, i) => '<option value="' + i + '">' + l.num + ' · ' + l.name + (progress[l.id] >= l.goal ? '  ✓' : '') + '</option>').join('');
+  sel.value = String(cur);
+}
+function syncControls() {
+  const L = level(), t = tool();
+  const dose = $('dose'); dose.min = L.dose[0]; dose.max = L.dose[1]; dose.step = 0.5; dose.value = S.dose;
+  $('doseMin').textContent = L.dose[0]; $('doseMax').textContent = L.dose[1] + ' mJ/cm²';
+  const fo = $('focus'); fo.min = -t.focusRange; fo.max = t.focusRange; fo.step = t.focusRange >= 1000 ? 10 : 5; fo.value = S.focus;
+  $('focusMin').textContent = '−' + t.focusRange; $('focusMax').textContent = '+' + t.focusRange + ' nm';
+  $('tdev').value = S.tDev; $('barc').checked = S.barc;
+  const te = $('tetch'); te.min = (PH.endpoint * 0.6).toFixed(1); te.max = (PH.endpoint * 2.5).toFixed(1); te.value = S.tEtch;
+  $('toolTag').textContent = t.short + ' · ' + t.lambda + ' nm · NA ' + t.na.toFixed(2);
+  $('toolField').hidden = !L.sandbox; $('toolSel').value = S.toolId;
+  document.querySelectorAll('#illum button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === S.illum)));
+  syncOutputs();
+}
+function syncOutputs() {
+  $('doseOut').innerHTML = fmt(S.dose, 1) + ' <small>mJ/cm²</small>';
+  $('focusOut').innerHTML = (S.focus > 0 ? '+' : S.focus < 0 ? '−' : '±') + Math.abs(S.focus) + ' <small>nm</small>';
+  $('tdevOut').innerHTML = S.tDev + ' <small>s</small>';
+  $('tetchOut').innerHTML = fmt(S.tEtch, 1) + ' <small>s · ' + (S.tEtch >= PH.endpoint ? '+' : '') + Math.round((S.tEtch / PH.endpoint - 1) * 100) + '%</small>';
+  $('eclearTag').textContent = 'E₀ ' + fmt(PH.eClear, 1) + ' mJ/cm²';
+  $('endpointTag').textContent = 'endpoint ' + fmt(PH.endpoint, 0) + ' s';
+  updateAids();
+}
+function updateBrief() {
+  const L = level(), t = tool();
+  $('lvNum').textContent = L.num; $('lvName').textContent = L.name; $('lvBlurb').textContent = L.blurb;
+  $('lvTool').textContent = L.sandbox ? 'Any · your choice' : t.name + ' · ' + t.lambda + ' nm · NA ' + t.na.toFixed(2);
+  $('lvTarget').textContent = L.target;
+  $('lvPass').textContent = 'fidelity ≥ ' + L.pass + ', no defects';
+  $('lvGoal').textContent = 'yield ≥ ' + L.goal + '% within 25 wafers';
+  $('lvHint').textContent = L.hint;
+  $('hintBox').open = false;
+}
+function updateScalebar() {
+  const vp = $('viewport').getBoundingClientRect(); const px = 500 / FOV * vp.width;
+  const sb = $('scalebar'); sb.querySelector('i').style.width = px + 'px'; sb.hidden = S.view === '3d' && S.stage > 0;
+}
+function setStage(i) {
+  S.stage = i;
+  document.querySelectorAll('#flow button').forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+  const can3d = i > 0; $('view3d').disabled = !can3d;
+  const view = can3d ? S.view : 'plan';
+  $('viewport').dataset.view = view;
+  $('viewPlan').setAttribute('aria-pressed', String(view === 'plan')); $('view3d').setAttribute('aria-pressed', String(view === '3d'));
+  $('stageChip').innerHTML = '<b>' + STAGES[i].name.toUpperCase() + '</b> · ' + (view === '3d' ? '3D · drag to orbit' : 'plan view');
+  updateScalebar(); updateNote(); updateReadout(); drawXsec(); updateLegend();
+  needsRender = true;
+}
+function setView(v) { S.view = v; setStage(S.stage); }
+
+/* =========================================================================
+   Level loading and mask editing
+   ========================================================================= */
+function uploadMask() { if (!device) return; device.queue.writeBuffer(B.cells, 0, S.mask); if (level().sandbox) { S.target.set(S.mask); device.queue.writeBuffer(B.tgt, 0, S.target); prepareTarget(); } }
+function loadLevel(i, restore) {
+  S.level = i; S.gen++; const L = level();
+  S.toolId = restore && restore.toolId && L.sandbox ? restore.toolId : L.tool;
+  S.illum = restore ? restore.illum : L.illum0;
+  S.dose = restore ? restore.dose : L.dose0;
+  S.focus = restore ? restore.focus : L.focus0;
+  S.tDev = restore ? restore.tDev : 60; S.barc = restore ? restore.barc : true;
+  updatePhysics(true);
+  S.tEtch = restore ? restore.tEtch : Math.round(PH.endpoint * 1.3 * 2) / 2;
+  S.target = new Uint32Array(G * G); L.draw(S.target);
+  S.mask = restore && restore.mask && restore.mask.length === G * G ? Uint32Array.from(restore.mask) : Uint32Array.from(S.target);
+  if (L.sandbox) S.target.set(S.mask);
+  S.undo = []; S.inspectDie = null; S.cutRow = restore && restore.cutRow != null ? restore.cutRow : L.cutRow;
+  S.wafer = { n: 0, dies: null, best: null, last: null, reveal: 1, cleared: false };
+  S.fem = null; S.live = null; cpu.ready = false;
+  prepareTarget();
+  if (device) { uploadSources(); writeBlurU(); device.queue.writeBuffer(B.cells, 0, S.mask); device.queue.writeBuffer(B.tgt, 0, S.target); }
+  fillLevelSelect(); updateBrief(); syncControls(); updateLot(); drawWafer(); drawFem();
+  setStage(restore && restore.stage != null ? restore.stage : (L.id === 'ends' ? 0 : 1));
+  markDirty('mask');
+}
+function pushUndo() { S.undo.push(Uint32Array.from(S.mask)); if (S.undo.length > 60) S.undo.shift(); }
+function paintCell(ci, cj) {
+  const v = S.brush === 'paint' ? 1 : 0; let changed = false;
+  for (let dy = 0; dy < S.brushSize; dy++) for (let dx = 0; dx < S.brushSize; dx++) { const x = ci + dx, y = cj + dy; if (x < 0 || y < 0 || x >= G || y >= G) continue; if (S.mask[y * G + x] !== v) { S.mask[y * G + x] = v; changed = true; } }
+  return changed;
+}
+function maskChanged() { uploadMask(); markDirty('mask'); updateNote(); updateFlow(); needsRender = true; }
+function morph(grow) {
+  pushUndo(); const src = Uint32Array.from(S.mask);
+  for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+    const at = (i, j) => (i < 0 || j < 0 || i >= G || j >= G) ? src[y * G + x] : src[j * G + i];
+    const n4 = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)];
+    S.mask[y * G + x] = grow ? (src[y * G + x] || n4.some(Boolean) ? 1 : 0) : (src[y * G + x] && n4.every(Boolean) ? 1 : 0);
+  }
+  maskChanged();
+}
+
+/* =========================================================================
+   Wiring
+   ========================================================================= */
+function buildUI() {
+  $('flow').innerHTML = STAGES.map((s, i) => '<button type="button" role="tab" aria-selected="false" data-i="' + i + '"><span class="n">0' + (i + 1) + '</span><span class="t">' + s.name + '</span><span class="s">—</span></button>').join('');
+  document.querySelectorAll('#flow button').forEach((b) => b.addEventListener('click', () => setStage(+b.dataset.i)));
+  $('flow').addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (S.stage + (e.key === 'ArrowRight' ? 1 : 4)) % 5; setStage(n); document.querySelectorAll('#flow button')[n].focus(); e.preventDefault(); } });
+  $('illum').innerHTML = ILLUM.map((m) => {
+    const dots = sourcePoints(m.id).map((p) => '<circle cx="' + (12 + p[0] * 9.5).toFixed(2) + '" cy="' + (12 - p[1] * 9.5).toFixed(2) + '" r="1.35" fill="currentColor"/>').join('');
+    return '<button type="button" role="radio" aria-checked="false" data-mode="' + m.id + '" title="' + m.name + '"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-opacity=".5"/>' + dots + '</svg><span>' + m.label + '</span></button>';
+  }).join('');
+  document.querySelectorAll('#illum button').forEach((b) => b.addEventListener('click', () => { S.illum = b.dataset.mode; syncControls(); if (device) uploadSources(); markDirty('optics'); updateNote(); }));
+  $('toolSel').innerHTML = Object.values(TOOLS).map((t) => '<option value="' + t.id + '">' + t.short + ' · ' + t.lambda + ' nm · NA ' + t.na.toFixed(2) + '</option>').join('');
+  $('toolSel').addEventListener('change', (e) => {
+    S.toolId = e.target.value; updatePhysics(true); S.tEtch = Math.round(PH.endpoint * 1.3 * 2) / 2; S.focus = clamp(S.focus, -tool().focusRange, tool().focusRange);
+    if (device) { uploadSources(); writeBlurU(); }
+    syncControls(); updateBrief(); markDirty('optics'); markDirty('process'); updateNote(); updateFlow();
+  });
+  $('levelSel').addEventListener('change', (e) => loadLevel(+e.target.value));
+  $('dose').addEventListener('input', (e) => { S.dose = +e.target.value; PH.eClear = doseToClear(); syncOutputs(); markDirty('dose'); drawFem(); });
+  $('focus').addEventListener('input', (e) => { S.focus = +e.target.value; syncOutputs(); markDirty('focus'); drawFem(); });
+  $('tdev').addEventListener('input', (e) => { S.tDev = +e.target.value; PH.eClear = doseToClear(); syncOutputs(); markDirty('process'); });
+  $('barc').addEventListener('change', (e) => { S.barc = e.target.checked; updatePhysics(false); syncOutputs(); markDirty('process'); updateNote(); });
+  $('tetch').addEventListener('input', (e) => { S.tEtch = +e.target.value; syncOutputs(); markDirty('process'); });
+  $('viewPlan').addEventListener('click', () => setView('plan'));
+  $('view3d').addEventListener('click', () => setView('3d'));
+  $('toolPaint').addEventListener('click', () => setBrush('paint'));
+  $('toolErase').addEventListener('click', () => setBrush('erase'));
+  $('brushSize').addEventListener('click', () => { S.brushSize = S.brushSize === 1 ? 2 : 1; $('brushSize').textContent = 'Brush ' + S.brushSize + ' × ' + S.brushSize; $('brushSize').setAttribute('aria-pressed', String(S.brushSize === 2)); needsRender = true; });
+  $('biasMinus').addEventListener('click', () => morph(false));
+  $('biasPlus').addEventListener('click', () => morph(true));
+  $('undoBtn').addEventListener('click', undo);
+  $('resetMask').addEventListener('click', () => { pushUndo(); S.mask = level().sandbox ? (() => { const g = new Uint32Array(G * G); level().draw(g); return g; })() : Uint32Array.from(S.target); maskChanged(); });
+  $('clearMask').addEventListener('click', () => { pushUndo(); S.mask = new Uint32Array(G * G); if (level().phase === 'holes') S.mask.fill(1); maskChanged(); });
+  $('exposeBtn').addEventListener('click', runWafer);
+  $('modeWatch').addEventListener('click', () => setMode('tour'));
+  $('modeLab').addEventListener('click', () => setMode('lab'));
+  $('tourGo').addEventListener('click', playTour);
+  $('tourAgain').addEventListener('click', playTour);
+  $('tourToLab').addEventListener('click', () => setMode('lab'));
+  $('tourLab').addEventListener('click', () => setMode('lab'));
+  ['guideBtn', 'openGuide2', 'tourGuide', 'tourGuide2'].forEach((id) => $(id).addEventListener('click', () => openGuide(0)));
+  $('guideClose').addEventListener('click', closeGuide);
+  $('guide').addEventListener('click', (e) => { if (e.target === $('guide')) closeGuide(); });
+  $('guidePrev').addEventListener('click', () => { if (guideI > 0) { guideI--; renderGuide(); } });
+  $('guideNext').addEventListener('click', () => { if (guideI < GUIDE.length - 1) { guideI++; renderGuide(); } else { closeGuide(); setMode('lab'); } });
+  $('autoTune').addEventListener('click', autoTune);
+
+  // viewport pointer handling
+  const cv = $('gpu'); let drag = null;
+  const cellOf = (ev) => { const r = cv.getBoundingClientRect(); const u = (ev.clientX - r.left) / r.width, v = (ev.clientY - r.top) / r.height; return { px: clamp(Math.floor(u * N), 0, N - 1), py: clamp(Math.floor(v * N), 0, N - 1), inside: u >= 0 && u <= 1 && v >= 0 && v <= 1 }; };
+  cv.addEventListener('pointerdown', (ev) => {
+    cv.setPointerCapture(ev.pointerId);
+    const is3d = S.view === '3d' && S.stage > 0;
+    if (is3d) { drag = { mode: 'orbit', x: ev.clientX, y: ev.clientY }; return; }
+    const c = cellOf(ev);
+    if (TOUR.playing) return;
+    if (S.stage === 0 && !ev.shiftKey) { pushUndo(); drag = { mode: 'paint', ci: c.px >> 2, cj: c.py >> 2 }; if (paintCell(drag.ci, drag.cj)) maskChanged(); }
+    else { drag = { mode: 'cut' }; S.cutRow = c.py; needsRender = true; if (cpu.ready) onLiveResult(); else drawXsec(); }
+  });
+  cv.addEventListener('pointermove', (ev) => {
+    const c = cellOf(ev);
+    if (drag && drag.mode === 'orbit') { S.cam.yaw -= (ev.clientX - drag.x) * 0.008; S.cam.pitch = clamp(S.cam.pitch + (ev.clientY - drag.y) * 0.006, 0.12, 1.45); drag.x = ev.clientX; drag.y = ev.clientY; needsRender = true; return; }
+    S.hoverPx = c.inside ? [c.px, c.py] : null;
+    const hc = c.inside ? (c.py >> 2) * G + (c.px >> 2) : -1;
+    if (hc !== S.hover) { S.hover = hc; needsRender = true; }
+    if (drag && drag.mode === 'paint') {
+      const ci = c.px >> 2, cj = c.py >> 2; let changed = false;
+      const steps = Math.max(Math.abs(ci - drag.ci), Math.abs(cj - drag.cj));
+      for (let s = 1; s <= steps; s++) { if (paintCell(Math.round(drag.ci + (ci - drag.ci) * s / steps), Math.round(drag.cj + (cj - drag.cj) * s / steps))) changed = true; }
+      drag.ci = ci; drag.cj = cj; if (changed) maskChanged();
+    } else if (drag && drag.mode === 'cut') { if (S.cutRow !== c.py) { S.cutRow = c.py; needsRender = true; if (cpu.ready) onLiveResult(); } }
+    updateReadout();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (!drag) { S.hover = -1; S.hoverPx = null; needsRender = true; updateReadout(); } });
+  cv.addEventListener('wheel', (ev) => { if (!(S.view === '3d' && S.stage > 0)) return; ev.preventDefault(); S.cam.dist = clamp(S.cam.dist * Math.exp(ev.deltaY * 0.0012), 1.2, 7); needsRender = true; }, { passive: false });
+  cv.addEventListener('dblclick', () => { if (S.view === '3d') { S.cam = { yaw: -0.62, pitch: 0.66, dist: 3.05 }; needsRender = true; } });
+
+  // process window
+  const fem = $('fem'), femTip = $('femTip');
+  fem.addEventListener('pointermove', (ev) => {
+    const c = femCellAt(ev); if (!c || !S.fem) { femTip.hidden = true; return; }
+    femTip.hidden = false; femTip.innerHTML = fmt(c.dose, 1) + ' mJ/cm² · ' + (c.focus > 0 ? '+' : '') + fmt(c.focus, 0) + ' nm<br>fidelity <b>' + fmt(c.fid, 1) + '</b>' + (c.fid >= level().pass ? ' · passes' : '');
+    const w = fem.getBoundingClientRect().width; femTip.style.left = clamp(c.x + 12, 4, w - femTip.offsetWidth - 4) + 'px'; femTip.style.top = Math.max(c.y - 44, 2) + 'px';
+  });
+  fem.addEventListener('pointerleave', () => { femTip.hidden = true; });
+  fem.addEventListener('click', (ev) => { const c = femCellAt(ev); if (!c) return; S.dose = Math.round(c.dose * 2) / 2; S.focus = Math.round(c.focus / 5) * 5; syncControls(); markDirty('focus'); markDirty('dose'); drawFem(); });
+
+  // wafer
+  const wf = $('wafer'), wTip = $('waferTip');
+  wf.addEventListener('pointermove', (ev) => {
+    const d = dieAt(ev); if (!d) { wTip.hidden = true; return; }
+    const r = wf.getBoundingClientRect(); wTip.hidden = false;
+    wTip.innerHTML = 'Die (' + d.i + ', ' + d.j + ') · ' + (d.pass ? '✓ pass' : '✕ fail') + '<br>focus ' + (d.focus > 0 ? '+' : '') + fmt(d.focus, 0) + ' nm · dose ' + fmt(d.dose, 1) + '<br>fidelity ' + fmt(d.fid, 1) + (d.def.total ? ' · ' + d.def.total + ' defect' + (d.def.total > 1 ? 's' : '') : '');
+    wTip.style.left = clamp(ev.clientX - r.left + 12, 4, r.width - wTip.offsetWidth - 4) + 'px'; wTip.style.top = Math.max(ev.clientY - r.top - 58, 2) + 'px';
+  });
+  wf.addEventListener('pointerleave', () => { wTip.hidden = true; });
+  wf.addEventListener('click', (ev) => { const d = dieAt(ev); if (!d) return; S.inspectDie = d; markDirty('die'); setStage(4); drawWafer(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('guide').hidden) {
+      if (e.key === 'Escape') closeGuide();
+      else if (e.key === 'ArrowRight' && guideI < GUIDE.length - 1) { guideI++; renderGuide(); }
+      else if (e.key === 'ArrowLeft' && guideI > 0) { guideI--; renderGuide(); }
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || ''; if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { undo(); e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey || TOUR.playing || document.querySelector('.app').dataset.mode === 'tour') return;
+    if (e.key >= '1' && e.key <= '5') setStage(+e.key - 1);
+    else if (e.key === 'b' || e.key === 'B') setBrush('paint');
+    else if (e.key === 'e' || e.key === 'E') setBrush('erase');
+    else if (e.key === 'v' || e.key === 'V') setView(S.view === '3d' ? 'plan' : '3d');
+  });
+  window.addEventListener('resize', () => { drawXsec(); drawFem(); drawWafer(); updateScalebar(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawXsec(); drawFem(); drawWafer(); });
+}
+function setBrush(b) { S.brush = b; $('toolPaint').setAttribute('aria-pressed', String(b === 'paint')); $('toolErase').setAttribute('aria-pressed', String(b === 'erase')); }
+function undo() { const m = S.undo.pop(); if (!m) return; S.mask = m; maskChanged(); }
+function showNoGPU(msg) {
+  $('nogpu').hidden = false; if (msg) $('nogpuText').textContent = msg;
+  // WebGL fallback note: say plainly whether the browser could fall back, and why the sim still can't.
+  let gl = '';
+  try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') ? 'WebGL2' : (c.getContext('webgl') ? 'WebGL' : ''); } catch (e) { gl = ''; }
+  const note = document.createElement('p'); note.id = 'nogpuWebgl'; note.style.marginTop = '10px';
+  note.textContent = gl
+    ? 'This browser does have ' + gl + ', but WebGL has no compute shaders, so the optics, resist and etch steps cannot fall back to it. Turn on WebGPU (in Chrome or Edge, check chrome://gpu) or switch browsers.'
+    : 'WebGL is not available either, which usually means hardware acceleration is off. Turn it on in your browser settings and reload.';
+  const old = $('nogpuWebgl'); if (old) old.remove();
+  $('nogpuText').after(note);
+  $('gpuChip').dataset.state = 'err'; $('gpuText').textContent = 'WebGPU unavailable';
+  $('exposeBtn').disabled = true; $('verdictText').textContent = 'No GPU';
+}
+
+/* =========================================================================
+   Guide: animated walkthrough of the process
+   ========================================================================= */
+const svgWrap = (inner) => '<svg viewBox="0 0 400 280" role="img" aria-hidden="true">' + inner + '</svg>';
+const stackSvg = (y) => '<rect x="20" y="' + (y + 26) + '" width="360" height="18" class="g-film"/><rect x="20" y="' + (y + 44) + '" width="360" height="40" class="g-si"/>';
+const GUIDE = [
+  { title: 'How a chip gets printed', text: 'Chips are printed with light, a bit like photography. A scanner shines ultraviolet light through a mask, a lens shrinks the image four times, and it lands on a silicon wafer coated with a light-sensitive film. Every chip layer goes through the same five steps, and this game simulates each one on your graphics card.',
+    tips: ['<b>Watch</b> plays the whole process for you in 30 seconds.', '<b>Lab</b> hands you the controls and a series of chips to print.'],
+    svg: svgWrap(
+      '<circle cx="200" cy="24" r="9" fill="#9a82ff" class="g-pulse"/><text x="216" y="28" class="g-t hi">UV light source</text>' +
+      '<path class="g-ray" d="M200 34 L158 78 M200 34 L200 78 M200 34 L242 78"/>' +
+      '<rect x="110" y="78" width="180" height="10" class="g-quartz"/><rect x="110" y="78" width="40" height="10" class="g-chrome"/><rect x="166" y="78" width="26" height="10" class="g-chrome"/><rect x="208" y="78" width="26" height="10" class="g-chrome"/><rect x="250" y="78" width="40" height="10" class="g-chrome"/>' +
+      '<text x="298" y="87" class="g-t hi">Mask</text>' +
+      '<path class="g-ray" d="M158 88 L172 132 M200 88 L200 132 M242 88 L228 132"/>' +
+      '<ellipse cx="200" cy="140" rx="78" ry="10" fill="rgba(189,177,141,.12)" stroke="#bdb18d"/><text x="286" y="144" class="g-t hi">Lens shrinks 4×</text>' +
+      '<path class="g-ray" d="M172 150 L190 200 M200 150 L200 200 M228 150 L210 200"/>' +
+      '<g class="g-stage"><rect x="110" y="200" width="180" height="8" class="g-res"/><rect x="110" y="208" width="180" height="6" class="g-film"/><rect x="110" y="214" width="180" height="16" class="g-si"/></g>' +
+      '<text x="200" y="252" text-anchor="middle" class="g-t hi">Wafer on a stage that scans side to side</text><path d="M150 262 H250 M150 262 l7 -4 M150 262 l7 4 M250 262 l-7 -4 M250 262 l-7 4" stroke="#8a8062" fill="none"/>') },
+  { title: '1 · The mask', text: 'The mask is a stencil of one chip layer. Chrome blocks light and clear quartz lets it through, so only the pattern of openings reaches the wafer.',
+    tips: ['In the Lab, open <b>Mask</b> and paint chrome with the mouse.', 'Tiny squares added at corners and line ends help them print. Chipmakers call this <b>OPC</b>.'],
+    svg: svgWrap(
+      '<path class="g-ray" d="M70 16 V104 M115 16 V104 M160 16 V104 M200 16 V104 M245 16 V104 M285 16 V104 M330 16 V104"/>' +
+      '<rect x="30" y="104" width="340" height="22" class="g-quartz"/><rect x="30" y="104" width="65" height="10" class="g-chrome"/><rect x="135" y="104" width="45" height="10" class="g-chrome"/><rect x="220" y="104" width="45" height="10" class="g-chrome"/><rect x="305" y="104" width="65" height="10" class="g-chrome"/>' +
+      '<path class="g-ray" d="M115 126 V214 M200 126 V214 M285 126 V214"/>' +
+      '<rect x="20" y="214" width="360" height="12" class="g-res"/>' + '<rect x="20" y="226" width="360" height="10" class="g-film"/><rect x="20" y="236" width="360" height="30" class="g-si"/>' +
+      '<text x="70" y="96" text-anchor="middle" class="g-t">blocked</text><text x="330" y="96" text-anchor="middle" class="g-t">blocked</text>' +
+      '<text x="200" y="150" text-anchor="middle" class="g-t hi">light passes the openings only</text><text x="378" y="100" text-anchor="end" class="g-t hi">chrome on quartz</text>') },
+  { title: '2 · Expose', text: 'Light squeezing through tiny openings spreads out, so the image on the wafer has soft edges. The photoresist records it: wherever the light is brighter than a threshold, its chemistry changes.',
+    tips: ['<b>Dose</b> is how much light. More dose moves the edges outward.', '<b>Focus</b> keeps the image sharp. 0 is sharpest.'],
+    svg: svgWrap(
+      '<path d="M20 150 C60 150 80 60 115 60 C150 60 165 150 200 150 C235 150 250 60 285 60 C320 60 340 150 380 150" fill="none" stroke="#9a82ff" stroke-width="2.5"/>' +
+      '<path d="M20 150 C60 150 80 60 115 60 C150 60 165 150 200 150 C235 150 250 60 285 60 C320 60 340 150 380 150 L380 160 L20 160 Z" fill="rgba(154,130,255,.14)"/>' +
+      '<line x1="20" y1="108" x2="380" y2="108" stroke="#f4b41a" stroke-dasharray="5 4"/><text x="378" y="102" text-anchor="end" class="g-t" fill="#f4b41a">clearing threshold</text><text x="115" y="50" text-anchor="middle" class="g-t hi">bright</text><text x="200" y="140" text-anchor="middle" class="g-t">dark</text>' +
+      '<path class="g-ray thin" d="M115 164 L96 186 M115 164 L115 186 M115 164 L134 186 M285 164 L266 186 M285 164 L285 186 M285 164 L304 186"/>' +
+      '<rect x="20" y="186" width="360" height="26" class="g-res"/><rect x="88" y="186" width="54" height="26" class="g-latent"/><rect x="258" y="186" width="54" height="26" class="g-latent"/>' + stackSvg(186) +
+      '<text x="200" y="274" text-anchor="middle" class="g-t hi">violet = exposed resist</text>') },
+  { title: '3 · Develop', text: 'A developer liquid washes away the exposed resist. What stays behind is a stencil of tiny resist walls standing on the wafer.',
+    tips: ['<b>Develop time</b>: longer removes more resist and thins the walls.', 'The 3D view shows these walls. Drag to spin it.'],
+    svg: svgWrap(
+      '<circle cx="80" cy="60" r="4" class="g-drop"/><circle cx="130" cy="40" r="4" class="g-drop" style="animation-delay:.4s"/><circle cx="200" cy="70" r="4" class="g-drop" style="animation-delay:.8s"/><circle cx="270" cy="45" r="4" class="g-drop" style="animation-delay:.2s"/><circle cx="320" cy="65" r="4" class="g-drop" style="animation-delay:1s"/>' +
+      '<text x="200" y="30" text-anchor="middle" class="g-t hi">developer liquid</text>' +
+      '<rect x="20" y="136" width="360" height="50" class="g-res"/><rect x="88" y="136" width="54" height="50" fill="#7b5ce0" class="g-dissolve"/><rect x="258" y="136" width="54" height="50" fill="#7b5ce0" class="g-dissolve"/>' +
+      '<rect x="20" y="186" width="360" height="18" class="g-film"/><rect x="20" y="204" width="360" height="50" class="g-si"/>' +
+      '<text x="54" y="128" text-anchor="middle" class="g-t hi">resist wall</text><text x="200" y="128" text-anchor="middle" class="g-t hi">resist wall</text><text x="346" y="128" text-anchor="middle" class="g-t hi">resist wall</text>') },
+  { title: '4 · Etch', text: 'A plasma of charged gas blasts straight down. The resist walls shield the film under them, so the pattern is carved into the chip itself. The resist wears down a little too.',
+    tips: ['<b>Etch time</b>: go a bit past the endpoint to clear every opening.', 'Too long and the resist wears through, damaging the lines.'],
+    svg: svgWrap(
+      '<path class="g-ion" d="M115 20 V150 M104 30 V150 M126 30 V150 M285 20 V150 M274 30 V150 M296 30 V150 M200 40 V104 M60 40 V104 M340 40 V104"/>' +
+      '<text x="200" y="28" text-anchor="middle" class="g-t hi">plasma ions</text>' +
+      '<rect x="20" y="104" width="68" height="46" class="g-res"/><rect x="142" y="104" width="116" height="46" class="g-res"/><rect x="312" y="104" width="68" height="46" class="g-res"/>' +
+      '<rect x="20" y="150" width="360" height="30" class="g-film"/><rect x="88" y="150" width="54" height="30" fill="#12110b" class="g-etch" style="animation-direction:reverse"/><rect x="258" y="150" width="54" height="30" fill="#12110b" class="g-etch" style="animation-direction:reverse"/>' +
+      '<rect x="20" y="180" width="360" height="60" class="g-si"/><text x="200" y="262" text-anchor="middle" class="g-t hi">openings are cut into the film</text>') },
+  { title: '5 · Inspect', text: 'The resist is stripped away and an electron microscope checks every shape against the design. The fidelity score says how closely they match, from 0 to 100.',
+    tips: ['In the SEM view, <b>red</b> is extra material and <b>cyan</b> is missing material.', 'A die passes when fidelity clears the bar with no defects.'],
+    svg: svgWrap(
+      '<g class="g-beam"><path d="M58 20 L70 20 L66 150 L62 150 Z" fill="rgba(160,210,255,.35)"/><circle cx="64" cy="152" r="4" fill="#cfe8ff"/></g><text x="200" y="28" text-anchor="middle" class="g-t hi">electron beam scans the surface</text>' +
+      '<rect x="20" y="150" width="68" height="30" class="g-film"/><rect x="142" y="150" width="116" height="30" class="g-film"/><rect x="312" y="150" width="68" height="30" class="g-film"/>' +
+      '<rect x="20" y="180" width="360" height="60" class="g-si"/>' +
+      '<rect x="252" y="56" width="120" height="70" rx="3" fill="#0c0b07" stroke="#4a4330"/><rect x="262" y="66" width="18" height="50" fill="#777"/><rect x="298" y="66" width="18" height="50" fill="#777"/><rect x="334" y="66" width="18" height="50" fill="#777"/><rect x="262" y="66" width="3" height="50" fill="#eee"/><rect x="277" y="66" width="3" height="50" fill="#eee"/><rect x="298" y="66" width="3" height="50" fill="#eee"/><rect x="313" y="66" width="3" height="50" fill="#eee"/><rect x="334" y="66" width="3" height="50" fill="#eee"/><rect x="349" y="66" width="3" height="50" fill="#eee"/><text x="312" y="140" text-anchor="middle" class="g-t">SEM image: bright edges</text>') },
+  { title: 'How to win the Lab', text: 'Each tape-out is a chip layer to print. Tune the recipe until the die passes, then print a whole wafer and hit the yield goal.',
+    tips: ['<b>1.</b> Press <b>Auto-tune</b>, or drag Dose and Focus until the score turns green.', '<b>2.</b> Read the <b>Coach</b> line under the score for your next move.', '<b>3.</b> In the process window, a bigger outlined zone means a safer recipe. Click inside it.', '<b>4.</b> Press <b>Expose wafer</b> to print 60 dies at once and see your yield.'],
+    svg: svgWrap((() => {
+      let g = '', cols = ['#2b2517', '#5a4213', '#8f6511', '#c98f14', '#ffd166'];
+      for (let k = 0; k < 7; k++) for (let j = 0; j < 10; j++) { const d = Math.hypot((j - 4.5) / 3.2, (k - 3) / 2.2); const c = cols[Math.max(0, Math.min(4, Math.round(4.3 - d * 2.6)))]; g += '<rect x="' + (60 + j * 28) + '" y="' + (40 + k * 26) + '" width="26" height="24" fill="' + c + '"/>'; }
+      return g + '<rect x="144" y="92" width="112" height="76" fill="none" stroke="#efe7c9" stroke-width="2"/><circle cx="200" cy="130" r="8" fill="#0c0b07" stroke="#efe7c9" stroke-width="2.5" class="g-pulse"/><circle cx="200" cy="130" r="3" fill="#f4b41a"/>' +
+        '<text x="200" y="240" text-anchor="middle" class="g-t hi">aim for the middle of the outlined zone</text><text x="200" y="258" text-anchor="middle" class="g-t">dose → across · focus ↕ down</text>';
+    })()) },
+];
+let guideI = 0, guideReturn = null;
+function renderGuide() {
+  const g = GUIDE[guideI];
+  $('guideStep').textContent = 'Guide · ' + (guideI + 1) + ' of ' + GUIDE.length;
+  $('guideFig').innerHTML = g.svg; $('guideTitle').textContent = g.title; $('guideText').textContent = g.text;
+  $('guideTips').innerHTML = g.tips.map((t) => '<li>' + t + '</li>').join('');
+  $('guideDots').innerHTML = GUIDE.map((_, i) => '<button type="button" aria-label="Go to part ' + (i + 1) + '"' + (i === guideI ? ' aria-current="true"' : '') + ' data-i="' + i + '"></button>').join('');
+  $('guideDots').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { guideI = +b.dataset.i; renderGuide(); }));
+  $('guidePrev').disabled = guideI === 0;
+  $('guideNext').textContent = guideI === GUIDE.length - 1 ? 'Play the lab game' : 'Next';
+}
+function openGuide(i = 0) { guideReturn = document.activeElement; guideI = i; $('guide').hidden = false; renderGuide(); $('guideNext').focus(); }
+function closeGuide() { $('guide').hidden = true; if (guideReturn && guideReturn.focus) guideReturn.focus(); }
+
+/* =========================================================================
+   Visual aids: coach, slider pills, auto-tune, colour keys
+   ========================================================================= */
+const dofOf = (t) => t.lambda / (2 * t.nImm * (1 - Math.sqrt(1 - Math.pow(t.na / t.nImm, 2))));
+function setPill(id, state, text) { const el = $(id); el.dataset.s = state; el.textContent = text; }
+function updateAids() {
+  const t = tool(), L = level(), holes = L.phase === 'holes', a = Math.abs(S.focus) / dofOf(t);
+  if (a <= 0.35) setPill('focusPill', 'ok', '✓ sharp image'); else if (a <= 0.8) setPill('focusPill', 'warn', '! slightly soft'); else setPill('focusPill', 'bad', '✕ blurry · move toward 0');
+  const l = S.live; if (!l) return;
+  const cd = l.cd, r = cd && cd.cd > 0 ? cd.cd / cd.target : null, what = holes ? 'holes' : 'lines';
+  if (cd && cd.cd === 0) setPill('dosePill', 'bad', holes ? '✕ holes closed · add dose' : '✕ lines gone · less dose');
+  else if (r == null) setPill('dosePill', '', '—');
+  else if (r > 1.08) setPill('dosePill', 'warn', '! ' + what + ' ' + Math.round((r - 1) * 100) + '% too wide · ' + (holes ? 'less' : 'more') + ' dose');
+  else if (r < 0.92) setPill('dosePill', 'warn', '! ' + what + ' ' + Math.round((1 - r) * 100) + '% too thin · ' + (holes ? 'more' : 'less') + ' dose');
+  else setPill('dosePill', 'ok', '✓ width on target');
+  let msg;
+  const d = l.def;
+  if (a > 0.8) msg = 'The image is blurry, so small shapes wash out. Move Focus toward 0.';
+  else if (cd && cd.cd === 0) msg = holes ? 'The holes did not open. Raise the dose.' : 'The pattern did not print at the cut line. Lower the dose.';
+  else if (d.bridges) msg = holes ? 'Neighbouring holes are merging. Lower the dose.' : 'Shapes are merging into each other. Raise the dose a little.';
+  else if (d.missing) msg = holes ? 'Some holes stayed closed. Raise the dose.' : 'Some shapes are missing. Lower the dose.';
+  else if (d.broken) msg = 'A line is pinched in two. Lower the dose slightly or check focus.';
+  else if (d.extras) msg = 'Stray specks are printing. Raise the dose a little.';
+  else if (r != null && r > 1.08) msg = holes ? 'Holes print too big. Lower the dose.' : 'Lines print too wide. Raise the dose.';
+  else if (r != null && r < 0.92) msg = holes ? 'Holes print too small. Raise the dose.' : 'Lines print too thin. Lower the dose.';
+  else if (l.fid < L.pass) {
+    if (L.id === 'ends') msg = 'Width is right but line ends pull back. Open the Mask step and add hammerheads to the ends and serifs to the corners.';
+    else if (L.id === 'dense' && S.illum !== 'dipx') msg = 'These lines are packed too tightly for this light source. Switch Illumination to Dipole X.';
+    else msg = 'Close. Nudge dose and focus, or press Auto-tune.';
+  } else if (S.wafer.cleared) msg = 'Tape-out cleared. Pick the next one from the Tape-out menu.';
+  else msg = 'This die passes. Press Expose wafer to print 60 dies and test your margin.';
+  $('coachText').textContent = msg;
+}
+function autoTune() {
+  if (!S.fem) return;
+  const f = S.fem.fid, L = level(), R = tool().focusRange; let best = -1, bj = 0, bk = 0;
+  for (let k = 0; k < K; k++) for (let j = 0; j < J; j++) {
+    let sum = 0, n = 0;
+    for (let dk = -1; dk <= 1; dk++) for (let dj = -1; dj <= 1; dj++) { const kk = k + dk, jj = j + dj; if (kk >= 0 && kk < K && jj >= 0 && jj < J) { sum += f[kk * J + jj]; n++; } }
+    const sc = 0.5 * f[k * J + j] + 0.5 * sum / n; if (sc > best) { best = sc; bj = j; bk = k; }
+  }
+  S.dose = Math.round((L.dose[0] + bj * (L.dose[1] - L.dose[0]) / (J - 1)) * 2) / 2;
+  S.focus = Math.round((-R + bk * 2 * R / (K - 1)) / 5) * 5;
+  syncControls(); markDirty('focus'); markDirty('dose'); drawFem();
+}
+const FILM_SW = '#3a4690';
+const LEGENDS = [
+  [['#8f9197', 'chrome'], ['#1c2c38', 'clear quartz'], ['outline', 'design']],
+  [['grad', 'less → more light'], ['#f4b41a', 'clears resist']],
+  [['#e0962a', 'resist left'], [FILM_SW, 'cleared']],
+  [['#e0962a', 'resist'], [FILM_SW, 'oxide film'], ['#b9bcc4', 'bare silicon']],
+  [['#e44d4d', 'extra'], ['#4cc6ff', 'missing'], ['outline', 'design']],
+];
+function updateLegend() {
+  $('vpLegend').innerHTML = LEGENDS[S.stage].map(([c, label]) => {
+    const st = c === 'grad' ? 'background:linear-gradient(90deg,#08050f,#4a2a90,#b3a6f2);width:34px' : c === 'outline' ? 'border:1.5px solid #f4b41a' : 'background:' + c;
+    return '<span><i style="' + st + '"></i>' + label + '</span>';
+  }).join('');
+}
+
+/* =========================================================================
+   Watch mode: a narrated run through the whole process
+   ========================================================================= */
+const TOUR = { playing: false, planT: -1, slit: -1, token: 0 };
+const TOUR_STEPS = [
+  { title: 'The mask', text: 'Every chip layer starts as a mask, a master stencil of the design. This one spells CHIP in lines 64 nanometres wide, roughly a thousand times thinner than a human hair.', ms: 4500 },
+  { title: 'Light meets the pattern', text: 'Extreme ultraviolet light, with a wavelength of just 13.5 nanometres, carries the mask image down to the wafer. Light spreads around tiny features, so the image arrives slightly soft at the edges. Brighter means more light.', ms: 5500 },
+  { title: 'Exposing the resist', text: 'The wafer is coated with photoresist, a film that reacts to light. A narrow slit of light scans across it, and wherever enough light lands the resist chemistry changes, shown here in violet.', ms: 5000 },
+  { title: 'Developing', text: 'A developer liquid dissolves the exposed resist. The unexposed parts stay behind as tiny walls: a stencil standing on the wafer.', ms: 5500 },
+  { title: 'Etching', text: 'A plasma of reactive gas etches straight down. The resist walls shield the layer beneath them, so the pattern is carved into the chip itself.', ms: 5500 },
+  { title: 'Clean and inspect', text: 'The leftover resist is stripped away. An electron microscope compares the result with the design: red marks extra material and cyan marks missing material.', ms: 6500 },
+];
+function chipMask() { const g = new Uint32Array(G * G); drawWord(g, 'CHIP', 9, 25, 2); return g; }
+function tourConfig() {
+  const t = TOOLS.hna;
+  return { toolId: 'hna', illum: 'conv', dose: 40, focus: 0, tDev: 60, barc: true, tEtch: Math.round(t.filmT / ETCH.rate * 1.3 * 2) / 2, mask: Array.from(chipMask()), stage: 0, cutRow: 128 };
+}
+function showTourCard(which) { $('tourStart').hidden = which !== 'start'; $('tourEnd').hidden = which !== 'end'; $('tourCap').hidden = which !== 'cap'; }
+function stopTour() {
+  TOUR.token++; TOUR.playing = false; TOUR.planT = -1; TOUR.slit = -1;
+  document.querySelector('.app').dataset.playing = 'false';
+}
+function setMode(m) {
+  const app = document.querySelector('.app');
+  stopTour();
+  app.dataset.mode = m;
+  $('modeWatch').setAttribute('aria-pressed', String(m === 'tour')); $('modeLab').setAttribute('aria-pressed', String(m === 'lab'));
+  if (m === 'tour') { S.view = 'plan'; loadLevel(5, tourConfig()); showTourCard('start'); }
+  else if (S.level === 5 && S.toolId === 'hna') { showTourCard(null); S.view = 'plan'; loadLevel(0); }
+  else { showTourCard(null); if (S.tDev < 1) S.tDev = 60; updatePhysics(false); syncControls(); markDirty('process'); setStage(S.stage); }
+  requestAnimationFrame(() => { resizeCanvas(); drawXsec(); drawFem(); drawWafer(); updateScalebar(); needsRender = true; });
+}
+async function playTour() {
+  if (!device) return;
+  const tok = ++TOUR.token, app = document.querySelector('.app');
+  TOUR.playing = true; app.dataset.playing = 'true';
+  const alive = () => { if (tok !== TOUR.token) throw new Error('abort'); };
+  const sleep = async (ms) => { const end = performance.now() + ms; while (performance.now() < end) { await new Promise((r) => setTimeout(r, 40)); alive(); } };
+  const anim = async (ms, fn, gpu) => {
+    const t0 = performance.now();
+    for (;;) {
+      const t = Math.min((performance.now() - t0) / ms, 1); fn(t);
+      if (gpu) await liveOnce(); else { needsRender = true; await new Promise((r) => requestAnimationFrame(r)); }
+      alive(); if (t >= 1) break;
+    }
+  };
+  const bar = $('capBar');
+  const step = (i) => {
+    const st = TOUR_STEPS[i];
+    $('capStep').textContent = 'Step ' + (i + 1) + ' of ' + TOUR_STEPS.length; $('capTitle').textContent = st.title; $('capText').textContent = st.text;
+    bar.style.transition = 'none'; bar.style.width = (i / TOUR_STEPS.length * 100) + '%'; void bar.offsetWidth;
+    bar.style.transition = 'width ' + st.ms + 'ms linear'; bar.style.width = ((i + 1) / TOUR_STEPS.length * 100) + '%';
+  };
+  const view = (v, stage) => { S.view = v; setStage(stage); };
+  try {
+    showTourCard('cap');
+    const L = level(), tEtchEnd = Math.round(tool().filmT / ETCH.rate * 1.3 * 2) / 2;
+    if (S.fem) { let bj = 0, bv = -1; for (let j = 0; j < J; j++) { const v = S.fem.fid[4 * J + j]; if (v > bv) { bv = v; bj = j; } } if (bv > 0) S.dose = L.dose[0] + bj * (L.dose[1] - L.dose[0]) / (J - 1); }
+    S.tDev = 60; S.tEtch = tEtchEnd; updatePhysics(false); await liveOnce(); alive();
+    S.cam = { yaw: -0.55, pitch: 0.78, dist: 2.7 };
+
+    step(0); view('plan', 0); await sleep(TOUR_STEPS[0].ms);
+    step(1); view('plan', 1); TOUR.planT = 0; await anim(2600, (t) => { TOUR.planT = t; }); await sleep(TOUR_STEPS[1].ms - 2600); TOUR.planT = -1;
+    step(2); view('3d', 1); TOUR.slit = 0; await anim(TOUR_STEPS[2].ms - 400, (t) => { TOUR.slit = t; }); TOUR.slit = -1; needsRender = true; await sleep(400);
+    step(3); S.tDev = 0.5; await liveOnce(); view('3d', 2); await anim(TOUR_STEPS[3].ms - 500, (t) => { S.tDev = Math.max(0.5, 60 * t); }, true); await sleep(500);
+    step(4); S.tEtch = 0; await liveOnce(); view('3d', 3); await anim(TOUR_STEPS[4].ms - 500, (t) => { S.tEtch = tEtchEnd * t; }, true); await sleep(500);
+    step(5); view('3d', 4); await sleep(3000); view('plan', 4); await sleep(TOUR_STEPS[5].ms - 3000);
+
+    const fid = S.live ? S.live.fid : 0;
+    $('endFid').textContent = fmt(fid, 0);
+    $('endText').textContent = 'The printed structures match ' + fmt(fid, 0) + '% of the design. A real chip repeats this cycle 50 to 100 times, stacking layer on layer and lining each one up to within a few nanometres.';
+    showTourCard('end');
+  } catch (e) { if (e.message !== 'abort') console.error(e); }
+  if (tok === TOUR.token) { TOUR.playing = false; TOUR.planT = -1; TOUR.slit = -1; app.dataset.playing = 'false'; updatePhysics(false); syncControls(); needsRender = true; }
+}
+
+/* =========================================================================
+   Boot
+   ========================================================================= */
+function snapshot() { return { level: S.level, stage: S.stage, view: S.view, toolId: S.toolId, illum: S.illum, dose: S.dose, focus: S.focus, tDev: S.tDev, barc: S.barc, tEtch: S.tEtch, mask: Array.from(S.mask), cutRow: S.cutRow, cam: S.cam }; }
+async function start(data) {
+  buildUI();
+  const restore = data && typeof data.level === 'number' && LEVELS[data.level] ? data : null;
+  if (restore && restore.cam) S.cam = restore.cam;
+  if (restore && restore.view) S.view = restore.view;
+  try { await initGPU(); }
+  catch (e) { console.warn(e); showNoGPU(e && e.message ? 'This simulator runs every step as WebGPU compute shaders, and this browser could not start it: ' + e.message + ' Try Chrome or Edge 113+, Safari 26+, or Firefox 141+ on Windows.' : null); }
+  if (restore) { document.querySelector('.app').dataset.mode = 'lab'; $('modeWatch').setAttribute('aria-pressed', 'false'); $('modeLab').setAttribute('aria-pressed', 'true'); showTourCard(null); loadLevel(restore.level, restore); }
+  else { showTourCard('start'); loadLevel(5, tourConfig()); }
+  requestAnimationFrame(frame);
+  try { const hot = window.claude && window.claude.hot; if (hot && typeof hot.snapshot === 'function') hot.snapshot(snapshot); } catch (e) { /* optional */ }
+}
+window.__litho = {
+  S, LEVELS, TOOLS, loadLevel, runWafer, stats,
+  idle: () => new Promise((res) => { const chk = () => (!job.live.busy && !job.live.dirty && !job.fem.busy && !job.fem.dirty && !job.fem.timer && !job.wafer.busy) ? res() : setTimeout(chk, 40); chk(); }),
+  set: (o) => { Object.assign(S, o); updatePhysics(false); syncControls(); if (device) { uploadSources(); uploadMask(); } markDirty('optics'); markDirty('mask'); },
+};
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.ready === 'function') hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+
+</body></html>
