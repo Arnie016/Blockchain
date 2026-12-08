@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Cure · Last Call</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%2215%22 y=%2255%22 width=%2270%22 height=%2230%22 fill=%22%23ff4fa0%22/%3E%3Crect x=%2210%22 y=%2215%22 width=%2280%22 height=%2210%22 fill=%22%23ffb648%22/%3E%3C/svg%3E">
+<meta name="description" content="Print Last Call's props on the Flamingo's back-room resin printer. Every layer is a photomask; dose, bleed and islands decide what comes off the plate.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c0905; --panel: #15100a; --panel2: #1c150c; --line: rgba(255, 182, 72, .16);
+    --ink: #f6ead6; --dim: #b19d80; --amber: #ffb648; --pink: #ff4fa0; --uv: #8b5cff; --ok: #7dffb0; --bad: #ff6b5b;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 "Arial Narrow", "Helvetica Neue", sans-serif; }
+  main { display: grid; grid-template-columns: 310px 1fr 268px; height: 100vh; }
+  aside { background: var(--panel); min-height: 0; overflow: auto; }
+  #left { border-right: 1px solid var(--line); }
+  #right { border-left: 1px solid var(--line); padding: 14px; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 12px 10px; }
+  #right > .key, #qc { grid-column: 1 / -1; }
+  header { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .06em; text-transform: uppercase; }
+  h1 b { color: var(--amber); }
+  header p { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
+  h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  section.blk { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  a { color: var(--amber); }
+
+  /* order tickets: bar tickets on a rail */
+  #orders { display: grid; gap: 6px; }
+  .ticket { all: unset; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 6px 10px; background: #f3e7cf; color: #2a1d10; border-radius: 2px; font: 13px/1.3 var(--mono); position: relative; }
+  .ticket b { font: 700 15px/1.2 "Arial Narrow", sans-serif; letter-spacing: .02em; }
+  .ticket span { grid-column: 1 / -1; color: #6c5638; font-size: 11.5px; }
+  .ticket i { font-style: normal; font-size: 11px; align-self: start; padding: 1px 5px; border: 1.5px solid currentColor; transform: rotate(-4deg); }
+  .ticket.on { outline: 3px solid var(--amber); outline-offset: 1px; }
+  .ticket:focus-visible { outline: 3px solid var(--uv); }
+  .ticket .done { color: #0b7a3e; } .ticket .todo { color: #a3713b; } .ticket .miss { color: #b3261e; }
+
+  /* controls */
+  .row { margin: 0 0 9px; }
+  .row label, .row .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin-bottom: 4px; }
+  .row label output, .row .lab output { color: var(--ink); font-family: var(--mono); }
+  .row small { display: block; color: var(--dim); font: 11.5px/1.35 var(--mono); margin-top: 3px; }
+  .row small.warn { color: var(--bad); } .row small.good { color: var(--ok); }
+  input[type=range] { width: 100%; accent-color: var(--amber); }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  .seg button { flex: 1; font: 13px var(--mono); color: var(--dim); background: transparent; border: 0; padding: 6px 4px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed=true] { background: var(--amber); color: #1b1207; font-weight: 700; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--uv); outline-offset: 1px; }
+  .go { display: flex; gap: 8px; }
+  .go button { font: 700 17px "Arial Narrow", sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 10px 12px; border-radius: 3px; cursor: pointer; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); }
+  #print { flex: 1; background: var(--pink); color: #1a0610; border-color: var(--pink); }
+  #print:disabled { opacity: .45; cursor: default; }
+  #eta { font: 12px var(--mono); color: var(--dim); margin-top: 8px; }
+  #eta b { color: var(--ink); font-weight: 400; } #eta b.over { color: var(--bad); }
+
+  /* vat view */
+  #view { position: relative; min-height: 0; background: radial-gradient(ellipse at 50% 30%, #2a1c0c 0%, #0c0905 70%); }
+  #view canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: absolute; left: 14px; top: 12px; max-width: calc(100% - 250px); font: 13px var(--mono); color: var(--ink); text-shadow: 0 1px 2px #000; pointer-events: none; }
+  #hud b { color: var(--amber); font-weight: 400; }
+  #feed { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+  #feed div { align-self: flex-start; max-width: 520px; font: 12.5px/1.35 var(--mono); padding: 5px 8px; background: rgba(12, 9, 5, .85); border-left: 3px solid var(--bad); }
+  #feed div.info { border-left-color: var(--uv); }
+  #viewbar { position: absolute; right: 12px; top: 10px; display: flex; gap: 6px; }
+  #viewbar button { font: 12px var(--mono); color: var(--ink); background: rgba(21, 16, 10, .85); border: 1px solid var(--line); padding: 4px 8px; border-radius: 3px; cursor: pointer; }
+  #viewbar button[aria-pressed=true] { border-color: var(--amber); color: var(--amber); }
+  #legend { position: absolute; right: 12px; bottom: 12px; font: 11.5px var(--mono); color: var(--dim); background: rgba(12, 9, 5, .8); padding: 6px 8px; display: none; }
+  #legend span { display: inline-block; width: 9px; height: 9px; margin: 0 4px 0 10px; vertical-align: -1px; }
+  #legend span:first-child { margin-left: 0; }
+
+  /* screen + dose */
+  .scr { display: grid; gap: 4px; }
+  .scr canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #050307; border: 1px solid var(--line); }
+  .scr p { margin: 0; color: var(--dim); font: 11.5px/1.35 var(--mono); }
+  .key { display: flex; flex-wrap: wrap; gap: 2px 10px; font: 11px var(--mono); color: var(--dim); }
+  .key span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; background: var(--c); }
+
+  /* QC receipt */
+  #qc { display: none; background: #f3e7cf; color: #23180c; font: 12.5px/1.45 var(--mono); padding: 12px 12px 14px; border-radius: 2px; }
+  #qc.show { display: block; }
+  #qc h3 { margin: 0; font: 700 15px "Arial Narrow", sans-serif; letter-spacing: .1em; text-transform: uppercase; text-align: center; }
+  #qc hr { border: 0; border-top: 1px dashed #8b7656; margin: 8px 0; }
+  #qc .g { font: 700 44px/1 "Arial Narrow", sans-serif; text-align: center; margin: 6px 0 2px; }
+  #qc .g.pass { color: #0b7a3e; } #qc .g.fail { color: #b3261e; }
+  #qc dl { display: grid; grid-template-columns: 1fr auto; margin: 0; }
+  #qc dd { margin: 0; text-align: right; }
+  #qc q { display: block; font-style: italic; margin-top: 6px; }
+  #qc .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  #qc .acts button { flex: 1; font: 700 12px var(--mono); padding: 6px; border: 1.5px solid #23180c; background: transparent; color: #23180c; border-radius: 2px; cursor: pointer; }
+
+  @media (max-width: 980px) {
+    #hud .about { display: none; }
+    main { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+    #view { order: -1; height: 52vh; position: sticky; top: 0; z-index: 2; }
+    #left, #right { border: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <aside id="left" aria-label="Orders and printer settings">
+    <header>
+      <h1>Night <b>Cure</b></h1>
+      <p>The Flamingo's back-room resin printer: chip-fab optics, worse lighting. Print minis of the <a href="./forge.html">Prop Forge</a> door kit before doors open.</p>
+    </header>
+    <section class="blk">
+      <h2>Tonight's tickets</h2>
+      <div id="orders" role="list"></div>
+    </section>
+    <section class="blk" aria-label="Printer settings">
+      <h2>Printer</h2>
+      <div class="row">
+        <div class="lab">Layer height <output id="o-layer"></output></div>
+        <div class="seg" id="layer" role="group" aria-label="Layer height">
+          <button data-v="0.15">0.15</button><button data-v="0.25">0.25</button><button data-v="0.35">0.35 mm</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="exp">Exposure per layer <output id="o-exp"></output></label>
+        <input id="exp" type="range" min="0.8" max="6" step="0.1">
+        <small id="d-exp"></small>
+      </div>
+      <div class="row">
+        <label for="bexp">Bottom exposure (first 3 layers) <output id="o-bexp"></output></label>
+        <input id="bexp" type="range" min="1" max="30" step="0.5">
+        <small id="d-bexp"></small>
+      </div>
+      <div class="row">
+        <div class="lab">Orientation</div>
+        <div class="seg" id="orient" role="group" aria-label="Orientation">
+          <button data-v="up">Upright</button><button data-v="side">On its back</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="lab">Supports</div>
+        <div class="seg" id="sup" role="group" aria-label="Supports">
+          <button data-v="0">None</button><button data-v="1">Auto pillars</button>
+        </div>
+      </div>
+      <div class="go">
+        <button id="print">Print</button>
+        <button id="skip" title="Finish the print instantly">Skip</button>
+      </div>
+      <div id="eta"></div>
+    </section>
+  </aside>
+
+  <section id="view" aria-label="Resin vat">
+    <canvas id="c"></canvas>
+    <div id="hud"></div>
+    <div id="viewbar">
+      <button id="v-qc" aria-pressed="false" title="Colour the finished part by error">QC colours</button>
+      <button id="v-sup" aria-pressed="true" title="Show or clip the support pillars">Supports</button>
+    </div>
+    <div id="legend"><span style="background:#ff4fa0"></span>on spec <span style="background:#ffc04a"></span>bleed <span style="background:#5fd9ff"></span>missing <span style="background:#c9b9a6"></span>support</div>
+    <div id="feed" aria-live="polite"></div>
+  </section>
+
+  <aside id="right" aria-label="Screen and dose">
+    <div class="scr">
+      <h2>Mask</h2>
+      <canvas id="mask" width="96" height="96" aria-label="Current layer mask"></canvas>
+      <p id="mask-cap">This layer's photomask.</p>
+    </div>
+    <div class="scr">
+      <h2>Cure depth</h2>
+      <canvas id="dose" width="96" height="96" aria-label="Cure depth for the current layer"></canvas>
+      <p>How deep this layer cures.</p>
+    </div>
+    <div class="key">
+      <span style="--c:#7a2a17">gels but won't stick</span><span style="--c:#ff4fa0">bonds to the layer above</span><span style="--c:#ffc04a">bleeds into earlier layers</span>
+    </div>
+    <div id="qc" aria-live="polite"></div>
+  </aside>
+</main>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/forge/forge.js"></script>
+<script src="js/forge/props.js"></script>
+<script src="js/cure/cure.js"></script>
+<script src="js/cure/ui.js"></script>
+</body>
+</html>
