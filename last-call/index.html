@@ -270,6 +270,48 @@ body.dlg #tBtns { bottom: auto; top: calc(30% + env(safe-area-inset-top, 0px)); 
 body.touchdev .ctrl.touchonly { display: grid; }
 body.touchdev .ctrl.keysonly { display: none; }
 body.touch #bottom { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+/* touch HUD up to tablet width. Left column: status, aura, minimap. Right column: touch buttons.
+   Bottom centre: context prompt and the tool bar. Nothing sits under a thumb button. */
+@media (max-width: 1024px) {
+  body.touch #objWrap { top: calc(44px + env(safe-area-inset-top, 0px)); }
+  body.touch #objWrap #jobHint { pointer-events: auto; }
+  body.touch #me { display: none; }
+  body.touch .slot.tool { width: 40px; }
+  body.touch .slot.tool .nm { display: none; }
+  body.touch .slot.tool .ic { font-size: 17px; }
+  body.touch #hotbar { flex-wrap: nowrap; justify-content: center; }
+  body.touch #hotbar .sep { width: 4px; }
+  body.touch #aura { left: 14px; right: auto; top: calc(150px + env(safe-area-inset-top, 0px)); bottom: auto; width: 112px; text-align: left; padding: 4px 8px; }
+  body.touch #auraVal { font-size: 20px; } body.touch #auraRank { display: none; }
+  body.touch #auraPops { left: 134px; right: auto; top: calc(150px + env(safe-area-inset-top, 0px)); bottom: auto; justify-items: start; }
+  body.touch #auraPops div { font-size: 12px; }
+  body.touch #minimap { width: 104px; height: 104px; top: calc(214px + env(safe-area-inset-top, 0px)); bottom: auto; }
+  body.touch #radio { width: calc(100vw - 168px); max-width: 400px; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  body.touch #radio li:nth-child(-n+2) { display: none; }
+  body.touch #tBtns { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(2, 52px); gap: 7px; }
+  body.touch #tBtns button { width: 52px; height: 52px; font-size: 11px; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  body.touch #aura, body.touch #auraPops { top: calc(214px + env(safe-area-inset-top, 0px)); }
+  body.touch #minimap { top: calc(278px + env(safe-area-inset-top, 0px)); }
+}
+@media (max-width: 380px) {
+  body.touch .slot, body.touch .slot.tool { width: 33px; height: 33px; }
+  body.touch .slot canvas { width: 26px; height: 26px; }
+  body.touch #hotbar { gap: 2px; }
+}
+/* phone held sideways: little height, so the buttons go in one row-pair low on the right
+   and the minimap moves beside the status panel */
+@media (max-height: 480px) and (orientation: landscape) {
+  body.touch #tBtns { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); grid-template-columns: repeat(4, 48px); gap: 6px; }
+  body.touch #tBtns button { width: 48px; height: 48px; font-size: 10.5px; }
+  body.touch #minimap { width: 92px; height: 92px; top: calc(12px + env(safe-area-inset-top, 0px)); left: 266px; }
+  body.touch #aura { top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  body.touch #auraPops { top: auto; left: 14px; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+  body.touch #radio { width: min(320px, 38vw); bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+  body.touch #radio li:nth-child(-n+3) { display: none; }
+  body.touch #bottom { width: min(38vw, 360px); left: 44%; }
+}
 @media (prefers-reduced-motion: reduce) { .logo, #banner.on, #obj li { animation: none !important; } #banner.on { opacity: 1; } }
 </style>
 

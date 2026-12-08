@@ -112,15 +112,19 @@
   }
 
   /* ================= training: the first shift ================= */
+  const touchUI = () => document.body.classList.contains('touch');
+  // touch players have no J key: tapping the training card skips it
+  const hookSkip = () => { const jh = document.getElementById('jobHint'); if (jh) jh.addEventListener('click', () => { if (touchUI() && LC.G && LC.G.tut && !LC.G.tut.done) Gd.skipTut = true; }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookSkip); else hookSkip();
   const TUT = [
-    { t: 'Walk to the bar', h: 'WASD to walk, the mouse to look around. Follow the marker.', start(G) { return { x: 24 * T, y: 13.5 * T }; }, done(G, s) { const p = G.player; return U.dist(p.x, p.y, s.x, s.y) < 110; } },
-    { t: 'Read the room', h: 'Hold R. Red is trouble, yellow is drunk, pink is romance.', start() { return null; }, done() { return Gd.vision > 0.85; } },
-    { t: 'Stare someone down', h: 'Someone is standing on a speaker. Keep them in your crosshair until they climb down. Or press E to talk.', start(G) {
+    { t: 'Walk to the bar', h: 'WASD to walk, the mouse to look around. Follow the marker.', th: 'Left thumb to walk, right thumb to look around. Follow the marker.', start(G) { return { x: 24 * T, y: 13.5 * T }; }, done(G, s) { const p = G.player; return U.dist(p.x, p.y, s.x, s.y) < 110; } },
+    { t: 'Read the room', h: 'Hold R. Red is trouble, yellow is drunk, pink is romance.', th: 'Hold the AURA button. Red is trouble, yellow is drunk, pink is romance.', start() { return null; }, done() { return Gd.vision > 0.85; } },
+    { t: 'Stare someone down', h: 'Someone is standing on a speaker. Keep them in your crosshair until they climb down. Or press E to talk.', th: 'Someone is standing on a speaker. Keep them in the middle of the screen until they climb down. Or tap TALK.', start(G) {
       const p = G.player; const n = G.npcs.filter((q) => q.kind === 'guest' && q.state === 'inside' && !q.incident && !q.override).sort((a, b) => U.dist(a.x, a.y, p.x, p.y) - U.dist(b.x, b.y, p.x, p.y))[0];
       const inc = n && LC.Incidents.start('speaker', n); if (inc) LC.Incidents.notice(inc, 'told'); return { inc };
     }, done(G, s) { return !s.inc || s.inc.state !== 'active'; } },
-    { t: 'Clean up a spill', h: 'Look at the spill and HOLD click to mop it. Then press E for a wet floor sign.', start(G) { const p = G.player; const m = LC.W.addMess('vomit', p.x + Math.cos(p.face) * 50, p.y + Math.sin(p.face) * 50, { r: 15 }); return { m, x: m && m.x, y: m && m.y }; }, done(G, s) { return !s.m || !LC.W.mess.includes(s.m); } },
-    { t: 'Throw someone out', h: 'Kevin has had enough. Click to grab him, walk him to the front door, press Space to throw him out.', start(G) {
+    { t: 'Clean up a spill', h: 'Look at the spill and HOLD click to mop it. Then press E for a wet floor sign.', th: 'Face the spill and HOLD the USE button to mop it. Then tap TALK for a wet floor sign.', start(G) { const p = G.player; const m = LC.W.addMess('vomit', p.x + Math.cos(p.face) * 50, p.y + Math.sin(p.face) * 50, { r: 15 }); return { m, x: m && m.x, y: m && m.y }; }, done(G, s) { return !s.m || !LC.W.mess.includes(s.m); } },
+    { t: 'Throw someone out', h: 'Kevin has had enough. Click to grab him, walk him to the front door, press Space to throw him out.', th: 'Kevin has had enough. Tap USE to grab him, walk him to the front door, tap SHOVE to throw him out.', start(G) {
       const p = G.player; const n = G.npcs.filter((q) => q.kind === 'guest' && q.state === 'inside' && !q.incident && !q.override && !q.seat).sort((a, b) => U.dist(a.x, a.y, p.x, p.y) - U.dist(b.x, b.y, p.x, p.y))[0];
       if (n) { n.name = 'Kevin'; n.sob = 0.15; n.flags.tutorialTarget = true; }
       return { n };
@@ -129,7 +133,7 @@
   Gd.tutTick = (G) => {
     const tu = G.tut;
     if (!tu || tu.done) return;
-    if (LC.Input.pressed.has('KeyJ')) { tu.done = true; LC.Radio.say('marcus', 'Skipping training. Bold. Good luck, Unit Four.'); return; }
+    if (LC.Input.pressed.has('KeyJ') || Gd.skipTut) { Gd.skipTut = false; tu.done = true; LC.Radio.say('marcus', 'Skipping training. Bold. Good luck, Unit Four.'); return; }
     if (!tu.s) { const st = TUT[tu.i]; tu.s = st.start(G) || {}; tu.t0 = G.t; LC.Objectives.flash('TRAINING ' + (tu.i + 1) + '/' + TUT.length + ': ' + st.t.toUpperCase(), st.h); }
     const st = TUT[tu.i];
     if (st.done(G, tu.s) || G.t - tu.t0 > 150) {
@@ -141,7 +145,7 @@
   Gd.tutText = (G) => {
     const tu = G.tut;
     if (!tu || tu.done || !TUT[tu.i]) return null;
-    return { title: 'TRAINING ' + (tu.i + 1) + '/' + TUT.length + ' · ' + TUT[tu.i].t, hint: TUT[tu.i].h + ' (J skips)', s: tu.s };
+    return { title: 'TRAINING ' + (tu.i + 1) + '/' + TUT.length + ' · ' + TUT[tu.i].t, hint: touchUI() ? (TUT[tu.i].th || TUT[tu.i].h) + ' (Tap this card to skip.)' : TUT[tu.i].h + ' (J skips)', s: tu.s };
   };
 
   /* ================= per-frame ================= */
@@ -173,7 +177,7 @@
     if (ctx && ctx.acts && ctx.acts.length) {
       html = (ctx.title ? '<div class="pt ' + (ctx.tone || '') + '"><b>' + esc(ctx.title) + '</b>' + (ctx.sub ? '<span>' + esc(ctx.sub) + '</span>' : '') + '</div>' : '') +
         '<div class="pa">' + ctx.acts.map((a) => '<span><kbd>' + (touch ? TKEY[a.key] || a.key : KEYNAME[a.key] || a.key) + '</kbd>' + esc(a.label) + '</span>').join('') + '</div>';
-    } else if (!G.dialog && G.t < 240 && !G.demo) html = '<div class="pa dim"><span><kbd>WASD</kbd>walk</span><span><kbd>MOUSE</kbd>look</span><span><kbd>R</kbd>read the room</span><span><kbd>H</kbd>help</span></div>';
+    } else if (!G.dialog && G.t < 240 && !G.demo) html = touch ? '<div class="pa dim"><span><kbd>LEFT THUMB</kbd>walk</span><span><kbd>RIGHT THUMB</kbd>look</span><span><kbd>AURA</kbd>read the room</span></div>' : '<div class="pa dim"><span><kbd>WASD</kbd>walk</span><span><kbd>MOUSE</kbd>look</span><span><kbd>R</kbd>read the room</span><span><kbd>H</kbd>help</span></div>';
     if (html !== lastPrompt) { lastPrompt = html; const el = $('prompt'); el.innerHTML = html; el.style.opacity = html ? 1 : 0; }
     // toolbar 1-5 + kit counts
     const tb = LC.Fun ? LC.Fun.TOOLS.map((t) => t.id + Math.ceil(LC.Fun.cooldown(t.id))).join() : '';
