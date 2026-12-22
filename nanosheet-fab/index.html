@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nanosheet Fab</title>
+<meta name="claude:search" content="A 3D semiconductor simulator. Press play and watch a gate-all-around nanosheet transistor being built layer by layer: growing silicon, EUV lithography, plasma etching, polishing, metal and copper wiring. Then switch it on, or change the recipe and see what breaks. Also known as a chip fab simulator, process emulator, lithography explainer or transistor builder.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap">
+<style>
+:root { color-scheme: light; --ink: #15161c; --soft: rgba(21, 22, 28, .72); --line: rgba(21, 22, 28, .2); --glass: rgba(255, 255, 255, .62); --solid: #15161c; --on: #fff; --go: #1d4fd8; --good: #0b7a3b; --bad: #b3261e; --wall: #ece9e2; }
+.dark { color-scheme: dark; --ink: #f5f4f8; --soft: rgba(245, 244, 248, .78); --line: rgba(245, 244, 248, .26); --glass: rgba(28, 28, 40, .66); --solid: #f5f4f8; --on: #15161c; --go: #8fb0ff; --good: #5fd693; --bad: #ff8f85; --wall: #0b0b11; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 400 16px/1.5 'Red Hat Text', 'Segoe UI', system-ui, sans-serif; overflow: hidden; transition: color .5s; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 2px; border-radius: 8px; }
+h1, h2, h3 { font-family: 'Red Hat Display', 'Segoe UI', system-ui, sans-serif; margin: 0; line-height: 1.06; letter-spacing: -.015em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+[hidden] { display: none !important; }
+#gpu, #over { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#gpu { touch-action: none; cursor: grab; } #gpu:active { cursor: grabbing; }
+#over { pointer-events: none; }
+
+#tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; font-weight: 600; font-size: 14px; line-height: 1.2; white-space: nowrap; opacity: 0; transition: opacity .35s; }
+.tag b { display: block; font-weight: 600; background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 7px; padding: 5px 9px; transform: translate(26px, -46px); }
+.tag::before { content: ''; position: absolute; left: 0; top: -1px; width: 40px; height: 1.5px; background: var(--ink); transform-origin: 0 50%; transform: rotate(-42deg); }
+.tag::after { content: ''; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.tag.flip b { transform: translate(calc(-100% - 26px), -46px); } .tag.flip::before { transform: rotate(222deg); }
+
+header { position: fixed; left: 0; right: 0; top: 0; padding: 18px 24px; display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; pointer-events: none; }
+header > * { pointer-events: auto; }
+.name { font: 800 18px/1 'Red Hat Display', system-ui, sans-serif; margin-right: auto; }
+.name span { display: block; font: 500 13px/1.3 'Red Hat Text', system-ui, sans-serif; color: var(--soft); margin-top: 4px; }
+.pill { min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+.pill:hover { background: var(--solid); color: var(--on); }
+.seg { display: inline-flex; border-radius: 22px; background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 3px; }
+.seg button { min-height: 38px; padding: 0 13px; border-radius: 19px; font-weight: 600; font-size: 14px; }
+.seg button[aria-pressed=true] { background: var(--solid); color: var(--on); }
+
+#say { position: fixed; left: 24px; bottom: 122px; width: min(430px, calc(100vw - 48px)); }
+#say h2 { font-size: clamp(28px, 3.4vw, 44px); font-weight: 800; }
+#say p { margin-top: 12px; font-size: 17px; color: var(--ink); }
+#say.card { background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-radius: 18px; padding: 20px 22px; }
+#left { margin-top: 16px; } #left b { font: 800 40px/1 'Red Hat Display', system-ui, sans-serif; font-variant-numeric: tabular-nums; } #left span { display: block; font-size: 15px; color: var(--soft); }
+
+footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 24px 22px; display: flex; align-items: center; gap: 16px; }
+#play { width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--solid); color: var(--on); display: grid; place-items: center; }
+#play svg { width: 26px; height: 26px; fill: currentColor; }
+#play:hover { transform: scale(1.05); }
+#line { flex: 1; display: flex; gap: 4px; align-items: flex-end; }
+#line button { flex: 1 1 0; height: 50px; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+#line span { font-size: 13px; font-weight: 600; line-height: 1.15; color: var(--soft); overflow: hidden; }
+#line i { display: block; height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; } #line i::before { content: ''; display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--ink); }
+#line button[aria-current=true] span { color: var(--ink); } #line button:hover span { color: var(--ink); }
+#speed { width: 52px; justify-content: center; padding: 0; }
+
+.sheet { position: fixed; right: 20px; top: 84px; width: min(372px, calc(100vw - 32px)); max-height: calc(100vh - 210px); overflow: auto; border-radius: 18px; background: var(--glass); backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.sheet > * { flex: none; }
+.sheet h3 { font-size: 23px; font-weight: 800; } .sheet p { font-size: 15px; color: var(--soft); }
+.sheet .x { position: absolute; right: 8px; top: 8px; width: 44px; height: 44px; font-size: 22px; }
+.breaks { display: grid; gap: 6px; }
+.breaks button { text-align: left; min-height: 56px; padding: 9px 13px; border-radius: 12px; background: var(--line); }
+.breaks b { display: block; font-weight: 600; } .breaks span { display: block; font-size: 14px; color: var(--soft); line-height: 1.3; }
+.breaks button:hover, .breaks button[aria-pressed=true] { background: var(--solid); color: var(--on); } .breaks button:hover span, .breaks button[aria-pressed=true] span { color: inherit; opacity: .8; }
+.dial { display: grid; grid-template-columns: 1fr auto; font-size: 15px; font-weight: 500; } .dial output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.dial input { grid-column: 1 / -1; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 34px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--line); } input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--solid); border: 0; } input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--solid); border: 0; }
+.go { min-height: 52px; border-radius: 26px; background: var(--solid); color: var(--on); font: 700 17px/1 'Red Hat Display', system-ui, sans-serif; padding: 0 24px; }
+.go:hover { filter: brightness(1.25); } .go:disabled { opacity: .5; cursor: progress; }
+summary { cursor: pointer; font-weight: 600; min-height: 32px; } details > div { display: grid; gap: 6px; padding-top: 8px; }
+
+#why { display: none; }
+#verdict { display: flex; align-items: baseline; gap: 10px; } #verdict b { font: 800 34px/1 'Red Hat Display', system-ui, sans-serif; } .ok { color: var(--good); } .no { color: var(--bad); }
+#amps { font: 800 38px/1 'Red Hat Display', system-ui, sans-serif; font-variant-numeric: tabular-nums; } #amps small { font-size: 17px; font-weight: 500; }
+#chart { width: 100%; height: 132px; display: block; } #chart text { font-size: 13px; fill: var(--soft); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; } .facts div { border-top: 1.5px solid var(--line); padding-top: 6px; } .facts dt { font-size: 13px; color: var(--soft); line-height: 1.25; } .facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#open { position: fixed; left: 24px; bottom: 40px; width: min(600px, calc(100vw - 48px)); display: grid; gap: 18px; justify-items: start; }
+#open h1 { font-size: clamp(42px, 7.2vw, 88px); font-weight: 800; line-height: .96; } #open p { font-size: 19px; max-width: 44ch; }
+#open .go { min-height: 64px; border-radius: 32px; font-size: 21px; padding: 0 34px; } #open .row { display: flex; gap: 12px 18px; flex-wrap: wrap; align-items: center; }
+#bar { width: 230px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } #bar i { display: block; height: 100%; width: 0; background: var(--ink); }
+.plain { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+#busy { position: fixed; inset: 0; display: grid; place-items: center; font: 800 28px/1.1 'Red Hat Display', system-ui, sans-serif; pointer-events: none; }
+#none { position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--wall); } #none p { max-width: 52ch; margin: auto; }
+#about p + p { margin-top: 8px; }
+.tools { display: contents; }
+body:not(.idle) #open { display: none; }
+.idle header .tools, .idle footer, .idle #say, .idle #tags { display: none; }
+@media (max-width: 900px) {
+  header { padding: 12px 14px; } .name span { display: none; } footer { padding: 0 14px 14px; gap: 10px; } #say { left: 14px; bottom: 92px; width: calc(100vw - 28px); } #say h2 { font-size: 27px; } #say p { font-size: 16px; margin-top: 7px; }
+  #line { gap: 3px; } #line button { height: 44px; } #line span { display: none; } #play { width: 54px; height: 54px; } #open { left: 16px; bottom: 26px; width: calc(100vw - 32px); }
+  .sheet { right: 8px; left: 8px; width: auto; top: auto; bottom: 84px; max-height: 54vh; } .open #say { display: none; } #why { display: block; } #facts, #chart { display: none; } #test { gap: 8px; padding: 16px; } #verdict b { font-size: 26px; } #amps { font-size: 30px; }
+  #cuts { order: 3; } .tag { font-size: 13px; } .seg button { padding: 0 10px; font-size: 13px; } #names { display: none; }
+}
+@media (max-height: 620px) { #say p { font-size: 15px; } #say h2 { font-size: 26px; } }
+</style>
+</head>
+<body class="idle">
+<canvas id="gpu" aria-label="3D view of the transistor being built. Drag to turn it, scroll to zoom."></canvas>
+<canvas id="over"></canvas>
+<div id="tags" aria-hidden="true"></div>
+
+<header>
+  <div class="name">Nanosheet Fab<span id="bay"></span></div>
+  <div class="tools">
+    <div class="seg" id="cuts" role="group" aria-label="How to look at it"><button data-v="auto" aria-pressed="true">Guided</button><button data-v="whole">Whole</button><button data-v="long">Cut along</button><button data-v="gate">Cut across</button></div>
+    <button class="pill" id="names" aria-pressed="true">Hide names</button>
+    <button class="pill" id="lab">Experiment</button>
+  </div>
+</header>
+
+<section id="say" aria-live="polite"><h2 id="title"></h2><p id="text"></p><div id="left" hidden><b id="pct">100%</b><span>of the light left</span></div></section>
+
+<section class="sheet" id="test" hidden aria-label="Electrical test">
+  <button class="x" id="testx" aria-label="Close test">×</button>
+  <div id="verdict"><b id="vword"></b></div><p id="why"></p>
+  <label class="dial" for="vg">Push on the gate<output id="vgo"></output><input type="range" id="vg" min="0" max="0.7" step="0.01" value="0"></label>
+  <div id="amps"></div>
+  <svg id="chart" role="img" aria-label="Current against gate voltage"></svg>
+  <dl class="facts" id="facts"></dl>
+</section>
+
+<section class="sheet" id="panel" hidden aria-label="Experiment">
+  <button class="x" id="panelx" aria-label="Close experiment">×</button>
+  <h3>Can you break it?</h3><p>Change the recipe and the whole transistor is built again from bare silicon, then tested.</p>
+  <div class="breaks" id="breaks"></div>
+  <details><summary>Fine-tune the recipe</summary><div id="dials"></div></details>
+  <details id="about"><summary>How real is this?</summary><div><p>The block is about 9 million cells, half a nanometre each, and every step acts on the material cell by cell. The printing step solves how 13.5 nm light forms an image and counts photons. The final test measures the shape that was actually built.</p><p>It is a teaching model. Chemistry, heat, stress and quantum effects are left out, the side wall step is simplified, only n-type transistors are made, and the current comes from a compact formula. It is not a manufacturing recipe.</p></div></details>
+</section>
+
+<footer>
+  <button id="play" aria-label="Play"></button>
+  <nav id="line" aria-label="Chapters"></nav>
+  <button class="pill" id="speed" aria-label="Playback speed">1×</button>
+</footer>
+
+<section id="open">
+  <h1>Build a transistor</h1>
+  <p>Watch the smallest switch people have ever mass-produced take shape, layer by layer, then turn it on. It takes two and a half minutes.</p>
+  <div class="row"><button class="go" id="start" disabled>Getting ready</button><div id="bar"><i></i></div><button class="plain" id="skip" hidden>Skip to the experiment</button></div>
+</section>
+<div id="busy" hidden></div>
+<section id="none" hidden><h2>This simulator needs WebGPU</h2><p id="nonetext"></p></section>
+
+<script src="js/shaders.js"></script>
+<script src="js/optics.js"></script>
+<script src="js/recipe.js"></script>
+<script src="js/device.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/scanner.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
