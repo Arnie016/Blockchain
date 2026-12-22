@@ -1,1 +1,1 @@
-{"name":"take-me-there","private":true,"license":"UNLICENSED","engines":{"node":"22.x"}}
+{"name":"take-me-there","private":true,"license":"UNLICENSED","engines":{"node":"22.x"},"dependencies":{"@anthropic-ai/sdk":"1.24.0"}}

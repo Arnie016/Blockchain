@@ -7,7 +7,13 @@ Search the world by what you want to do, plan the trip, and keep what you learne
 - `tools/serve.js` runs it locally: `node tools/serve.js`, then open http://localhost:4321.
 - `tools/heroes.py` refreshes the photographs in `public/img`.
 
-Trips, flights and passports stay in the visitor's browser. There is no account and no database.
+- `public/people.js` is sign-in, the photo wall and the upload form.
+- `api/review.js` shows each new photo to an AI model through Vercel AI Gateway and keeps or declines it. The model is set in `PHOTO_CHECK_MODEL`.
+- `supabase/` holds the database rules and two functions: `account` (join, reset, leave) and `verdict` (records the decision, and only listens to this project on Vercel).
+
+Trips, flights and passports stay in the visitor's browser. Accounts are only for sharing photos: a name, a password and a recovery code, with no email address.
+
+To review reported photos, open the `photos` table in Supabase and look for the status `hidden`. Set it back to `kept` to show one again, or delete the row and its file in the `kept` bucket.
 
 ## Licences
 

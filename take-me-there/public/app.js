@@ -1,8 +1,8 @@
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const main = $('#main'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+export const main = $('#main'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const nf = n => Math.round(n).toLocaleString('en');
-const many = (n, one, more) => nf(n) + ' ' + (n == 1 ? one : more);
+export const many = (n, one, more) => nf(n) + ' ' + (n == 1 ? one : more);
 
 /* ---------- photographs ---------- */
 const SIZES = [330, 500, 960, 1280, 1920, 3840];
@@ -27,7 +27,7 @@ document.addEventListener('error', e => {
 /* ---------- data ---------- */
 const got = {}, get = u => got[u] ||= fetch(u).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete got[u]; throw e; });
 const [PHOTOS, EXPS] = await Promise.all([get('/photos.json'), get('/experiences.json')]);
-const countries = () => get('/countries.json');
+export const countries = () => get('/countries.json');
 export const airports = async () => (await get('/airports.json')).map(a => ({ i: a[0], city: a[1], c: a[2], la: a[3], lo: a[4], big: a[5], n: a[6] }));
 let AIR; const air = async () => AIR ||= await airports();
 
@@ -56,19 +56,20 @@ const project = (la, lo) => { // Equal Earth, matching countries.json
 const mapSvg = async (cls, click, label, inner = '') => `<svg class="map" viewBox="0 0 1000 480" role="img" aria-label="${esc(label)}">${(await countries()).map(c => { const k = cls(c[0]); return c[1] ? `<path d="${c[1]}"${k ? ` class="${k}"` : ''}${click(c[0]) ? ` data-c="${esc(c[0])}"` : ''}><title>${esc(c[0])}</title></path>` : ''; }).join('')}${inner}</svg>`;
 
 /* ---------- moving around ---------- */
-const go = (u, rep) => { history[rep ? 'replaceState' : 'pushState'](0, '', u); route(); };
+export const go = (u, rep) => { history[rep ? 'replaceState' : 'pushState'](0, '', u); route(); };
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="/"]');
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target) { e.preventDefault(); if ($('#place').open) $('#place').close(); go(a.getAttribute('href')); }
 });
 addEventListener('popstate', () => route(true));
-let leave = [], turn = 0; const onLeave = f => leave.push(f);
+const people = () => import('/people.js');
+let leave = [], turn = 0; export const onLeave = f => leave.push(f);
 async function route(back) {
   leave.splice(0).forEach(f => f()); const me = ++turn, u = new URL(location), [, a = '', b = ''] = u.pathname.split('/').map(decodeURIComponent);
-  const tab = { trip: 'trip', flights: 'flights', passport: 'passport', about: '' }[a] ?? 'home';
+  const tab = { trip: 'trip', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', about: '' }[a] ?? 'home';
   $$('[data-nav]').forEach(n => n.dataset.nav == tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
   document.body.className = a ? (a == 'flights' ? 'nofoot' : '') : 'home';
-  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about }[a] || missing;
+  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l) }[a] || missing;
   if (!back) scrollTo(0, 0);
   try { await page(() => me == turn); } catch (e) { if (me != turn) return; console.error(e); main.innerHTML = `<section><h1>That page did not load</h1><p class="msg">The connection may have dropped.</p><button class="btn">Try again</button></section>`; $('.btn', main).onclick = () => route(); }
   const h = $('h1', main); document.title = (h && a ? h.textContent.trim() + ', ' : '') + 'Take me there';
@@ -105,7 +106,7 @@ function searchBox(form, input, list, onType) {
 }
 const combo = 'role="combobox" aria-expanded="false" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search"';
 
-const MOODS = { alone: 'Being alone', silence: 'Awkward silences', animals: 'Animals', found: 'Discoveries', ways: 'How people live', far: 'Far from home' };
+export const MOODS = { alone: 'Being alone', silence: 'Awkward silences', animals: 'Animals', found: 'Discoveries', ways: 'How people live', far: 'Far from home' };
 async function home() {
   main.innerHTML = `
   <div class="hero"><div class="bg"></div>
@@ -113,7 +114,7 @@ async function home() {
       <div class="row"><div class="field"><ul class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></ul><input id="q" ${combo} aria-controls="sug" placeholder="glowworms" data-hint="glowworms"></div><button class="btn">Take me there</button></div></form>
     <p class="under"><span>174,179 places to go, described by travellers</span><span id="hc"></span></p></div>
   <section aria-labelledby="w"><div class="head"><h2 id="w">Things worth crossing the world for</h2></div><div class="wall">${EXPS.map(e => { const p = PHOTOS[e.p]; return `<a href="/do/${e.id}" style="--r:${Math.min(1.9, Math.max(.9, p.r)).toFixed(2)}">${imgTag(p, 960, '')}<div><strong>${esc(e.n)}</strong><small>${many(e.a, 'place', 'places')} in ${many(e.b, 'country', 'countries')}</small></div></a>`; }).join('')}<button type="button" id="more"><strong>Something else in mind?</strong>Search all 174,179 places</button></div></section>
-  <section aria-labelledby="m"><div class="head"><div><h2 id="m">What you notice when you get there</h2></div><div class="tabs" id="moods">${Object.entries(MOODS).map(([k, v], i) => `<button data-k="${k}" aria-pressed="${!i}">${v}</button>`).join('')}</div></div><div class="strip" tabindex="0" aria-label="Photographs"></div></section>
+  <section aria-labelledby="m"><div class="head"><div><h2 id="m">What you notice when you get there</h2><p style="margin-top:10px">Noticed something too? <a href="/share">Share your own photo</a>.</p></div><div class="tabs" id="moods">${Object.entries(MOODS).map(([k, v], i) => `<button data-k="${k}" aria-pressed="${!i}">${v}</button>`).join('')}</div></div><div class="strip" tabindex="0" aria-label="Photographs"></div></section>
   <div class="duo"><div><h2>Every flight you have ever taken</h2><p>Add them once and watch a plane fly your whole life, country by country.</p><a class="btn" href="/flights">Draw my life flights</a></div>
   <div><h2>Travel is the antidote to ignorance</h2><p>Your passport keeps what stamps can't: what you learned, what you got wrong, what you ate, and what nobody told you about.</p><a class="btn alt" href="/passport">Open my passport</a></div></div>`;
   const bg = $('.bg'), q = $('#q'); let cur = null;
@@ -122,7 +123,7 @@ async function home() {
   let n = 0; const tick = calm ? 0 : setInterval(() => { if (q.value || document.activeElement == q || scrollY > 300) return; n++; const h = HINT[n % HINT.length]; q.placeholder = q.dataset.hint = h[0]; show(byId[h[1]]); if (n >= HINT.length) clearInterval(tick); }, 4500); onLeave(() => clearInterval(tick));
   searchBox($('.ask'), q, $('#sug'), e => show(e));
   $('#more').onclick = () => { scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); q.focus({ preventScroll: true }); };
-  const strip = $('.strip'), mood = k => { strip.innerHTML = PHOTOS.filter(p => p.k == k && p.r < 2.6).sort(() => Math.random() - .5).slice(0, 14).map(p => `<figure style="--r:${Math.max(.66, p.r)}">${imgTag(p, 960, p.t)}<blockquote>${esc(p.l)}</blockquote><figcaption><a href="/country/${encodeURIComponent(p.c)}">${esc(p.t)}, ${esc(p.c)}</a><br>Photo: ${credit(p)}</figcaption></figure>`).join(''); strip.scrollLeft = 0; };
+  const strip = $('.strip'), mood = k => { strip.innerHTML = PHOTOS.filter(p => p.k == k && p.r < 2.6).sort(() => Math.random() - .5).slice(0, 14).map(p => `<figure style="--r:${Math.max(.66, p.r)}">${imgTag(p, 960, p.t)}<blockquote>${esc(p.l)}</blockquote><figcaption><a href="/country/${encodeURIComponent(p.c)}">${esc(p.t)}, ${esc(p.c)}</a><br>Photo: ${credit(p)}</figcaption></figure>`).join(''); strip.scrollLeft = 0; const now = strip.cur = {}; people().then(m => strip.cur == now && m.shared(strip, 'theme=eq.' + k)).then(n => { if (n) strip.scrollLeft = 0; }).catch(() => { }); };
   mood('alone'); $('#moods').onclick = e => { const b = e.target.closest('button'); if (b) { $$('#moods button').forEach(x => x.setAttribute('aria-pressed', String(x == b))); mood(b.dataset.k); } };
 }
 
@@ -168,7 +169,9 @@ async function country(c) {
   main.innerHTML = `${ph ? `<div class="banner"><img src="${esc(src(ph, 1920))}" alt=""><p class="credit">${esc(ph.t)}. Photo: ${credit(ph)}</p><div><h1>${esc(c)}</h1></div></div>` : ''}<section class="top">${ph ? '' : `<h1 style="margin-bottom:24px">${esc(c)}</h1>`}
   <p style="font-size:20px;max-width:60ch;margin-bottom:16px">Order it like a menu. Press + on anything that sounds good and it goes on your trip.</p>
   <div class="linkrow"><a href="/passport#add=${encodeURIComponent(c)}">I've been here</a><a href="${gflights('', c)}" target="_blank" rel="noopener">Flights to ${esc(c)}</a><a href="https://en.wikivoyage.org/wiki/${encodeURIComponent(c)}" target="_blank" rel="noopener">Read the travel guide</a>${c == 'United Kingdom' ? '' : `<a href="${advice(c)}" target="_blank" rel="noopener">Official safety advice</a>`}</div>
+  <div id="sh" hidden><h2 style="margin-bottom:18px">What people noticed here</h2><div class="strip" tabindex="0" aria-label="Photographs people shared"></div></div>
   <div class="menu">${Object.entries({ s: 'See', d: 'Do', e: 'Eat' }).map(([k, v]) => `<div data-k="${k}"><h2>${v}</h2><ul></ul></div>`).join('')}</div></section>`;
+  const sh = $('#sh'); people().then(m => m.shared($('.strip', sh), 'country=eq.' + encodeURIComponent(c), 12)).then(n => { if (n) sh.hidden = false; }).catch(() => { });
   await Promise.all($$('.menu>div').map(async box => {
     let n = 10, R; const ul = $('ul', box), draw = async () => {
       R = await get(`/api/search?c=${encodeURIComponent(c)}&k=${box.dataset.k}&n=${n}`);
@@ -315,7 +318,7 @@ async function passport(live = () => true) {
   <p style="font-size:clamp(22px,2.6vw,32px);line-height:1.25;margin:34px 0;max-width:34ch;font-weight:500">${names.length ? `Been to ${many(names.length, 'country', 'countries')}. Learned something from ${learned.length == names.length ? 'every one' : nf(learned.length)}.` : read ? 'Nothing written yet.' : 'A stamp proves you were there. This is for what changed in your head.'}</p>
   <div class="pass"><div>${read ? '' : `<form class="form" id="new"><label>Add a country<select id="cs"><option value="">Choose, or press it on the map</option>${C.map(c => c[0]).sort((a, b) => a.localeCompare(b)).map(c => `<option>${esc(c)}</option>`).join('')}</select></label></form><div id="ed" style="margin-top:20px"></div>`}
   <div id="en" style="margin-top:30px">${names.map(c => `<article class="entry"><div class="it" style="display:flex;justify-content:space-between;gap:12px"><h2 style="font-size:30px"><a href="/country/${encodeURIComponent(c)}" style="text-decoration:none">${esc(c)}</a></h2>${read ? '' : `<button class="link" data-e="${esc(c)}">${Object.keys(B[c]).length ? 'Edit' : 'Write about it'}</button>`}</div><dl>${ASK.filter(([k]) => has(B[c], k)).map(([k, q]) => `<div><dt>${esc(q)}</dt><dd>${esc(B[c][k])}</dd></div>`).join('')}</dl><div class="ph">${P.filter(p => p.c == c).map(p => `<img src="${url(p.blob)}" alt="Your photo from ${esc(c)}">`).join('')}</div></article>`).join('')}</div></div>
-  <div><h2 style="font-size:30px;margin-bottom:14px">Achievements</h2><ul class="ach">${ACH.map(([n, d, t, f]) => { const v = Math.min(t, f(B, F, by)); return `<li class="${v >= t ? 'got' : ''}"><b>${n}</b><p>${esc(d)}</p><span class="n">${v >= t ? 'Earned' : `${nf(v)} of ${nf(t)}`}</span></li>`; }).join('')}</ul>${read ? '' : `<p class="warn" style="margin-top:28px">Your passport, trip and photos live only in this browser. Nobody else can see them unless you share a link, and shared links leave out photos. <button class="link" id="bk">Save a backup file</button> or <label class="link" style="cursor:pointer">load one<input type="file" id="ld" accept="application/json" class="vh" hidden></label>.</p>`}</div></div></section>`;
+  <div><h2 style="font-size:30px;margin-bottom:14px">Achievements</h2><ul class="ach">${ACH.map(([n, d, t, f]) => { const v = Math.min(t, f(B, F, by)); return `<li class="${v >= t ? 'got' : ''}"><b>${n}</b><p>${esc(d)}</p><span class="n">${v >= t ? 'Earned' : `${nf(v)} of ${nf(t)}`}</span></li>`; }).join('')}</ul>${read ? '' : `<p class="warn" style="margin-top:28px">Your passport, trip and photos live only in this browser. Nobody else can see them unless you share a link, and shared links leave out photos. To show one to everybody, <a href="/share">share it on the wall</a>. <button class="link" id="bk">Save a backup file</button> or <label class="link" style="cursor:pointer">load one<input type="file" id="ld" accept="application/json" class="vh" hidden></label>.</p>`}</div></div></section>`;
   if (read) return;
   const edit = c => {
     const e = S.been[c] || {}; $('#cs').value = c;
@@ -334,9 +337,10 @@ async function passport(live = () => true) {
 function about() {
   main.innerHTML = `<section class="top"><div class="prose"><h1>How this works</h1><p style="font-size:21px">Most travel sites ask where you want to go. This one asks what you want to do, then shows you everywhere on Earth you can do it.</p>
   <h2>Where the places come from</h2><p>Volunteers on Wikivoyage have written travel guides for more than 30,000 destinations. This site reads every “see”, “do” and “eat” listing in the English guides from September 2026: 174,179 of them. The descriptions are theirs, shortened. If one is wrong, fix it in the guide and everybody benefits.</p>
-  <h2>Where the pictures come from</h2><p>Real people with real cameras. Every photograph comes from Wikimedia Commons with its photographer credited, and the big ones were mostly picked from its juried featured pictures. The short lines under the photographs on the front page are ours, not the photographers'.</p>
+  <h2>Where the pictures come from</h2><p>Real people with real cameras. Every photograph comes from Wikimedia Commons with its photographer credited, and the big ones were mostly picked from its juried featured pictures. The short lines under the Wikimedia photographs on the front page are ours, not the photographers'. Photographs signed with a name that opens a page on this site were shared by visitors, and the line under them is their own.</p>
+  <h2>How shared photos are chosen</h2><p>Every photo people share is looked at by an AI before anyone else can see it. It turns away pictures that look computer-made, screenshots, adverts, blurry shots and anything unsafe, and it says why. The AI only judges; it never makes or changes a picture. It can be fooled, so if you see a photo that doesn't belong, report it. Three reports from different people hide it.</p>
   <h2>What is left out</h2><p>Flight prices are not shown here because prices we stored would be out of date. Each leg of your trip opens a live search instead. Reviews open on the sites that own them.</p>
-  <h2>Your privacy</h2><p>There is no account. Your trip, flights and passport are saved only in this browser. A shared link carries the whole passport inside it, so treat it like a letter: whoever holds it can read it. The site counts page visits without cookies and never sends your search words to that counter.</p>
+  <h2>Your privacy</h2><p>Your trip, flights and passport are saved only in this browser, with or without an account. You need an account only to share photos. It is a name and a password: no email address. The photos you share, the line you write, the place and your name are public once a photo is accepted. They are stored with Supabase, and checked by an AI model through Vercel. The hidden details phones add to photos, like the exact spot, are removed before sending. Deleting your account deletes your photos too.</p><p> A shared link carries the whole passport inside it, so treat it like a letter: whoever holds it can read it. The site counts page visits without cookies and never sends your search words to that counter.</p>
   <h2>Your safety</h2><p>You are responsible for your own travel. Lava, reefs, heights, wild animals and unfamiliar cities can hurt you. Use licensed guides, buy insurance, keep your distance from wildlife, and read your government's travel advice before you book.</p></div></section>`;
 }
 // Page counts only. Search words and shared passports are cut off the address before it is counted.

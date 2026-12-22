@@ -1,11 +1,11 @@
 {
-  "framework": null, "buildCommand": "", "installCommand": "", "outputDirectory": "public",
-  "functions": { "api/search.js": { "includeFiles": "data/**", "maxDuration": 15 } },
-  "rewrites": [{ "source": "/(find|do|country|trip|flights|passport|about)", "destination": "/index.html" }, { "source": "/(do|country)/:x*", "destination": "/index.html" }],
+  "framework": null, "buildCommand": "", "installCommand": "npm ci --omit=dev", "outputDirectory": "public",
+  "functions": { "api/search.js": { "includeFiles": "data/**", "maxDuration": 15 }, "api/review.js": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/(find|do|country|trip|flights|passport|photos|share|about)", "destination": "/index.html" }, { "source": "/(do|country|people)/:x*", "destination": "/index.html" }],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }, { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://thumb.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://commons.wikimedia.org; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }] },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://thumb.wikimedia.org https://upload.wikimedia.org https://uotidixfqtxldmhtmfzg.supabase.co; connect-src 'self' https://commons.wikimedia.org https://uotidixfqtxldmhtmfzg.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" }] },
     { "source": "/(.*).(woff2|jpg|webp)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
   ]
 }
