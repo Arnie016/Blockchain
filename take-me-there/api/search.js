@@ -6,7 +6,7 @@ let P;
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function load() {
   if (P) return P;
-  P = zlib.gunzipSync(fs.readFileSync(path.join(process.cwd(), 'data/places.ndjson.gz'))).toString().split('\n').map(l => {
+  P = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, '../data/places.ndjson.gz'))).toString().split('\n').map(l => {
     const a = JSON.parse(l);
     return { k: a[0], n: a[1], la: a[2], lo: a[3], x: a[4], d: a[5], c: a[6], p: a[7], im: a[8], y: a[9], u: a[10], N: norm(a[1]), D: norm(a[5]), W: norm(a[7] + ' ' + a[6]) };
   });
@@ -82,4 +82,4 @@ module.exports = (req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=604800, stale-while-revalidate=86400');
   res.end(JSON.stringify({ total: hits.length, countries: Object.keys(by).length, by: browse ? {} : by, places: out }));
 };
-let X; const EXPS = () => X || (X = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data/experiences.json'))));
+let X; const EXPS = () => X || (X = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/experiences.json'))));
