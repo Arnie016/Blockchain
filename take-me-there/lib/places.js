@@ -98,4 +98,6 @@ function near(o) {
 }
 // The words the search understands as an idea, such as fire or quiet, and the named experiences.
 const ideas = () => [...Object.keys(MEAN)];
-module.exports = { find, near, ideas, warm: load };
+// One place by its name and town, the way the trip page names it.
+let IDX; const get = id => { if (!IDX) { IDX = new Map(); for (const p of load()) IDX.set(p.n + '|' + p.p, p); } const p = IDX.get(id); return p ? card(p) : null; };
+module.exports = { find, near, get, ideas, warm: load };
