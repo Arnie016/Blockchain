@@ -204,3 +204,33 @@ dialog.photo{width:min(1240px,100vw)}dialog.photo .x{position:fixed;top:12px;rig
   .lead{grid-template-columns:minmax(0,1fr);gap:16px}.stamp{width:124px;height:124px}.stamps{gap:0 4px}.pp{grid-template-columns:minmax(0,1fr)}.pp .sub{margin-top:24px}
   .board a{grid-template-columns:1fr auto;gap:8px 14px;padding:16px 0}.flap{grid-column:1/-1}.flap i{font-size:12px}.board .what{grid-column:1/-1;font-size:17px}.board .go{text-align:right}
 }
+
+/* the guide */
+.gd{padding-bottom:72px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap}.ghead h1{font-size:clamp(34px,4.6vw,60px)}.ghead p{max-width:52ch;margin-top:12px;font-size:18px}
+.grailrow{display:flex;align-items:center;justify-content:space-between;gap:10px 28px;flex-wrap:wrap;margin-top:28px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.grail{display:flex;gap:8px 26px;flex-wrap:wrap;list-style:none;counter-reset:g}.grail li{counter-increment:g;display:flex;align-items:center;gap:9px;font-weight:500;color:var(--soft)}
+.grail li::before{content:counter(g);width:26px;height:26px;border-radius:4px;display:grid;place-items:center;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.grail li.on{color:var(--ink)}.grail li.on::before{content:'✓';background:var(--sign);box-shadow:none}
+.gcols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(28px,5vw,72px);margin-top:36px;align-items:start}
+.gturn{margin-bottom:44px}.gme{font-size:16px;margin-bottom:10px}.gme .soft{font-weight:500;margin-right:6px}
+.gsay{font-size:clamp(20px,2.1vw,27px);line-height:1.36;letter-spacing:-.01em;max-width:34em;text-wrap:pretty}
+.gsay.wait::after{content:'';display:inline-block;width:.55em;height:.55em;background:var(--sign);border-radius:2px;animation:gw 1s steps(2) infinite}@keyframes gw{50%{opacity:.25}}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 16px;margin-top:22px}.gcards:empty,.gops:empty{display:none}
+.gcard{position:relative}.gpic{display:grid;gap:3px;text-align:left;width:100%}.gpic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:var(--mist);margin-bottom:6px}.gpic.np{padding:14px 56px 14px 14px;background:var(--mist);border-radius:4px;min-height:96px;align-content:end}.gpic b{font-weight:600;line-height:1.2}.gpic small{color:var(--soft);font-size:14px}.gpic:hover b{text-decoration:underline}
+.gcard .add{position:absolute;top:8px;right:8px;background:#fff;box-shadow:none}.gcard .add[aria-pressed=true]{background:var(--sign)}
+.gop{border-left:4px solid var(--sign);padding:4px 0 4px 18px;margin-top:22px;max-width:60ch;display:grid;gap:8px}.gop .acts,.gwrite .acts{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center}.gwrite{margin-top:8px}.gwrite:empty{display:none}
+.gstart p{font-size:20px;max-width:40ch}.gsug{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 28px}.gsug button{min-height:44px;padding:0 16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500}.gsug button:hover{background:var(--mist)}
+.gbar{display:flex;gap:10px;margin-top:8px;position:sticky;bottom:14px;background:#fff;padding:8px;border:1.5px solid var(--ink);border-radius:4px;z-index:5}
+.gbar input:not([type=file]){border:0;min-height:48px;font-size:18px;padding:0 6px}.gbar input:focus{outline:0}.gbar:focus-within{box-shadow:0 0 0 3px var(--sign)}
+.gbar .mic{width:48px;height:48px;flex:none;border-radius:4px;background:var(--mist);display:grid;place-items:center}.gbar .mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.gbar .mic[aria-pressed=true]{background:var(--sign);animation:gw 1s steps(2) infinite}
+.gnote{font-size:14px;margin-top:10px;min-height:20px}
+.gset{display:flex;gap:10px 24px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:15px}.gset label{display:flex;align-items:center;gap:8px}.gset select{width:auto;min-height:38px;padding:4px 10px}
+.gtick{display:flex;gap:10px;align-items:flex-start}.gtick input:not([type=file]){width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--ink)}
+.gplan{background:var(--mist);border-radius:4px;padding:24px;display:grid;gap:14px;position:sticky;top:84px}.gplan h2{font-size:26px}.gplan h3{margin-top:10px}
+.gtrip,.gaware{list-style:none;display:grid;gap:12px}.gtrip li{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.gtrip span{display:grid}.gtrip small{color:var(--soft);font-size:14px}.gtrip .link,.gaware .link{font-size:14px}
+.gaware li{display:grid;gap:2px}.gaware .link{text-align:left;margin-left:30px}.grisk{font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+.gfor h1{font-size:clamp(34px,4.6vw,56px);margin-bottom:18px}.gfor p+p{margin-top:12px}.gfacts{display:grid;gap:16px;margin:0}.gfacts div{border-left:4px solid var(--sign);padding-left:16px}.gfacts dt{font-weight:600}.gfacts dd{margin:2px 0 0;color:var(--soft)}.gfor{padding-bottom:72px}
+.gnum dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 32px;margin:8px 0 56px}.gnum dd{margin:0;font-size:clamp(34px,4vw,52px);font-weight:600;letter-spacing:-.03em;line-height:1}.gnum dt{color:var(--soft);margin-top:6px}
+.gon{list-style:none;display:grid;gap:14px;margin-top:20px;max-width:64ch;padding-bottom:72px}.gon li{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:baseline}.gon b{font-size:14px;text-align:center;border-radius:3px;padding:2px 0;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--soft)}.gon li.on b{background:var(--sign);box-shadow:none;color:var(--ink)}.gon span{display:grid}.gon small{color:var(--soft)}
+@media(max-width:860px){.gd{padding-top:28px}.gcols{grid-template-columns:minmax(0,1fr);margin-top:20px}.gplan{position:static}.gbar{bottom:calc(72px + env(safe-area-inset-bottom))}.gcards{grid-template-columns:repeat(2,minmax(0,1fr))}.ghead{gap:8px}.ghead h1{font-size:34px}.ghead p{font-size:16px;margin-top:6px}.grailrow{margin-top:12px;padding:10px 0}.grail{gap:6px 14px;font-size:14px}.grail li{gap:6px}.grail li::before{width:22px;height:22px;font-size:12px}#gtime{font-size:14px}.gstart p{font-size:17px}.gsug{margin:12px 0 20px}.gsay{font-size:19px}nav a{font-size:12px}}

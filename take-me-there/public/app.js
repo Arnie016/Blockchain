@@ -21,7 +21,7 @@ document.addEventListener('error', e => {
   const n = i.dataset.t = (+i.dataset.t || 0) + 1, u = i.src, m = u.match(/commons\/thumb\/(.+)\/330px-[^/]+$/);
   if (n == 1 && u.startsWith('https://thumb.')) return void setTimeout(() => i.src = u, 2000 + Math.random() * 2500);
   if (n == 2 && m) { i.src = 'https://upload.wikimedia.org/wikipedia/commons/' + m[1]; return; }
-  const row = i.closest('.open'); if (row) row.classList.add('np'); i.remove();
+  const row = i.closest('.open, .gpic'); if (row) row.classList.add('np'); i.remove();
 }, true);
 
 /* ---------- data ---------- */
@@ -62,16 +62,17 @@ document.addEventListener('click', e => {
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target) { e.preventDefault(); if ($('#place').open) $('#place').close(); go(a.getAttribute('href')); }
 });
 addEventListener('popstate', () => route(true));
-const people = () => import('/people.js');
+const people = () => import('/people.js'), gd = () => import('/guide.js');
+export { inTrip, toggleTrip, place }; export const plan = () => S;
 import { canListen, listen, speak, boardHTML, board } from '/extras.js';
 let voiced = false;
 let leave = [], turn = 0; export const onLeave = f => leave.push(f);
 async function route(back) {
   leave.splice(0).forEach(f => f()); const me = ++turn, u = new URL(location), [, a = '', b = ''] = u.pathname.split('/').map(decodeURIComponent);
-  const tab = { trip: 'trip', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '' }[a] ?? 'home';
+  const tab = { trip: 'trip', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '', guide: 'guide', operators: 'guide', numbers: '' }[a] ?? 'home';
   $$('[data-nav]').forEach(n => n.dataset.nav == tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
   document.body.className = a ? (a == 'flights' ? 'nofoot' : '') : 'home';
-  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
+  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, guide: async l => (await gd()).guide(l), operators: async () => (await gd()).operators(), numbers: async l => (await gd()).numbers(l), photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
   if (!back) scrollTo(0, 0);
   try { await page(() => me == turn); } catch (e) { if (me != turn) return; console.error(e); main.innerHTML = `<section><h1>That page did not load</h1><p class="msg">The connection may have dropped.</p><button class="btn">Try again</button></section>`; $('.btn', main).onclick = () => route(); }
   const h = $('h1', main); document.title = (h && a ? h.textContent.trim() + ', ' : '') + 'Take me there';
@@ -114,7 +115,7 @@ async function home() {
   <div class="hero"><div class="bg"></div>
     <form class="ask" role="search"><label for="q">Where can I find</label>
       <div class="row"><div class="field"><ul class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></ul><input id="q" ${combo} aria-controls="sug" placeholder="glowworms" data-hint="glowworms"></div><button class="btn">Take me there</button>${canListen ? '<button type="button" class="btn alt mic" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Say it</button>' : ''}</div></form>
-    <p class="under"><span>174,179 places to go, described by travellers</span><span id="hc"></span></p></div>
+    <p class="under"><span>174,179 places to go, described by travellers</span><span id="hc"></span><a href="/guide">Or talk it through with the guide</a></p></div>
   <section aria-labelledby="w"><div class="head"><h2 id="w">Things worth crossing the world for</h2></div><div class="wall">${EXPS.map(e => { const p = PHOTOS[e.p]; return `<a href="/do/${e.id}" style="--r:${Math.min(1.9, Math.max(.9, p.r)).toFixed(2)}">${imgTag(p, 960, '')}<div><strong>${esc(e.n)}</strong><small>${many(e.a, 'place', 'places')} in ${many(e.b, 'country', 'countries')}</small></div></a>`; }).join('')}<button type="button" id="more"><strong>Something else in mind?</strong>Search all 174,179 places</button></div></section>
   <section aria-labelledby="m"><div class="head"><div><h2 id="m">What you notice when you get there</h2><p style="margin-top:10px">Noticed something too? <a href="/share">Share your own photo</a>.</p></div><div class="tabs" id="moods">${Object.entries(MOODS).map(([k, v], i) => `<button data-k="${k}" aria-pressed="${!i}">${v}</button>`).join('')}</div></div><div class="strip" tabindex="0" aria-label="Photographs"></div></section>
   <div class="duo"><div><h2>Every flight you have ever taken</h2><p>Add them once and watch a plane fly your whole life, country by country.</p><a class="btn" href="/flights">Draw my life flights</a></div>
@@ -343,6 +344,8 @@ function about() {
   main.innerHTML = `<section class="top"><div class="prose"><h1>How this works</h1><p style="font-size:21px">Most travel sites ask where you want to go. This one asks what you want to do, then shows you everywhere on Earth you can do it.</p>
   <h2>Where the places come from</h2><p>Volunteers on Wikivoyage have written travel guides for more than 30,000 destinations. This site reads every “see”, “do” and “eat” listing in the English guides from September 2026: 174,179 of them. The descriptions are theirs, shortened. If one is wrong, fix it in the guide and everybody benefits.</p>
   <h2>Searching by voice</h2><p>Where your browser supports it, “Say it” lets you ask out loud and hear the answer. The listening and the speaking are done by your browser, which may send the sound to its maker to turn it into words (Chrome sends it to Google). This site keeps nothing you say.</p>
+  <h2>The guide</h2><p>The <a href="/guide">guide</a> lets you talk a trip through, by voice or by typing, in your own language. It only names places from this site, it tells you what to check before you go, and when you want a real person it shows you <a href="/operators">operators the site has checked</a> and helps you write to them. You send the message yourself. The site sells nothing, books nothing and takes no commission; prices, times and availability are for the operator to tell you. The guide can be wrong and place descriptions can be out of date, so you travel at your own risk.</p>
+  <p>What it keeps: each question and its answer for 30 days, with the language, the country your connection comes from, and a random number for your browser so the site can count how many people come back. No name and no address. A position you share is used for that one answer and not kept. When the AI is on, your question goes to Anthropic to be answered. When the paid voice is on, the sound of your voice goes to Deepgram; otherwise your browser does the listening, as above. When tracing is on, the text also goes to Langfuse, a tool for reading how the guide answered. The <a href="/numbers">live numbers</a> page shows which of these are on.</p>
   <h2>Where the pictures come from</h2><p>Real people with real cameras. Every photograph comes from Wikimedia Commons with its photographer credited, and the big ones were mostly picked from its juried featured pictures. The short lines under the Wikimedia photographs on the front page are ours, not the photographers'. Photographs signed with a name that opens a page on this site were shared by visitors, and the line under them is their own.</p>
   <h2>How shared photos are chosen</h2><p>Every photo people share is looked at by an AI before anyone else can see it. It turns away pictures that look computer-made, screenshots, adverts, blurry shots and anything unsafe, and it says why. The AI only judges; it never makes or changes a picture. It can be fooled, so if you see a photo that doesn't belong, report it. Three reports from different people hide it.</p>
   <h2>The same photo twice</h2><p>Before the AI looks, the site checks whether the picture is already on the wall, even if it was resized, cropped a little or saved again. If it is, it is turned away, whoever sends it.</p>

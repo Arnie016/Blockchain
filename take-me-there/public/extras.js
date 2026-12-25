@@ -4,8 +4,8 @@
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const canListen = !!SR;
 // Listens for one sentence. onText gets what was heard so far, and true once the person has stopped.
-export function listen(button, onText, onFail, onEnd) {
-  const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true;
+export function listen(button, onText, onFail, onEnd, lang) {
+  const r = new SR(); r.lang = lang || navigator.language || 'en-US'; r.interimResults = true;
   r.onresult = e => onText([...e.results].map(x => x[0].transcript).join(' ').trim().replace(/[.?!]+$/, ''), e.results[e.results.length - 1].isFinal);
   r.onerror = e => { if (e.error != 'aborted') onFail(e.error == 'not-allowed' || e.error == 'service-not-allowed' ? 'blocked' : 'missed'); };
   r.onend = () => { button.setAttribute('aria-pressed', 'false'); onEnd?.(); };

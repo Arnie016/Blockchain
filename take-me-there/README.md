@@ -22,3 +22,21 @@ To review reported photos, open the `photos` table in Supabase and look for the 
 
 The code is not open source; see `package.json`. The data keeps its own licences:
 place text is CC BY-SA 4.0 by Wikivoyage contributors, shortened. Every photograph is from Wikimedia Commons, resized, with its photographer, licence and source in `public/photos.json`. Airports are from OurAirports and borders from Natural Earth, both public domain. three.js is MIT.
+
+## The guide
+
+`/guide` is a voice and text guide. A traveller says what they want to do; it answers from this site's own places, says what to check before going, and points to operators the owner has checked (`/operators` is where they ask to be listed). The traveller writes to the operator themselves, by email, WhatsApp or Telegram. The site sells nothing and books nothing.
+
+It is built not to go silent. `api/guide.js` tries, in order: the site's own Anthropic key, Vercel's AI gateway, then plain search with no AI at all. Every turn is recorded by the `guide` function in `supabase/functions`, which only listens to this site's production server. `/numbers` shows the live counts and which parts are switched on.
+
+Everything optional is switched on by adding a value in the Vercel project settings, never in this repository:
+
+| Setting | What it turns on |
+|---|---|
+| `ANTHROPIC_API_KEY` | AI answers through the site's own key |
+| `GUIDE_MODEL` | Which Claude model answers (default `claude-opus-5-6`) |
+| `DEEPGRAM_API_KEY` | Deepgram listening in many languages and a natural voice |
+| `DEEPGRAM_VOICES` | Extra voices by language, as JSON; English is on by default |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | A step-by-step trace of every answer in Langfuse (`LANGFUSE_BASE_URL` if not the EU cloud) |
+
+Without any of them the guide still works: plain search answers, and the browser's own listening and voice are used.

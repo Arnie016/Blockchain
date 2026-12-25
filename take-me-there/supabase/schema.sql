@@ -204,3 +204,101 @@ revoke execute on function public.seen_before(uuid, text, text), public.tidy(), 
 grant execute on function public.wall_stats() to anon, authenticated;
 create extension if not exists pg_cron with schema pg_catalog;
 select cron.schedule('tidy', '17 3 * * *', 'select public.tidy()');
+
+-- ---------------------------------------------------------------------------------------------
+-- The guide: what it was asked, what it answered, and the tour operators it can point people to.
+-- ---------------------------------------------------------------------------------------------
+
+-- Tour operators who asked to be listed. Only the ones the site owner has checked are shown.
+-- To accept one: update public.operators set status = 'verified' where slug = '...';
+create table public.operators (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9][a-z0-9-]{2,39}$'),
+  name text not null check (char_length(btrim(name)) between 2 and 80),
+  about text not null check (char_length(btrim(about)) between 20 and 3000),
+  town text check (char_length(town) <= 80),
+  country text not null check (char_length(btrim(country)) between 2 and 60),
+  langs text check (char_length(langs) <= 120),
+  site text check (site ~* '^https://[^[:space:]]{3,200}$'),
+  email text not null check (email ~* '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' and char_length(email) <= 120),
+  wa text check (wa ~ '^[0-9]{7,15}$'),            -- WhatsApp number, digits only, with country code
+  tg text check (tg ~ '^[A-Za-z0-9_]{5,32}$'),     -- Telegram name
+  status text not null default 'pending' check (status in ('pending','verified','hidden')),
+  created_at timestamptz not null default now()
+);
+create index operators_country on public.operators (country) where status = 'verified';
+
+-- Every question put to the guide and what it answered. Only the site's own server can write here,
+-- which is what makes the public numbers worth believing.
+create table public.guide_turns (
+  id uuid primary key default gen_random_uuid(),
+  sid uuid not null,                                -- one conversation
+  who uuid,                                         -- a random number kept in the visitor's browser
+  at timestamptz not null default now(),
+  mode text not null check (mode in ('plan','here','ask')),
+  lang text check (lang ~ '^[a-zA-Z-]{2,12}$'),
+  land text check (land ~ '^[A-Z]{2}$'),            -- country the connection came from; no address is kept
+  op uuid references public.operators on delete set null,
+  voice boolean not null default false,
+  q text check (char_length(q) <= 600),
+  a text check (char_length(a) <= 3000),
+  via text check (via in ('anthropic','gateway','rules')),
+  tools text[] not null default '{}',
+  places int not null default 0,
+  ms_first int,
+  ms int,
+  ok boolean,
+  err text check (char_length(err) <= 300)
+);
+create index guide_turns_at on public.guide_turns (at desc);
+create index guide_turns_sid on public.guide_turns (sid);
+create index guide_turns_op on public.guide_turns (op) where op is not null;
+
+-- When the guide showed an operator to a traveller, and when the traveller started an enquiry to them.
+create table public.op_events (
+  id bigint generated always as identity primary key,
+  op uuid not null references public.operators on delete cascade,
+  kind text not null check (kind in ('shown','enquiry')),
+  sid uuid,
+  at timestamptz not null default now()
+);
+create index op_events_op on public.op_events (op, kind);
+
+alter table public.operators enable row level security;
+alter table public.guide_turns enable row level security;
+alter table public.op_events enable row level security;
+revoke all on public.operators, public.guide_turns, public.op_events from anon, authenticated;
+grant select (id, slug, name, about, town, country, langs, site, email, wa, tg) on public.operators to anon, authenticated;
+create policy "checked operators are public" on public.operators for select to anon, authenticated using (status = 'verified');
+grant all on public.operators, public.guide_turns, public.op_events to service_role;
+
+-- The live numbers anyone can read. Counts only, never what people said.
+create function public.guide_stats() returns table (talks int, turns int, turns_week int, talks_week int, devices int, came_back int, langs int, lands int, by_ai int, by_voice int, first_ms int, operators int, enquiries int)
+language sql stable security definer set search_path = '' as $$
+  select count(distinct t.sid)::int, count(*)::int,
+    count(*) filter (where t.at > now() - interval '7 days')::int,
+    count(distinct t.sid) filter (where t.at > now() - interval '7 days')::int,
+    count(distinct t.who)::int,
+    (select count(*) from (select 1 from public.guide_turns d where d.who is not null group by d.who having count(distinct d.at::date) > 1) r)::int,
+    count(distinct t.lang)::int, count(distinct t.land)::int,
+    count(*) filter (where t.via in ('anthropic','gateway'))::int,
+    count(*) filter (where t.voice)::int,
+    (percentile_cont(0.5) within group (order by t.ms_first) filter (where t.ok and t.ms_first is not null))::int,
+    (select count(*) from public.operators o where o.status = 'verified')::int,
+    (select count(*) from public.op_events e where e.kind = 'enquiry')::int
+  from public.guide_turns t;
+$$;
+revoke execute on function public.guide_stats() from public, anon, authenticated;
+grant execute on function public.guide_stats() to anon, authenticated;
+
+-- Nightly: also forget the words of conversations after 30 days. The counts stay.
+create or replace function public.tidy() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.attempts where at < now() - interval '2 days';
+  update public.guide_turns set q = null, a = null where at < now() - interval '30 days' and (q is not null or a is not null);
+  update public.photos f set likes = n.likes, talk = n.talk
+    from (select p.id, (select count(*) from public.likes l where l.photo_id = p.id)::int likes,
+                 (select count(*) from public.comments c where c.photo_id = p.id and not c.hidden)::int talk from public.photos p) n
+    where n.id = f.id and (f.likes, f.talk) is distinct from (n.likes, n.talk);
+end $$;
+revoke execute on function public.tidy() from public, anon, authenticated;
