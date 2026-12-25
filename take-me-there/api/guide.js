@@ -83,7 +83,8 @@ module.exports = async (req, res) => {
   const ser = o => JSON.stringify(o.t == 'say' && sign && o.v.length <= 500 ? { ...o, k: createHmac('sha256', dg).update('say|' + lang + '|' + o.v).digest('hex').slice(0, 32) } : o) + '\n';
   const write = o => { open ? res.write(ser(o)) : held.push(o); };
   // Sentences go out one at a time so the page can show and speak them as they come. Cards wait for the first words.
-  const speak = s => { s = s.trim(); if (!s) return; if (!first) first = Date.now() - t0; stage.splice(0).forEach(write); said += (said ? ' ' : '') + s; write({ t: 'say', v: s }); };
+  let wordsFirst = false; // plain search already has its cards before it has its sentence; the sentence still goes out first
+  const speak = s => { s = s.trim(); if (!s) return; if (!first) first = Date.now() - t0; if (!wordsFirst) stage.splice(0).forEach(write); said += (said ? ' ' : '') + s; write({ t: 'say', v: s }); };
   const feed = d => { buf += d; let m; while ((m = buf.match(/^[\s\S]*?(?:[.!?…]+["')\]]*(?=\s)|[。！？]+)/))) { speak(m[0]); buf = buf.slice(m[0].length); } };
   const flush = () => { speak(buf); buf = ''; stage.splice(0).forEach(write); };
   const reset = () => { said = ''; buf = ''; first = 0; places = 0; held.length = stage.length = used.length = shown.length = 0; };
@@ -152,7 +153,7 @@ module.exports = async (req, res) => {
         flush(); if (!said) throw Error('nothing was said');
         via = t.via; return true;
       } catch (e) {
-        err = `${t.via}${t.safety ? '+' : ''} ${e.status || ''} ${String(e.message || e).slice(0, 160)}`.trim(); if (!stopped) console.error('guide:', err);
+        err = `${t.via}${t.safety ? '+' : ''} ${e.status || ''} ${String(e.message || e).replace(/https?:\/\/\S+/g, '').slice(0, 160)}`.trim(); if (!stopped) console.error('guide:', err);
         if (said || buf.trim()) { flush(); via = t.via; return true; } // already talking: keep what was said
         steps.push({ k: 'fail', name: t.via, out: err, t0: Date.now(), t1: Date.now() }); reset();
       } finally { clearTimeout(dog); }
@@ -167,7 +168,7 @@ module.exports = async (req, res) => {
   sign = !!(dg && g?.id && voices()[lang.slice(0, 2).toLowerCase()]);
   if (g && g.ai === false) { stopped = true; try { live?.abort(); } catch { } await run1; reset(); }
   else { open = true; held.splice(0).forEach(o => res.write(ser(o))); ok = await run1; }
-  if (!ok) { reset(); open = true; via = 'rules'; try { plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
+  if (!ok) { reset(); open = true; via = 'rules'; wordsFirst = true; try { plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });
   const ms = Date.now() - t0;
   await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a: said, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
