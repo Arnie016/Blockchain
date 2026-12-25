@@ -102,14 +102,21 @@ module.exports = async (req, res) => {
   };
 
   // No AI: plain search, said in a sentence. This is what answers when no key is set or everything else fails.
-  const plain = () => {
-    const text = last.text, prev = msgs.filter(m => m.role == 'user').at(-2);
+  const plain = async () => {
+    const text = last.text, prev = msgs.filter(m => m.role == 'user').slice(0, -1).reverse().find(m => !/^(?:only |just |and |but )?in /i.test(strip(m.text)));
     if (/\b(?:aware|safe|safety|dangerous?|visas?|entry rules|scams?|laws?|legal|vaccin\w*|insurance)\b/i.test(text)) { used.push('aware'); return speak('For entry rules, health, safety and local laws, read your own government\'s travel advice for that country before you book anything. Your plan lists where to find it. I can only tell you about places, and what travellers wrote about them may be out of date.'); }
     if (op) { ops([op]); return speak(`This is ${op.name}${op.town ? ' in ' + op.town : ''}, ${op.country}. ${one(op.about)} You can write to them yourself with the button below.`); }
     if (/\b(?:near|around|close to) (?:me|here)\b|\bnearby\b|\bclose by\b|\baround here\b/i.test(text) || (mode == 'here' && pos && strip(text).length < 3)) {
       if (!pos) return speak('Share where you are with the button below, then ask again, and I will list what is close.');
-      const L = near({ ...pos, km: 15, n: 6 }); used.push('places_nearby'); if (!L.length) return speak('I do not know of anything within fifteen kilometres of you. Tell me what you would like to do instead.');
-      show(L); return speak(`The closest things I know of: ${L.slice(0, 3).map(p => `${p.n}, ${p.km} kilometres away`).join('; ')}. Open one to read what a traveller wrote about it.`);
+      const k = /\b(?:eat|food|restaurants?|hungry|lunch|dinner|breakfast|coffee|caf[eé]s?)\b/i.test(text) ? 'e' : /\b(?:see|sights?|museums?)\b/i.test(text) ? 's' : '';
+      const L = near({ ...pos, km: 15, n: 6, k }); used.push('places_nearby'); if (!L.length) return speak(`I do not know of ${k == 'e' ? 'anywhere to eat' : 'anything'} within fifteen kilometres of you. Tell me what you would like to do instead.`);
+      show(L); return speak(`The closest ${k == 'e' ? 'places to eat' : k == 's' ? 'sights' : 'things'} I know of: ${L.slice(0, 3).map(p => `${p.n}, ${p.km} kilometres away`).join('; ')}. Open one to read what a traveller wrote about it.`);
+    }
+    const om = text.match(/\b(?:guides?|operators?|tour compan(?:y|ies)|someone local|real (?:person|people))\b.*?\bin\s+([\p{L} .'-]{2,40}?)[?.!]*$/iu);
+    if (om) { // real people: only the ones this site has checked
+      const land = om[1].trim(), L = await operators(land); used.push('find_operators');
+      if (!L.length) return speak(`No operator in ${land} has been checked by this site yet, so I will not point you to one. Operators can ask to be listed, and I can still show you places there.`);
+      ops(L); return speak(`I know ${L.length == 1 ? 'one checked operator' : L.length + ' checked operators'} in ${land}: ${L.slice(0, 3).map(o => o.name).join(', ')}. You write to them yourself with the buttons below.`);
     }
     let q = strip(text); const more = q.match(/^(?:only |just |and |but )?in (.+)$/i); if (more && prev) q = strip(prev.text).replace(/\s+in\s+.+$/i, '') + ' in ' + more[1];
     used.push('find_places');
@@ -168,7 +175,7 @@ module.exports = async (req, res) => {
   sign = !!(dg && g?.id && voices()[lang.slice(0, 2).toLowerCase()]);
   if (g && g.ai === false) { stopped = true; try { live?.abort(); } catch { } await run1; reset(); }
   else { open = true; held.splice(0).forEach(o => res.write(ser(o))); ok = await run1; }
-  if (!ok) { reset(); open = true; via = 'rules'; wordsFirst = true; try { plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
+  if (!ok) { reset(); open = true; via = 'rules'; wordsFirst = true; try { await plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });
   const ms = Date.now() - t0;
   await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a: said, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),

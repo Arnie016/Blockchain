@@ -49,7 +49,9 @@ export async function guide(live) {
 
   const cards = (t, ti) => t.places.map((p, i) => `<article class="gcard"><button class="gpic${p.im ? '' : ' np'}" data-t="${ti}" data-i="${i}">${p.im ? `<img src="${esc(pic(p.im, 330))}" alt="" loading="lazy" decoding="async">` : ''}<b>${esc(p.n)}</b><small>${where(p)}${p.km != null ? `, ${esc(p.km)} km away` : ''}</small></button><button class="add" data-t="${ti}" data-i="${i}" aria-pressed="${inTrip(p)}" aria-label="Add ${esc(p.n)} to trip">${inTrip(p) ? '✓' : '+'}</button></article>`).join('');
   const opcards = (t, ti) => t.ops.map((p, i) => `<article class="gop"><h3>${esc(p.name)}</h3><p class="soft">${esc(p.town ? p.town + ', ' : '')}${esc(p.country)}${p.langs ? '. Answers in ' + esc(p.langs) : ''}</p><p>${esc(p.about.length > 320 ? p.about.slice(0, 320).replace(/\s+\S*$/, '') + ' …' : p.about)}</p><div class="acts"><button class="btn" data-w="${ti},${i}">Write to them</button>${T.op ? '' : `<a class="link" href="/guide?op=${esc(p.slug)}">Ask about them</a>`}${p.site ? `<a class="link" href="${esc(p.site)}" target="_blank" rel="noopener">Their site</a>` : ''}</div><div class="gwrite form"></div></article>`).join('');
-  const turnHTML = (t, ti) => `<div class="gturn" data-turn="${ti}"><p class="gme"><span class="soft">You</span> ${esc(t.q)}</p><p class="gsay">${t.says.map(esc).join(' ')}</p><div class="gcards">${cards(t, ti)}</div><div class="gops">${opcards(t, ti)}</div></div>`;
+  // What to ask next, one tap each, so a plan keeps moving.
+  const next = (t, ti) => ti == T.turns.length - 1 && t.next?.length ? `<div class="gsug gnext">${t.next.map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : '';
+  const turnHTML = (t, ti) => `<div class="gturn" data-turn="${ti}"><p class="gme"><span class="soft">You</span> ${esc(t.q)}</p><p class="gsay">${t.says.map(esc).join(' ')}</p><div class="gcards">${cards(t, ti)}</div><div class="gops">${opcards(t, ti)}</div>${next(t, ti)}</div>`;
   const draw = () => {
     log.innerHTML = T.turns.length ? T.turns.map(turnHTML).join('') : `<div class="gstart"><p>${o ? 'Ask what you would ask them: what they run, when, for whom.' : T.mode == 'here' ? 'Share where you are, then ask what is close.' : 'Start with what you want to do or feel, not where. For example:'}</p>${o ? '' : `<div class="gsug">${START[T.mode].map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}</div>`;
     $$('[data-m]', main).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m == T.mode)));
@@ -85,6 +87,7 @@ export async function guide(live) {
   async function ask(text, voice) {
     text = String(text).trim().slice(0, 600); if (!text || T.busy) return;
     hush(); T.busy = true; T.hands = !!voice; if (!T.start) T.start = Date.now(); if (voice && !T.aloud) { T.aloud = true; $('#galoud').checked = true; }
+    $$('.gnext', log).forEach(n => n.remove());
     const turn = { q: text, says: [], places: [], ops: [], via: '' }, ti = T.turns.push(turn) - 1; q.value = '';
     if (ti == 0) log.innerHTML = ''; log.insertAdjacentHTML('beforeend', turnHTML(turn, ti));
     const el = $(`[data-turn="${ti}"]`, log), sayEl = $('.gsay', el); sayEl.classList.add('wait'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -105,6 +108,9 @@ export async function guide(live) {
     } catch { }
     if (!turn.says.length) got({ t: 'say', v: 'The guide did not answer. Check your connection and ask again.' });
     T.busy = false; sayEl.classList.remove('wait');
+    const lands = Object.entries(turn.places.reduce((m, p) => { if (p.c) m[p.c] = (m[p.c] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    turn.next = (T.op ? [] : T.mode == 'here' ? ['Somewhere to eat near me', 'Something to see near me'] : lands.length > 1 ? lands.slice(0, 3).map(c => 'Only in ' + c) : lands.length ? ['Find a local guide in ' + lands[0], `What should I be aware of before going to ${lands[0]}?`] : []).filter(s => s.toLowerCase() != text.toLowerCase());
+    if (live() && turn.next.length && ti == T.turns.length - 1) el.insertAdjacentHTML('beforeend', next(turn, ti));
     if (live()) { const last = T.turns.at(-1); note.textContent = last.via == 'rules' ? 'Simple mode: the AI is not answering right now, so replies are in English and come straight from the search.' : last.via ? 'Answered by AI from this site’s places. It can be wrong: check before you rely on it.' : ''; side(); }
     if (!playing && !line.length) after?.();
   }
