@@ -1,0 +1,17 @@
+film_bin
+film_run
+seg/
+tts/
+fonts/
+assets/
+vox/
+rt/
+human/*.bin
+human/sim
+*.wav
+*.mp4
+*.png
+*.raw
+*.ass
+*.npy
+__pycache__/
