@@ -25,12 +25,14 @@ const account = json => call('/functions/v1/account', { method: 'POST', json, ow
 const signIn = async (handle, password) => { const t = await token({ email: handle.toLowerCase() + '@takemethere.invalid', password }, 'password'); keep({ a: t.access_token, r: t.refresh_token, exp: t.expires_at, id: t.user.id, handle: handle.toLowerCase() }); };
 
 /* ---------- photographs ---------- */
-const COLS = 'id,user_id,place,country,theme,line,w,h,status,reason,views,created_at,profiles!photos_user_id_fkey(handle)';
+const COLS = 'id,user_id,place,country,theme,line,w,h,status,reason,views,likes,talk,created_at,profiles!photos_user_id_fkey(handle)';
 const list = (q, own) => call(`/rest/v1/photos?select=${COLS}&order=created_at.desc&${q}`, { own });
 const file = p => `${SB}/storage/v1/object/public/kept/${p.user_id}/${p.id}.jpg`;
 const kept = q => list('status=eq.kept&' + q);
 const by = p => `<a href="/people/${esc(p.profiles?.handle)}">${esc(p.profiles?.handle)}</a>`;
-const figure = p => `<figure style="--r:${Math.max(.66, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" loading="lazy" decoding="async"></button><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}</figcaption></figure>`;
+const told = p => [p.likes && many(p.likes, 'like', 'likes'), p.talk && many(p.talk, 'comment', 'comments')].filter(Boolean).join(', ');
+const figure = p => `<figure style="--r:${Math.max(.66, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" loading="lazy" decoding="async"></button><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></figure>`;
+const lead = p => `<figure class="lead" style="--r:${Math.max(.8, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" width="${+p.w}" height="${+p.h}" decoding="async"></button><div><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></div></figure>`;
 const listen = (box, L) => box.addEventListener('click', e => { const b = e.target.closest('.shot'), p = b && L().find(x => x.id == b.dataset.id); if (p) open(p); });
 
 // Used by the front page and the country pages.
@@ -39,16 +41,68 @@ export async function shared(box, q, limit = 8) {
   box.insertAdjacentHTML('afterbegin', L.map(figure).join('')); $$('.shot', box).forEach(b => b.onclick = () => open(L.find(p => p.id == b.dataset.id))); return L.length;
 }
 
+/* ---------- stamps: one for every country a person has shared a photo from ---------- */
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const stamp = (country, when, n) => {
+  const h = hash(country), id = 'w' + h.toString(36), up = esc(country.toUpperCase()), [dd, mon, yy] = new Date(when).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase().split(' ');
+  const fit = (most, px) => country.length > most ? ` textLength="${px}" lengthAdjust="spacingAndGlyphs"` : '', count = many(n, 'PHOTO', 'PHOTOS');
+  const shape = [
+    `<circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="85" stroke-width="1.5"/><circle cx="100" cy="100" r="55" stroke-width="1.5"/><path id="${id}a" d="M35 100a65 65 0 0 1 130 0" stroke="none"/><path id="${id}b" d="M26 100a74 74 0 0 0 148 0" stroke="none"/><text class="nm"><textPath href="#${id}a" startOffset="50%"${fit(13, 184)}>${up}</textPath></text><text class="sm"><textPath href="#${id}b" startOffset="50%">${count}</textPath></text><text class="dt" x="100" y="97">${dd} ${mon}</text><text class="dt" x="100" y="121">${yy}</text>`,
+    `<rect x="12" y="40" width="176" height="120" rx="6"/><rect x="19" y="47" width="162" height="106" rx="3" stroke-width="1.5"/><path d="M19 86h162M19 122h162" stroke-width="1.5"/><text class="nm" x="100" y="75"${fit(10, 148)}>${up}</text><text class="dt" x="100" y="111">${dd} ${mon} ${yy}</text><text class="sm" x="100" y="142">${count}</text>`,
+    `<ellipse cx="100" cy="100" rx="94" ry="66"/><ellipse cx="100" cy="100" rx="87" ry="59" stroke-width="1.5"/><path d="M38 97h124" stroke-width="1.5"/><text class="nm" x="100" y="86"${fit(9, 132)}>${up}</text><text class="dt" x="100" y="121">${dd} ${mon} ${yy}</text><text class="sm" x="100" y="143">${count}</text>`
+  ][h % 3];
+  return `<svg class="stamp" viewBox="0 0 200 200" role="img" aria-label="${esc(country)}: ${many(n, 'photo', 'photos')}, the first on ${dd} ${mon} ${yy}" style="--rot:${(h >> 4) % 15 - 7}deg;color:var(--${(h >> 9) % 2 ? 'blue' : 'ink'})"><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${h % 97}"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.15 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><g filter="url(#${id})" fill="none" stroke="currentColor" stroke-width="4">${shape}</g></svg>`;
+};
+const stamps = L => { const by = new Map(); for (const p of [...L].reverse()) { const s = by.get(p.country) || by.set(p.country, { n: 0, when: p.created_at }).get(p.country); s.n++; } return [...by].map(([c, s]) => stamp(c, s.when, s.n)).join(''); };
+
+/* ---------- levels ---------- */
+const LEVELS = [[0, 'Newcomer'], [50, 'Noticer'], [200, 'Wanderer'], [500, 'Storyteller'], [1200, 'Guide'], [3000, 'Legend']];
+const EARN = [[50, 'a photo that makes the wall'], [5, 'every like your photos get'], [3, "a comment on someone's photo"], [2, 'sharing a photo'], [1, 'liking a photo']];
+const points = async u => (await call('/rest/v1/rpc/person_points', { method: 'POST', json: { u } }))[0];
+const level = (P, own) => {
+  const i = LEVELS.findLastIndex(l => P.points >= l[0]), [from, name] = LEVELS[i], next = LEVELS[i + 1];
+  return `<div class="lvl"><p><b>${name}</b> ${many(P.points, 'point', 'points')}</p><progress max="${next ? next[0] - from : 1}" value="${next ? P.points - from : 1}" aria-label="Progress to the next level"></progress><p class="soft">${next ? `${(next[0] - P.points).toLocaleString('en')} more to become a ${next[1]}` : 'The highest level there is'}</p>${own ? `<details><summary>How points work</summary><ul>${EARN.map(e => `<li><b>${e[0]}</b> ${e[1]}</li>`).join('')}</ul><p class="soft">Sharing your own story earns most. Up to 10 likes, 5 comments and 5 shares count each day.</p></details>` : ''}</div>`;
+};
+const link = p => `${location.origin}/photo/${p.id}`;
+async function pass(p) {
+  const o = { title: `${p.place}, ${p.country}`, text: `“${p.line}” ${p.profiles?.handle}, ${p.place}`, url: link(p) };
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share(o); } catch (e) { if (e.name != 'AbortError') toast('That did not open. Try again.'); return; } }
+  else try { await navigator.clipboard.writeText(o.url); toast('Link copied. Paste it anywhere.'); } catch { prompt('Copy this link', o.url); }
+  if (me) call('/rest/v1/shares', { method: 'POST', own: true, json: { photo_id: p.id }, headers: { Prefer: 'return=minimal' } }).catch(() => { });
+}
+
 const seen = new Set();
+export async function photo(id, live) {
+  const [p] = /^[0-9a-f-]{36}$/.test(id) ? await kept('id=eq.' + id) : []; if (!live()) return;
+  await photos(live); if (!live()) return; p ? open(p) : toast('That photo is no longer here');
+}
 function open(p) {
   const d = $('#place'), own = me?.id == p.user_id;
+  d.className = 'photo'; d.addEventListener('close', () => d.classList.remove('photo'), { once: true });
   d.innerHTML = `<div class="sheet"><button class="x" aria-label="Close">×</button><img class="whole" src="${esc(file(p))}" width="${+p.w}" height="${+p.h}" alt="${esc(p.place)}, ${esc(p.country)}"><div class="in">
   <p class="said">${esc(p.line)}</p><div><h2 style="font-size:24px">${esc(p.place)}</h2><p class="soft"><a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a>. Photo by ${by(p)}, ${new Date(p.created_at).toLocaleDateString('en', { month: 'long', year: 'numeric' })}. Opened ${many(p.views, 'time', 'times')}.</p></div>
   <div class="acts"><a class="btn" href="/find?q=${encodeURIComponent(p.place)}">Take me there</a><a class="btn alt" href="/country/${encodeURIComponent(p.country)}">What to do in ${esc(p.country)}</a></div>
+  <div class="acts">${own ? `<p>${many(p.likes, 'like', 'likes')}</p>` : `<button class="btn alt" id="lk" aria-pressed="false">Like${p.likes ? ' ' + p.likes : ''}</button>`}<button class="btn alt" id="ps">Share</button></div>
+  <div><h3>Comments</h3><ul class="talk"></ul>${me ? '<form class="form" id="tk"><label><span class="vis">Say something about this photo</span><textarea name="b" required minlength="2" maxlength="280" placeholder="Been there? What did you notice?"></textarea></label><p class="err" role="alert"></p><button class="btn">Comment</button></form>' : '<p><a href="/share">Sign in</a> to like or comment.</p>'}</div>
   <p>${own ? '<button class="link" id="rm">Delete this photo</button>' : '<button class="link" id="rep">Report this photo</button>'}</p><div id="rb"></div></div></div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; $('.x', d).onclick = () => d.close(); d.onclick = e => { if (e.target == d) d.close(); };
   if (!own && !seen.has(p.id)) { seen.add(p.id); call('/rest/v1/rpc/photo_opened', { method: 'POST', json: { p: p.id } }).catch(() => { }); }
-  $('#rm', d)?.addEventListener('click', async () => { if (await remove(p)) { d.close(); go(location.pathname, true); } });
+  $('#rm', d)?.addEventListener('click', async () => { if (await remove(p)) { d.close(); go(location.pathname.startsWith('/photo/') ? '/photos' : location.pathname, true); } });
+  $('#ps', d).onclick = () => pass(p);
+  const lk = $('#lk', d), mark = on => { lk.setAttribute('aria-pressed', String(on)); lk.textContent = (on ? 'Liked' : 'Like') + (p.likes ? ' ' + p.likes : ''); }; let mine = false;
+  if (lk) {
+    if (me) call(`/rest/v1/likes?select=photo_id&photo_id=eq.${p.id}`, { own: true }).then(r => { mine = r.length > 0; if (lk.isConnected) mark(mine); }).catch(() => { });
+    lk.onclick = async () => {
+      if (!me) return toast('Sign in to like photos'); lk.disabled = true; const on = !mine;
+      try { await call('/rest/v1/likes' + (on ? '' : '?photo_id=eq.' + p.id), on ? { method: 'POST', own: true, json: { photo_id: p.id }, headers: { Prefer: 'return=minimal' } } : { method: 'DELETE', own: true }); mine = on; p.likes += on ? 1 : -1; mark(on); } catch (e) { toast(e.code == 'signin' ? 'Sign in again to like photos' : 'That did not go through. Try again.'); } lk.disabled = false;
+    };
+  }
+  const ul = $('.talk', d), chat = async () => {
+    const T = await call(`/rest/v1/comments?select=id,user_id,body,created_at,profiles!comments_user_id_fkey(handle)&photo_id=eq.${p.id}&order=created_at&limit=200`); if (!ul.isConnected) return;
+    ul.innerHTML = T.map(t => `<li data-id="${esc(t.id)}"><p>${esc(t.body)}</p><small><a href="/people/${esc(t.profiles?.handle)}">${esc(t.profiles?.handle)}</a>, ${new Date(t.created_at).toLocaleDateString('en', { day: 'numeric', month: 'short' })}${me && (own || me.id == t.user_id) ? ' <button class="link" data-t="rm">Delete</button>' : me ? ' <button class="link" data-t="rep">Report</button>' : ''}</small></li>`).join('') || '<li class="soft">No comments yet.</li>';
+  }; chat().catch(() => { ul.innerHTML = '<li class="soft">The comments did not load.</li>'; });
+  ul.onclick = async e => { const b = e.target.closest('[data-t]'); if (!b) return; const id = b.closest('li').dataset.id; try { if (b.dataset.t == 'rm') { await call('/rest/v1/comments?id=eq.' + id, { method: 'DELETE', own: true }); p.talk = Math.max(0, p.talk - 1); await chat(); } else { await call('/rest/v1/rpc/report_comment', { method: 'POST', own: true, json: { c: id } }); b.replaceWith('Reported'); } } catch { toast('That did not go through. Try again.'); } };
+  const tk = $('#tk', d); if (tk) tk.onsubmit = e => { e.preventDefault(); busy(tk, 'Sending', async () => { const body = tk.b.value.trim().replace(/\s+/g, ' '); try { await call('/rest/v1/comments', { method: 'POST', own: true, json: { photo_id: p.id, body }, headers: { Prefer: 'return=minimal' } }); } catch (z) { z.say = z.o?.message == 'daily limit' ? 'That is a lot of comments for one day. Come back tomorrow.' : z.o?.code == '23514' ? 'Comments need a few words and cannot contain links.' : z.code == 'signin' ? 'Sign in again to comment.' : ''; throw z; } tk.reset(); p.talk++; await chat(); }); };
   $('#rep', d)?.addEventListener('click', () => {
     if (!me) { $('#rb').innerHTML = '<p class="warn"><a href="/share">Sign in</a> to report a photo, so nobody can hide other people\'s photos anonymously.</p>'; return; }
     $('#rb').innerHTML = `<form class="form"><label>What is wrong with it?<select name="w"><option>It is not a real photo</option><option>It is someone else's photo</option><option>It shows me and I want it gone</option><option>It is offensive or unsafe</option><option>The place is wrong</option></select></label><button class="btn">Send report</button></form>`;
@@ -67,25 +121,26 @@ async function remove(p) {
 /* ---------- /photos ---------- */
 const wall = L => `<div class="seen">${L.map(figure).join('')}</div>`;
 export async function photos(live) {
-  const SIZE = 30; let k = '', L = [], more = false;
-  main.innerHTML = `<section class="top"><div class="head"><div><h1>What people noticed</h1><p style="font-size:19px;margin-top:12px">Photographs by people who went, with the one thing that stayed with them.</p></div><a class="btn" href="/share">Share a photo</a></div>
+  const SIZE = 30, worth = p => p.likes * 5 + p.talk * 3 + p.views; let k = '', L = [], more = false, top = null;
+  main.innerHTML = `<section class="top"><div class="head"><div><h1>What people noticed</h1><p style="font-size:19px;margin-top:12px">Photographs by people who went, with the one thing that stayed with them.</p><p class="soft" id="ws" style="margin-top:6px"></p></div><a class="btn" href="/share">Share a photo</a></div>
   <div class="tabs" id="th">${[['', 'Everything'], ...Object.entries(MOODS)].map(([a, b]) => `<button data-k="${a}" aria-pressed="${!a}">${b}</button>`).join('')}</div><div id="ph" style="margin-top:26px" aria-live="polite"></div></section>`;
   const box = $('#ph'), draw = async add => {
     const mine = k, n = await kept(`${k ? 'theme=eq.' + k + '&' : ''}limit=${SIZE}&offset=${add ? L.length : 0}`); if (!live() || mine != k) return;
-    L = add ? [...L, ...n] : n; more = n.length == SIZE;
-    box.innerHTML = L.length ? wall(L) + (more ? '<button class="btn alt more">Show more photos</button>' : '') : `<div class="blank"><h2>${k ? `Nobody has shared “${esc(MOODS[k])}” yet` : 'The first photo here could be yours'}</h2><p>Pick one from your phone that still makes you feel something. It doesn't need to be perfect, it needs to be real.</p><a class="btn" href="/share">Share a photo</a></div>`;
+    L = add ? [...L, ...n] : n; more = n.length == SIZE; if (!add) top = n.reduce((a, p) => worth(p) > worth(a) ? p : a, n[0]); // the most looked-at of the newest leads the page
+    box.innerHTML = L.length ? lead(top) + (L.length > 1 ? wall(L.filter(p => p != top)) : '') + (more ? '<button class="btn alt more">Show more photos</button>' : '') : `<div class="blank"><h2>${k ? `Nobody has shared “${esc(MOODS[k])}” yet` : 'The first photo here could be yours'}</h2><p>Pick one from your phone that still makes you feel something. It doesn't need to be perfect, it needs to be real.</p><a class="btn" href="/share">Share a photo</a></div>`;
     const b = $('.more', box); if (b) b.onclick = () => draw(true).catch(() => toast('No more photos loaded. Try again.'));
   };
   listen(box, () => L); $('#th').onclick = e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.k; $$('#th button').forEach(x => x.setAttribute('aria-pressed', String(x == b))); draw().catch(() => toast('Those photos did not load. Try again.')); };
   await draw();
+  call('/rest/v1/rpc/wall_stats', { method: 'POST', json: {} }).then(([s]) => { const e = $('#ws'); if (e && s?.photos) e.textContent = `${many(s.photos, 'photo', 'photos')} from ${many(s.countries, 'country', 'countries')}, shared by ${many(s.people, 'person', 'people')}.`; }).catch(() => { });
 }
 
 /* ---------- /people/<name> ---------- */
 export async function person(name, live) {
   const h = name.toLowerCase(), P = /^[a-z0-9_]{3,20}$/.test(h) ? await call(`/rest/v1/profiles?select=id,handle,created_at&handle=eq.${h}`) : []; if (!live()) return;
   if (!P.length) { main.innerHTML = '<section class="top"><h1>Nobody goes by that name</h1><p class="msg">They may have closed their account. <a href="/photos">See everyone\'s photos</a>.</p></section>'; return; }
-  const L = await kept('limit=200&user_id=eq.' + P[0].id), n = new Set(L.map(p => p.country)).size, v = L.reduce((s, p) => s + p.views, 0); if (!live()) return;
-  main.innerHTML = `<section class="top"><div class="head"><h1>${esc(P[0].handle)}</h1>${me?.id == P[0].id ? '<a class="btn" href="/share">Share a photo</a>' : ''}</div>${L.length ? `<div class="sum"><div><b>${L.length}</b>${L.length == 1 ? 'photo' : 'photos'}</div><div><b>${n}</b>${n == 1 ? 'country' : 'countries'}</div><div><b>${v.toLocaleString('en')}</b>${v == 1 ? 'time opened' : 'times opened'}</div></div>${wall(L)}` : '<p class="msg">No photos on the wall yet.</p>'}</section>`;
+  const [L, X] = await Promise.all([kept('limit=200&user_id=eq.' + P[0].id), points(P[0].id)]), n = new Set(L.map(p => p.country)).size, v = L.reduce((s, p) => s + p.views, 0); if (!live()) return;
+  main.innerHTML = `<section class="top"><div class="head"><div><h1>${esc(P[0].handle)}</h1><p class="soft" style="margin-top:8px">Sharing since ${new Date(P[0].created_at).toLocaleDateString('en', { month: 'long', year: 'numeric' })}</p></div>${me?.id == P[0].id ? '<a class="btn" href="/share">Share a photo</a>' : ''}</div>${L.length ? `<div class="pp"><div>${level(X, me?.id == P[0].id)}<div class="sum"><div><b>${L.length}</b>${L.length == 1 ? 'photo' : 'photos'}</div><div><b>${n}</b>${n == 1 ? 'country' : 'countries'}</div><div><b>${v.toLocaleString('en')}</b>${v == 1 ? 'time opened' : 'times opened'}</div><div><b>${X.liked.toLocaleString('en')}</b>${X.liked == 1 ? 'like' : 'likes'}</div></div></div><div><h2 class="sub">Stamps</h2><div class="stamps">${stamps(L)}</div></div></div><h2 class="sub">Photos</h2>${wall(L)}` : level(X, me?.id == P[0].id) + '<p class="msg">No photos on the wall yet.</p>'}</section>`;
   listen(main.firstElementChild, () => L);
 }
 
@@ -131,7 +186,7 @@ async function ready(f) {
 }
 const STATE = { kept: 'On the wall', checking: 'Waiting to be checked', declined: 'Not added', hidden: 'Hidden after reports' };
 async function adding(live) {
-  let C, L; try { [C, L] = await Promise.all([countries(), list(`user_id=eq.${me.id}&limit=100`, true)]); } catch (e) { if (e.code == 'signin') return live() && door('in', live); throw e; } if (!live()) return;
+  let C, L, X; try { [C, L, X] = await Promise.all([countries(), list(`user_id=eq.${me.id}&limit=100`, true), points(me.id)]); } catch (e) { if (e.code == 'signin') return live() && door('in', live); throw e; } if (!live()) return;
   main.innerHTML = `<section class="top"><div class="pass"><div><h1>Share a photo</h1><p style="font-size:19px;margin:14px 0 26px">Real photographs only, taken by you. Each one is checked before anyone sees it, and only the good ones go up.</p>
   <form class="form" id="add"><label class="drop"><input type="file" name="f" accept="image/*" required><span>Choose a photo</span></label>
   <div class="two"><label>Where was it?<input name="place" required minlength="2" maxlength="80" placeholder="Waitomo Caves"></label><label>Country<select name="country" required><option value="">Choose</option>${C.map(c => c[0]).sort((a, b) => a.localeCompare(b)).map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div>
@@ -139,10 +194,10 @@ async function adding(live) {
   <label>What did you notice?<small>One honest line. It appears under your photo.</small><textarea name="line" required minlength="8" maxlength="160" placeholder="Nobody spoke for twenty minutes and it was the best part."></textarea></label>
   <label class="tick"><input type="checkbox" required><span>I took this photo. AI did not make or change it, and anyone recognisable in it is happy to be here. It stays mine, and this site can show it until I delete it.</span></label>
   <p class="err" role="alert"></p><button class="btn">Send my photo</button><p class="soft">An AI looks at your photo and line to decide if they fit. It can be wrong, so it will tell you why.</p></form><div id="out" role="status"></div></div>
-  <div><h2 style="font-size:30px;margin-bottom:14px">Your photos</h2><ul class="mine"></ul><p style="margin-top:28px">Signed in as <a href="/people/${esc(me.handle)}">${esc(me.handle)}</a>. <button class="link" id="bye">Sign out</button></p><p><button class="link soft" id="gone">Delete my account and all my photos</button></p></div></div></section>`;
+  <div>${level(X, true)}<h2 style="font-size:30px;margin:34px 0 14px">Your photos</h2><ul class="mine"></ul><p style="margin-top:28px">Signed in as <a href="/people/${esc(me.handle)}">${esc(me.handle)}</a>. <button class="link" id="bye">Sign out</button></p><p><button class="link soft" id="gone">Delete my account and all my photos</button></p></div></div></section>`;
   const f = $('#add'), urls = []; onLeave(() => urls.forEach(URL.revokeObjectURL));
   const mine = () => {
-    $('.mine').innerHTML = L.map(p => `<li data-id="${esc(p.id)}">${p.status == 'kept' ? `<button class="shot" data-id="${esc(p.id)}" aria-label="Open"><img src="${esc(file(p))}" alt="" loading="lazy"></button>` : '<i></i>'}<div><b>${esc(p.place)}, ${esc(p.country)}</b><p>${STATE[p.status]}${p.status == 'kept' ? `, opened ${many(p.views, 'time', 'times')}` : ''}</p>${p.reason ? `<p>${esc(p.reason)}</p>` : ''}<p>${p.status == 'checking' ? '<button class="link" data-a="again">Check it now</button> ' : ''}<button class="link" data-a="rm">Delete</button></p></div></li>`).join('') || '<li class="none">Nothing yet. Your first one will show up here.</li>';
+    $('.mine').innerHTML = L.map(p => `<li data-id="${esc(p.id)}">${p.status == 'kept' ? `<button class="shot" data-id="${esc(p.id)}" aria-label="Open"><img src="${esc(file(p))}" alt="" loading="lazy"></button>` : '<i></i>'}<div><b>${esc(p.place)}, ${esc(p.country)}</b><p>${STATE[p.status]}${p.status == 'kept' ? `, opened ${many(p.views, 'time', 'times')}${told(p) ? ', ' + told(p) : ''}` : ''}</p>${p.reason ? `<p>${esc(p.reason)}</p>` : ''}<p>${p.status == 'checking' ? '<button class="link" data-a="again">Check it now</button> ' : ''}<button class="link" data-a="rm">Delete</button></p></div></li>`).join('') || '<li class="none">Nothing yet. Your first one will show up here.</li>';
   }; mine(); listen($('.mine'), () => L);
   const check = async id => {
     const r = await call(location.origin + '/api/review', { method: 'POST', own: true, json: { id } }); const p = L.find(x => x.id == id); if (p) { p.status = r.keep ? 'kept' : 'declined'; p.reason = r.reason; } if (live()) mine(); return r;
@@ -162,7 +217,7 @@ async function adding(live) {
       } catch (z) { if (z.o?.message == 'daily limit') z.say = z.o.hint == 'person' ? 'That is ten photos today. Come back tomorrow with more.' : 'The wall has taken all the photos it can today. Try again tomorrow.'; if (z.code == 'signin') z.say = 'You were signed out. Reload the page and sign in again.'; throw z; }
       try { await call(`/storage/v1/object/unchecked/${me.id}/${id}.jpg`, { method: 'POST', own: true, body: x.blob, headers: { 'Content-Type': 'image/jpeg' } }); }
       catch (z) { call('/rest/v1/photos?id=eq.' + id, { method: 'DELETE', own: true }).catch(() => { }); z.say = 'The photo did not finish sending. Try again.'; throw z; }
-      L.unshift({ ...row, user_id: me.id, status: 'checking', views: 0, created_at: new Date().toISOString(), profiles: { handle: me.handle } }); if (!live()) return; mine(); $('.btn', f).textContent = 'Having a look at it';
+      L.unshift({ ...row, user_id: me.id, status: 'checking', views: 0, likes: 0, talk: 0, created_at: new Date().toISOString(), profiles: { handle: me.handle } }); if (!live()) return; mine(); $('.btn', f).textContent = 'Having a look at it';
       let r = null; try { r = await check(id); } catch { } if (!live()) return;
       f.reset(); $('.drop img')?.remove(); $('.drop span').textContent = 'Choose a photo';
       $('#out').innerHTML = !r ? '<p class="warn">Your photo arrived, but the checker did not answer. It is waiting under “Your photos”, where you can try the check again.</p>' : r.keep ? `<div class="won"><h2>It's on the wall</h2><p>Everyone can see it now, signed ${esc(me.handle)}.</p><a class="btn" href="/people/${esc(me.handle)}">See my page</a></div>` : `<div class="warn"><b>Not added this time.</b> ${esc(r.reason)}</div>`;

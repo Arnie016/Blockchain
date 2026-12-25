@@ -1,7 +1,7 @@
 {
   "framework": null, "buildCommand": "", "installCommand": "npm ci --omit=dev", "outputDirectory": "public",
-  "functions": { "api/search.js": { "includeFiles": "data/**", "maxDuration": 15 }, "api/review.js": { "maxDuration": 60 } },
-  "rewrites": [{ "source": "/(find|do|country|trip|flights|passport|photos|share|about)", "destination": "/index.html" }, { "source": "/(do|country|people)/:x*", "destination": "/index.html" }],
+  "functions": { "api/search.js": { "includeFiles": "data/**", "maxDuration": 15 }, "api/photo.js": { "includeFiles": "public/index.html", "maxDuration": 10 }, "api/review.js": { "maxDuration": 60 } },
+  "rewrites": [{ "source": "/(find|do|country|trip|flights|passport|photos|share|about)", "destination": "/index.html" }, { "source": "/photo/:id", "destination": "/api/photo?id=:id" }, { "source": "/(do|country|people)/:x*", "destination": "/index.html" }],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }, { "key": "X-Frame-Options", "value": "SAMEORIGIN" },

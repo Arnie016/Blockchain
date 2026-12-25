@@ -84,3 +84,123 @@ create policy "upload the file for a photo you just added" on storage.objects fo
   bucket_id = 'unchecked' and exists (select 1 from public.photos f where f.user_id = (select auth.uid()) and f.status = 'checking' and objects.name = f.user_id::text || '/' || f.id::text || '.jpg'));
 create policy "see your own files" on storage.objects for select to authenticated using (bucket_id in ('unchecked','kept') and (storage.foldername(name))[1] = (select auth.uid())::text);
 create policy "delete your own files" on storage.objects for delete to authenticated using (bucket_id in ('unchecked','kept') and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- ============ Likes, comments and shares, and the points they earn ============
+alter table public.photos add column likes int not null default 0, add column talk int not null default 0;
+create table public.likes (photo_id uuid not null references public.photos on delete cascade, user_id uuid not null default auth.uid() references public.profiles on delete cascade, at timestamptz not null default now(), primary key (photo_id, user_id));
+create index likes_user on public.likes (user_id);
+create table public.shares (photo_id uuid not null references public.photos on delete cascade, user_id uuid not null default auth.uid() references public.profiles on delete cascade, at timestamptz not null default now(), primary key (photo_id, user_id));
+create index shares_user on public.shares (user_id);
+create table public.comments (
+  id uuid primary key default gen_random_uuid(),
+  photo_id uuid not null references public.photos on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  body text not null check (char_length(btrim(body)) between 2 and 280 and body !~* '(https?:|www\.)'),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index comments_photo on public.comments (photo_id, created_at);
+create index comments_user on public.comments (user_id);
+create table public.comment_reports (comment_id uuid references public.comments on delete cascade, user_id uuid references public.profiles on delete cascade, at timestamptz not null default now(), primary key (comment_id, user_id));
+create index comment_reports_user on public.comment_reports (user_id);
+
+alter table public.likes enable row level security;
+alter table public.shares enable row level security;
+alter table public.comments enable row level security;
+alter table public.comment_reports enable row level security;
+revoke all on public.likes, public.shares, public.comments, public.comment_reports from anon, authenticated;
+grant select, delete on public.likes to authenticated;
+grant insert (photo_id) on public.likes, public.shares to authenticated;
+grant select on public.shares to authenticated;
+grant select on public.comments to anon, authenticated;
+grant insert (photo_id, body) on public.comments to authenticated;
+grant delete on public.comments to authenticated;
+grant all on public.likes, public.shares, public.comments, public.comment_reports to service_role;
+
+create policy "see your likes" on public.likes for select to authenticated using (user_id = (select auth.uid()));
+create policy "like other people's photos" on public.likes for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.photos f where f.id = photo_id and f.status = 'kept' and f.user_id <> (select auth.uid())));
+create policy "take back a like" on public.likes for delete to authenticated using (user_id = (select auth.uid()));
+create policy "see your shares" on public.shares for select to authenticated using (user_id = (select auth.uid()));
+create policy "share a kept photo" on public.shares for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.photos f where f.id = photo_id and f.status = 'kept'));
+create policy "comments are public" on public.comments for select to anon, authenticated using (not hidden and exists (select 1 from public.photos f where f.id = photo_id and f.status = 'kept'));
+create policy "comment on a kept photo" on public.comments for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from public.photos f where f.id = photo_id and f.status = 'kept'));
+create policy "delete your comment or one on your photo" on public.comments for delete to authenticated using (user_id = (select auth.uid()) or exists (select 1 from public.photos f where f.id = photo_id and f.user_id = (select auth.uid())));
+
+-- Keeps the like and comment counts on each photo, and stops anyone flooding. A hidden comment does not count.
+create function public.count_talk() returns trigger language plpgsql security definer set search_path = '' as $$
+declare p uuid := coalesce(new.photo_id, old.photo_id); step int := -1; cap int := 300; n int;
+begin
+  if tg_op = 'INSERT' then
+    step := 1; if tg_table_name = 'comments' then cap := 40; end if;
+    select count(*) into n from public.attempts where kind = tg_table_name and who = new.user_id::text and at > now() - interval '1 day';
+    if n >= cap then raise exception 'daily limit' using errcode = 'P0001', hint = 'person'; end if;
+    insert into public.attempts (kind, who) values (tg_table_name, new.user_id::text);
+  end if;
+  if tg_table_name = 'likes' then update public.photos set likes = greatest(0, likes + step) where id = p;
+  elsif tg_op = 'INSERT' or not old.hidden then update public.photos set talk = greatest(0, talk + step) where id = p; end if;
+  return null;
+end $$;
+create trigger count_likes after insert or delete on public.likes for each row execute function public.count_talk();
+create trigger count_comments after insert or delete on public.comments for each row execute function public.count_talk();
+
+-- Three different people reporting a comment hides it.
+create function public.report_comment(c uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare p uuid;
+begin
+  if not exists (select 1 from public.comments where id = c and user_id <> (select auth.uid())) then return; end if;
+  insert into public.comment_reports (comment_id, user_id) values (c, (select auth.uid())) on conflict do nothing;
+  if (select count(*) from public.comment_reports where comment_id = c) >= 3 then
+    update public.comments set hidden = true where id = c and not hidden returning photo_id into p;
+    if p is not null then update public.photos set talk = greatest(0, talk - 1) where id = p; end if;
+  end if;
+end $$;
+
+-- A photo on the wall is worth 50, a like you receive 5, a comment 3, a share 2, a like you give 1.
+-- Only comments on other people's photos count, once per photo, and giving has a daily ceiling so nobody can farm it.
+create function public.person_points(u uuid) returns table (photos int, liked int, comments int, shares int, likes int, points int) language sql stable security definer set search_path = '' as $$
+  with a as (select
+    (select count(*) from public.photos f where f.user_id = u and f.status = 'kept')::int p,
+    (select count(*) from public.likes l join public.photos f on f.id = l.photo_id where f.user_id = u and f.status = 'kept')::int g,
+    (select coalesce(sum(least(x.n, 5)), 0) from (select count(*) n from (select c.photo_id, min(c.created_at)::date d from public.comments c join public.photos f on f.id = c.photo_id where c.user_id = u and not c.hidden and f.user_id <> u group by c.photo_id) y group by y.d) x)::int c,
+    (select coalesce(sum(least(x.n, 5)), 0) from (select count(*) n from public.shares s where s.user_id = u group by s.at::date) x)::int s,
+    (select coalesce(sum(least(x.n, 10)), 0) from (select count(*) n from public.likes l where l.user_id = u group by l.at::date) x)::int l)
+  select a.p, a.g, a.c, a.s, a.l, a.p * 50 + a.g * 5 + a.c * 3 + a.s * 2 + a.l from a;
+$$;
+revoke execute on function public.count_talk(), public.report_comment(uuid), public.person_points(uuid) from public, anon, authenticated;
+grant execute on function public.report_comment(uuid) to authenticated;
+grant execute on function public.person_points(uuid) to anon, authenticated;
+
+-- ============ Fingerprints, so the same picture cannot go up twice ============
+alter table public.photos
+  add column sha256 text check (sha256 ~ '^[0-9a-f]{64}$'),
+  add column dhash bit(64),
+  add constraint photos_score check (score between 0 and 10),
+  add constraint photos_reason check (char_length(reason) <= 240);
+create unique index photos_sha on public.photos (sha256) where status in ('kept','hidden');
+create index photos_kept_theme on public.photos (theme, created_at desc) where status = 'kept';
+create index photos_kept_country on public.photos (country, created_at desc) where status = 'kept';
+
+-- The same file, or one that still looks the same after resizing or saving again (at most 5 of 64 bits differ).
+create function public.seen_before(p_self uuid, p_sha text, p_dhash text) returns uuid language sql stable security definer set search_path = '' as $$
+  select f.id from public.photos f where f.id <> p_self and f.status in ('kept','hidden')
+    and (f.sha256 = p_sha or case when p_dhash ~ '^[01]{64}$' and f.dhash is not null then bit_count(f.dhash # p_dhash::bit(64)) <= 5 else false end) limit 1;
+$$;
+
+-- ============ Housekeeping ============
+-- Every night: forget old rate-limit rows, and recount likes and comments from the rows themselves in case a count ever drifted.
+create function public.tidy() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.attempts where at < now() - interval '2 days';
+  update public.photos f set likes = n.likes, talk = n.talk
+    from (select p.id, (select count(*) from public.likes l where l.photo_id = p.id)::int likes,
+                 (select count(*) from public.comments c where c.photo_id = p.id and not c.hidden)::int talk from public.photos p) n
+    where n.id = f.id and (f.likes, f.talk) is distinct from (n.likes, n.talk);
+end $$;
+-- What the wall holds, for the line at the top of the photos page.
+create function public.wall_stats() returns table (photos int, countries int, people int) language sql stable security definer set search_path = '' as $$
+  select count(*)::int, count(distinct f.country)::int, count(distinct f.user_id)::int from public.photos f where f.status = 'kept';
+$$;
+revoke execute on function public.seen_before(uuid, text, text), public.tidy(), public.wall_stats() from public, anon, authenticated;
+grant execute on function public.wall_stats() to anon, authenticated;
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('tidy', '17 3 * * *', 'select public.tidy()');

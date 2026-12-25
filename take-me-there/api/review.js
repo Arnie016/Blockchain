@@ -1,6 +1,7 @@
 // Looks at a photograph someone just added and decides whether it belongs on the site.
 // The AI only judges pictures here. It never makes or changes one.
 const { createHash } = require('crypto');
+const jpeg = require('jpeg-js');
 const Anthropic = require('@anthropic-ai/sdk').default;
 const { jsonSchemaOutputFormat } = require('@anthropic-ai/sdk/helpers/json-schema');
 const SB = 'https://uotidixfqtxldmhtmfzg.supabase.co', KEY = 'sb_publishable_B87fjOkbgG1b41I71I3kzQ_dL2IaRAr';
@@ -19,11 +20,27 @@ const format = jsonSchemaOutputFormat({
   properties: { kind: { type: 'string', enum: ['camera', 'ai', 'graphic', 'unsure'] }, quality: { type: 'integer' }, problems: { type: 'array', items: { type: 'string', enum: PROBLEMS } }, reason: { type: 'string' } }
 });
 
+// The real size of the picture, and a 64-bit sketch of it: is each patch of a 9 by 8 grid brighter than the one
+// beside it? The sketch stays almost the same when a picture is resized or saved again, which is how copies are caught.
+const look = jpg => {
+  const { width: w, height: h, data } = jpeg.decode(jpg, { useTArray: true, formatAsRGBA: false, maxResolutionInMP: 17, maxMemoryUsageInMB: 256 });
+  const g = [], step = Math.max(1, w >> 8);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) {
+    let s = 0, n = 0;
+    for (let j = Math.floor(y * h / 8); j < Math.floor((y + 1) * h / 8); j += step) for (let i = Math.floor(x * w / 9); i < Math.floor((x + 1) * w / 9); i += step) { const k = (j * w + i) * 3; s += data[k] * 299 + data[k + 1] * 587 + data[k + 2] * 114; n++; }
+    g.push(s / n);
+  }
+  let dhash = ''; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) dhash += g[y * 9 + x] > g[y * 9 + x + 1] ? 1 : 0;
+  return { w, h, dhash };
+};
+const SIZE = 'That file could not be read as a photo between 600 and 4000 pixels a side. Send the original from your camera.';
+
 module.exports = async (req, res) => {
   const say = (code, o) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(o)); };
   if (req.method != 'POST') return say(405, { error: 'post' });
   const auth = req.headers.authorization || '', oidc = req.headers['x-vercel-oidc-token'], id = String(req.body?.id || '');
   if (!/^Bearer \S+$/.test(auth) || !/^[0-9a-f-]{36}$/.test(id)) return say(400, { error: 'ask' });
+  const tell = o => fetch(SB + '/functions/v1/verdict', { method: 'POST', headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...o }) });
   try {
     // Asked with the uploader's own sign-in, so nobody can send in someone else's photograph.
     const own = { apikey: KEY, Authorization: auth };
@@ -35,19 +52,28 @@ module.exports = async (req, res) => {
     const jpg = Buffer.from(await f.arrayBuffer());
     if (jpg.length > 3145728 || jpg[0] != 0xFF || jpg[1] != 0xD8) return say(409, { error: 'file' });
 
-    const ai = new Anthropic({ apiKey: null, authToken: oidc, baseURL: 'https://ai-gateway.vercel.sh', timeout: 40000, maxRetries: 1 });
+    // Cheap checks first: can it be read, is it the size it claims, and is it already on the wall?
+    const sha256 = createHash('sha256').update(jpg).digest('hex'); let seen = null; try { seen = look(jpg); } catch { }
+    if (!seen || Math.min(seen.w, seen.h) < 600 || Math.max(seen.w, seen.h) > 4000) { const d = await tell({ keep: false, reason: SIZE, score: 0 }); if (!d.ok) throw Error('verdict ' + d.status); return say(200, { keep: false, reason: SIZE }); }
+    const t = await tell({ probe: true, sha256, dhash: seen.dhash }); if (!t.ok) throw Error('probe ' + t.status);
+    const twin = await t.json(); if (twin.twin) return say(200, { keep: false, reason: twin.reason });
+
+    // With the site's own Anthropic key when one is set, otherwise through Vercel's gateway, which needs no key.
+    const key = process.env.ANTHROPIC_API_KEY, model = process.env.PHOTO_CHECK_MODEL || '';
+    const ai = key ? new Anthropic({ apiKey: key, timeout: 40000, maxRetries: 1 }) : new Anthropic({ apiKey: null, authToken: oidc, baseURL: 'https://ai-gateway.vercel.sh', timeout: 40000, maxRetries: 1 });
     const m = await ai.messages.parse({
-      model: process.env.PHOTO_CHECK_MODEL, max_tokens: 4000, system: RULES, output_config: { effort: 'medium', format },
+      model: key ? model.replace(/^anthropic\//, '').replace(/\./g, '-') : model, max_tokens: 4000, system: RULES, output_config: { effort: 'medium', format },
       messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpg.toString('base64') } }, { type: 'text', text: `<text>${JSON.stringify({ place: p.place, country: p.country, line: p.line })}</text>` }] }]
     });
     const v = m.parsed_output;
     let keep = false, reason = 'This one could not be checked, so it was not added. A different photo may work.', score = 0;
     if (m.stop_reason == 'end_turn' && v && Array.isArray(v.problems) && Number.isInteger(v.quality)) {
       keep = v.kind == 'camera' && v.quality >= 6 && !v.problems.length; reason = String(v.reason); score = v.quality;
-    } else if (m.stop_reason != 'refusal') throw Error('no usable answer: ' + m.stop_reason);
+    } else if (m.stop_reason != 'refusal') throw Object.assign(Error('no usable answer: ' + m.stop_reason), { counts: true });
 
-    const w = await fetch(SB + '/functions/v1/verdict', { method: 'POST', headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, sha256: createHash('sha256').update(jpg).digest('hex'), keep, reason, score }) });
+    const w = await tell({ sha256, dhash: seen.dhash, w: seen.w, h: seen.h, keep, reason, score });
     if (!w.ok) throw Error('verdict ' + w.status + ' ' + (await w.text()).slice(0, 100));
-    say(200, { keep, reason: keep ? null : reason });
-  } catch (e) { console.error(e.status || '', e.message); say(503, { error: 'later' }); }
+    const end = await w.json(); say(200, { keep: !!end.keep, reason: end.keep ? null : end.reason || reason });
+  } catch (e) { // A failure on our side is not the photo's fault, so the try is given back.
+    console.error(e.status || '', e.message); if (!e.counts && e.status != 400) await tell({ release: true }).catch(() => { }); say(503, { error: 'later' }); }
 };

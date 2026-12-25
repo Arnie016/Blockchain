@@ -8,7 +8,10 @@ Search the world by what you want to do, plan the trip, and keep what you learne
 - `tools/heroes.py` refreshes the photographs in `public/img`.
 
 - `public/people.js` is sign-in, the photo wall and the upload form.
-- `api/review.js` shows each new photo to an AI model through Vercel AI Gateway and keeps or declines it. The model is set in `PHOTO_CHECK_MODEL`.
+- `public/extras.js` is voice search and the "Other departures" board. Edit the list at the top of that file to change which projects it shows.
+- `api/review.js` checks each new photo: it reads the real size, turns away a picture that is already on the wall (even resized or saved again), then shows it to an AI model, which keeps or declines it. The model is set in `PHOTO_CHECK_MODEL`. It uses the key in `ANTHROPIC_API_KEY` if that is set in Vercel, and Vercel AI Gateway otherwise.
+- `api/photo.js` serves `/photo/<id>`, the link people share, with the photograph in the page header so it shows up in chats.
+- `supabase/schema.sql` is the whole database: people, photos, likes, comments, shares, points, fingerprints and the nightly tidy-up.
 - `supabase/` holds the database rules and two functions: `account` (join, reset, leave) and `verdict` (records the decision, and only listens to this project on Vercel).
 
 Trips, flights and passports stay in the visitor's browser. Accounts are only for sharing photos: a name, a password and a recovery code, with no email address.
