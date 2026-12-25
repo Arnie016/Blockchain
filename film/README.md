@@ -30,7 +30,8 @@ The finished video is not stored here because of its size. The steps below rebui
 Needs a C++17 compiler, ffmpeg with libass, Python 3 with numpy, scipy, Pillow and soundfile, and Node with
 Playwright. Put Embree 4.4 in `rt/embree` and Open Image Denoise 2.3 in `rt/oidn`, or point `RT` at them.
 Kokoro's model and voice files go in `tts/`, the Red Hat Display and Red Hat Text fonts in `fonts/`, and a
-night map of Earth at `assets/night.jpg`. `prep.py` holds the path of the title font near the top.
+night map of Earth at `assets/night.jpg`, and Natural Earth's 1:50m countries at
+`assets/ne_50m_admin_0_countries.geojson`. `prep.py` holds the path of the title font near the top.
 
 ```sh
 python3 tts.py && python3 prep.py            # narration, then timeline and map data
@@ -69,3 +70,4 @@ Not affiliated with or endorsed by any company named.
 Body data from MakeHuman (CC0). Kokoro (Apache 2.0). Red Hat fonts (SIL Open Font License). Embree and Open
 Image Denoise (Apache 2.0). Night map:
 [The earth at night](https://commons.wikimedia.org/wiki/File:The_earth_at_night.jpg), NASA Earth Observatory (public domain).
+Border of Germany from Natural Earth (public domain).

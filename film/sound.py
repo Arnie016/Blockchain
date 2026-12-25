@@ -116,6 +116,8 @@ out=[]
 for d,w,ir in ((mixL,wetL,irs[0]),(mixR,wetR,irs[1])):
     ir=ir/np.sqrt((ir**2).sum()); r=fftconvolve(w,ir)[:N]; out.append((d+r*.55)*mute)
 bed=np.stack(out,1); bed*=(1-ss(END-1.2,END,t))[:,None]
+tl={l.split()[0]:(float(l.split()[1]),float(l.split()[2])) for l in open('timeline.txt') if l.strip()}
+SWELL=[(tl[a][1],tl[b][0],k) for a,b,k in [('c4','a1',1.5),('a2','a3',1.7),('a4','b1',1.6),('b6','m1',1.4),('m2','m3',1.5),('s3','n1',1.5),('n4','n5',1.6),('n5','n6',1.6),('n7','d1',1.6),('l5','f1',1.4),('f2','f3',1.4),('f4','w1',1.5),('w3','z1',1.7),('z1','z2',1.7),('z3','z4',1.3),('z4b','z5',1.8),('z5','end',1.7)]]
 # --- narration, clear and close, and the bed ducks under it
 vo=np.zeros(N)
 for k in TL:
@@ -124,4 +126,7 @@ for k in TL:
 vo=filt(vo,75); vo=vo+.35*filt(vo,None,190)-.15*filt(filt(vo,250),None,500); r=np.sqrt(np.maximum(0,uf(vo**2,2400))); g=np.minimum(1.8,(.11/np.maximum(r,.02))**.35); g=uf(g,4800); vo=np.tanh(vo*g*1.5)/1.25
 e=uf(uf((r>.008).astype(float),int(.3*SR)),int(.3*SR)); duck=1-.56*np.clip(e*1.6,0,1)
 ir=irs[0][:int(1.6*SR)]*np.exp(-np.arange(int(1.6*SR))/SR*2.6); ir/=np.sqrt((ir**2).sum()); air=filt(fftconvolve(vo,ir)[:N],300)*.045
-bed*=.30/np.percentile(np.abs(bed),99.3); m_=bed*duck[:,None]+(vo*.80+air)[:,None]; m_=np.tanh(m_*1.05); sf.write('mix.wav',m_/np.abs(m_).max()*.93,SR,subtype='PCM_16'); print('mix',m_.shape,'bed rms',bed.std(),'vo rms',vo[np.abs(vo)>.01].std())
+bed*=.30/np.percentile(np.abs(bed),99.3); tm=np.arange(len(bed))/SR; ss=lambda x0,x1:np.clip((tm-x0)/(x1-x0),0,1)**2*(3-2*np.clip((tm-x0)/(x1-x0),0,1)); sw=np.ones(len(bed))
+# let the music rise in the pauses after the big reveals
+for x0,x1,k in SWELL: sw+=(k-1)*ss(x0-.1,x0+.5)*(1-ss(x1-.5,x1+.1))
+bed*=sw[:,None]; m_=bed*duck[:,None]+(vo*.80+air)[:,None]; m_=np.tanh(m_*1.05); sf.write('mix.wav',m_/np.abs(m_).max()*.93,SR,subtype='PCM_16'); print('mix',m_.shape,'bed rms',bed.std(),'vo rms',vo[np.abs(vo)>.01].std())
