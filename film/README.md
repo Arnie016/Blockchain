@@ -43,7 +43,7 @@ python3 sound.py && python3 subs.py          # mix.wav and film.ass
 ./all.sh                                     # 85 pieces into seg/; can be stopped and restarted
 ```
 
-`python3 chk.py` checks the pieces and `./join.sh smaller.mp4` joins them, burns in the captions and adds the sound. `pv.py` draws quick previews, for
+`python3 chk.py` checks the pieces and `./join.sh smaller.mp4` joins them, burns in the captions and adds the sound. On the finished film, `check_speech.py` compares the narration with the captions (give it a 16 kHz mono WAV) and `check_sync.py` compares flashes with bangs. `pv.py` draws quick previews, for
 example `python3 pv.py out.png 640 3 5.0 b6+.5 z4+1`.
 
 ## What is real and what is imagined
