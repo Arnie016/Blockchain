@@ -1,7 +1,7 @@
 // Turns "northern lights and saunas in Lapland, five days in February" into a day-by-day trip, with no AI and nothing to pay for.
 // Everything in it comes from the open Wikivoyage guides in data/land. It never says whether a place has room or what it costs today.
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const { topic, known, heat, pic } = require('./places.js');
+const { topic, known, heat: warmth, pic } = require('./places.js'), parts = require('./parts.js'), heat = (want, part) => warmth(want, part ? parts.inside(part) : null);
 const DIR = path.join(__dirname, '../data/land'), SLUG = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json')));
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), R = Math.PI / 180;
 const km = (a, b) => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((b.la - a.la) * R / 2) ** 2 + Math.cos(a.la * R) * Math.cos(b.la * R) * Math.sin((b.lo - a.lo) * R / 2) ** 2)));
@@ -22,7 +22,7 @@ function land(c) {
   const o = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, SLUG[c] + '.json.gz')))), seen = {};
   o.L = o.p.map(a => { const p = { k: a[0], n: a[1], la: a[2], lo: a[3], x: a[4], d: a[5], p: a[6], im: a[7], y: a[8], w: a[9], h: a[10], r: a[11], f: a[12], e: a[13], ad: a[14], u: a[15] }, D = norm(a[5]), N = norm(a[1]);
     p.id = p.n + '|' + p.p; p.N = N; p.D = /national park/i.test(a[6]) ? D + ' national park' : D; const T = N + ' ' + D;
-    p.s = (p.w ? 1.1 : 0) + (p.im ? 1 : 0) + Math.min(1.6, D.length / 160) + (FAMED.test(D) ? 1.8 : 0) - (DULL.test(D) ? 4 : 0) + Math.max(0, 1.8 - a[16] * .2) + Math.min(3.2, Math.max(0, a[17] - 1) * .7) + (p.h ? .3 : 0) + (p.u ? .3 : 0);
+    p.s = (p.w ? 1.1 : 0) + (p.im ? 2 : 0) + Math.min(1.6, D.length / 160) + (FAMED.test(D) ? 1.8 : 0) - (DULL.test(D) ? 4 : 0) + Math.max(0, 1.8 - a[16] * .2) + Math.min(3.2, Math.max(0, a[17] - 1) * .7) + (p.h ? .3 : 0) + (p.u ? .3 : 0);
     if (p.k == 'e') p.s += (/\b(?:local|traditional|speciali[st]\w*|homemade|authentic|regional|famous for|tasting|since 1[89]\d\d|street food|hawker|seafood)\b/.test(D) ? 1.6 : 0) - (CHAIN.test(T) ? 6 : 0);
     else p.s -= PLAIN.test(T) ? 3.4 : 0;
     if (p.k == 'e' && FROM.some(([r, w]) => r.test(T) && !w.split(',').includes(c))) p.s -= 2.4;
@@ -48,15 +48,16 @@ function read(text) {
   else if (m = t.match(new RegExp(' (?:(\\d{1,2})(?:st|nd|rd|th)? )?(' + MONTHS.map(x => x == 'may' ? '(?:in|during|this|next|early|late|mid|of) may|may' : x).join('|') + '|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\b'))) { const w = m[2].replace(/^\w+ /, ''); o.month = MONTHS.findIndex(x => x.startsWith(w.slice(0, 3))) + 1; cut(new RegExp('(?: in| during| around| from| on)?(?: early| late| mid)?' + m[0])); }
   else if (m = t.match(/ (winter|spring|summer|autumn|fall)\b/)) { o.season = m[1]; cut(/(?: in| during)?(?: the)? (?:winter|spring|summer|autumn|fall)\b/); }
   if (m = t.match(/ (?:at a |more |very |take it |nice and )?(relaxed|slow(?:er|ly)?|easy|chill(?:ed)?|lazy|calm|less walking|less packed|not too much)( pace)?\b/)) { o.pace = 1; cut(m[0]); } else if (m = t.match(/ (?:at a |as |more )?(packed|full|busy|busier|everything|as much as possible|fast(?:er)?)( pace)?\b/)) { o.pace = 3; cut(m[0]); }
+  const part = parts.spot(t); if (part) { o.part = part.n; cut(part.cut); }
   // The longest name wins, and a name after "in" or "to" beats one that is only mentioned.
   const w = t.trim().split(/[ ,.]+/), N = names(); let best = null;
   for (let i = 0; i < w.length; i++) for (let j = Math.min(w.length, i + 5); j > i; j--) { const s = w.slice(i, j).join(' '), v = N.get(s); if (!v || (j == i + 1 && COMMON.has(s))) continue; const said = /^(?:in|to|around|near|visit|visiting|across|of|through|at)$/.test(w[i - 1] || ''), pts = (said ? 3 : 0) + (v.t == 'c' ? 3 : 0) + (j - i) + Math.min(2, v.w / 100); if ((said || v.w > 25 || v.t == 'c') && (!best || pts > best.pts)) best = { pts, v, s }; break; }
-  if (best) { o.land = best.v.c; if (best.v.t != 'c') o.area = best.v.n; cut(new RegExp('(?: in| to| around| near| visit| visiting| across| of| through| at)?(?: the)? ' + best.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |,|\\.)')); for (const x of [best.v.c]) cut(new RegExp('[ ,]+(?:in )?' + norm(x) + '\\b')); }
+  if (best && !(part && best.v.t != 'c' && !/^(?:in|to)$/.test(w[w.indexOf(best.s.split(' ')[0]) - 1] || ''))) { delete o.part; o.land = best.v.c; if (best.v.t != 'c') o.area = best.v.n; cut(new RegExp('(?: in| to| around| near| visit| visiting| across| of| through| at)?(?: the)? ' + best.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |,|\\.)')); for (const x of [best.v.c]) cut(new RegExp('[ ,]+(?:in )?' + norm(x) + '\\b')); }
   const not = []; t = t.replace(/ (?:no|without|less|fewer|skip(?: the)?|not) ([a-z]+)/g, (_, x) => { not.push(x); return ' '; }); if (not.length) o.not = not;
   t = t.replace(/ (?:add(?: some)?|more|include|plus|also) /g, () => { o.add = true; return ' '; });
   t = t.replace(/\b(?:please|hi|hello|hey|i|we|my|our|me|us|wife|husband|partner|friends?|want|wants|wanna|would|like|love|need|planning|plan|to|go|going|see|do|visit|travel(?:ling|ing)?|trip|holiday|vacation|somewhere|something|some|place|places|with|a|an|the|for|in|on|at|of|and then|can|could|you|make|it|is|be|get|that|from|good|nice|great|best|really|very|lots?|few|tourists?|where|there|is|are|there's|around|about|time|days?|weeks?|nights?|make it|just|only|should|let's|lets|show|find|give|am|i'm|im|have|having|will|this|next|month|year|early|late|mid|pace)\b/g, ' ');
   const wants = t.split(/,|\band\b|&|\+|\.|\bor\b|\bby\b|\bnear\b/).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length > 2)
-    .flatMap(s => { const w = s.split(' '); return w.length > 1 && !known(s) && w.every(known) ? w : [s]; }).slice(0, 4); if (wants.length) o.want = [...new Set(wants)];
+    .flatMap(s => { const w = s.split(' '); return w.length > 1 && !known(s) && w.every(known) ? w : [s]; }).filter(s => { const v = N.get(s); if (o.land && v?.t == 'c') { (o.also ||= []).push(v.n); return false; } return true; }).slice(0, 4); if (wants.length) o.want = [...new Set(wants)];
   if (/^\s*(?:what|how|when|where|which|who|why|is|are|do|does|can|could|should|will)\b/i.test(text) && !o.days && !o.month && !o.season && !o.pace) o.q = true;
   return o;
 }
@@ -77,6 +78,12 @@ function sun(la, month) {
   return { day: Math.round((c <= -1 ? 24 : c >= 1 ? 0 : 2 * Math.acos(c) / R / 15) * 2) / 2, low: Math.asin(-Math.cos(la * R + dec)) / R };
 }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// Weather for a town, or for the nearest town that has a record.
+const climate = (O, t) => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 120 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
+const based = (O, n, t, nights, month) => ({ t: n, la: t.la, lo: t.lo, n: nights, b: t.b ? pic(t.b) : '', m: (t.m || []).filter(x => /\S/.test(x[0])).slice(0, 5).map(x => [pic(x[0]), x[1]]), i: (t.i || [])[0] || '', cl: climate(O, t), a: t.a || [], g: (t.g || []).slice(0, 2), u: t.u || '', y: t.y || '', ...(month ? { sun: sun(t.la, month).day } : {}) });
+const facts = O => { const k = O.k || {}; return { know: { tip: k.tip, money: k.money, manners: k.manners, sim: k.sim, power: k.power, talk: k.talk, g: k.g, u: k.u, y: k.y }, apps: k.a || [] }; };
+// What the page gets to know about a place. z lists the weekdays (0 is Sunday) its opening hours leave out.
+const shown = p => { const { N, D, s, x, night, ...r } = p, z = p.h ? [0, 1, 2, 3, 4, 5, 6].filter(d => shut(p.h, d)) : []; return { ...r, im: pic(p.im), ...(z.length ? { z } : {}) }; };
 function make(q) {
   const O = land(q.land); if (!O) return null;
   const days = clamp(Math.round(+q.days || 5), 1, 21), pace = clamp(Math.round(+q.pace || 2), 1, 3), month = clamp(Math.round(+q.month || 0), 0, 12), date = /^20\d\d-\d\d-\d\d$/.test(q.date || '') ? q.date : '';
@@ -88,17 +95,17 @@ function make(q) {
   const rooted = Object.values(O.t).some(t => t.r?.length);
   const inside = t => !reg || t.r?.includes(reg) || t === O.t[reg];
   // Towns worth sleeping in: what is within reach of each one.
-  const cl = t => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 120 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
+  const cl = t => climate(O, t);
   const season = (p, warm) => { if (warm === null) return 0; const X = p.N + ' ' + p.D, c = COLD.test(X); return warm < 3 && c ? 2.2 : warm > 12 && c && !/indoor/.test(X) ? -6 : warm < 9 && OUT.test(X) ? -4 : 0; };
   const T = Object.entries(O.t).filter(([n, t]) => O.by[n] && inside(t) && (n == town || (!ROUTE.test(n) && (t.r?.length || n == q.land || !rooted)))).map(([n, t]) => ({ n, ...t }));
   for (const t of T) { const near = []; for (const u of Object.keys(O.t)) { const z = O.t[u]; if (Math.abs(z.la - t.la) < .45 && O.by[u] && km(t, z) < 40) near.push(...O.by[u]); }
     t.pool = near.filter(p => V.has(p) && km(t, p) < 45); t.C = month ? cl(t) : t.cl; t.warm = month && t.C ? t.C[month - 1][1] : null;
     const a = t.pool.filter(p => p.k != 'e').map(p => { const v = V.get(p); return { h: v.h, s: (v.s + season(p, t.warm)) * Math.exp(-km(t, p) / 28) }; }).sort((x, y) => y.s - x.s), eats = t.pool.filter(p => p.k == 'e' && km(t, p) < 12).length;
-    t.hits = a.filter(x => x.h && x.s > 2).length; t.top = (a.slice(0, 14).reduce((s, x, i) => s + Math.max(0, x.s) * .9 ** i, 0) + Math.min(5, eats)) * (.25 + Math.log2(1 + t.w * .15 + (t.f || 0) * 6) / 9); }
+    t.hits = a.filter(x => x.h && x.s > 2).length; t.cov = wants.filter(x => t.pool.some(p => x.m.test(p) && V.get(p).s + season(p, t.warm) > 4)); t.top = (a.slice(0, 14).reduce((s, x, i) => s + Math.max(0, x.s) * .9 ** i, 0) + Math.min(5, eats)) * (.25 + Math.log2(1 + t.w * .15 + (t.f || 0) * 6) / 9); }
   const nights = Math.max(1, days - 1), cap = town ? 1 + Math.floor(Math.max(0, days - 3) / 3) : days <= 3 ? 1 : days <= 6 ? 2 : days <= 9 ? 3 : days <= 13 ? 4 : 5, reach = days <= 4 ? 200 : days <= 7 ? 480 : days <= 10 ? 700 : 1100;
   const good = T.filter(t => t.pool.filter(p => p.k != 'e').length >= 3 || t.n == town).sort((a, b) => b.top - a.top); if (!good.length) return null;
-  const wanted = wants.length || must.size, first = town ? good.find(t => t.n == town) || good[0] : good.reduce((b, t) => { const s = t.top + (wanted ? Math.min(6, t.hits) * 5 : 0); return !b || s > b[0] ? [s, t] : b; }, null)[1];
-  const bases = [first]; while (bases.length < cap) { let b = null; for (const t of good) { const d = Math.min(...bases.map(x => km(x, t))); if (d < 45) continue; const far = Math.max(0, d - 60); const s = ((t.top + (wanted ? Math.min(5, t.hits) * 3 : 0)) / first.top) ** 1.7 * first.top * Math.exp(-far / reach) * (town && d > 150 ? .5 : 1) * (d < 85 ? .6 : 1); if (!b || s > b[0]) b = [s, t]; } if (!b || b[0] < first.top * (town ? .2 : .09)) break; bases.push(b[1]); }
+  const wanted = wants.length || must.size, first = town ? good.find(t => t.n == town) || good[0] : good.reduce((b, t) => { const s = t.top + (wanted ? Math.min(6, t.hits) * 5 + t.cov.length * 22 : 0); return !b || s > b[0] ? [s, t] : b; }, null)[1];
+  const bases = [first]; while (bases.length < cap) { let b = null; for (const t of good) { const d = Math.min(...bases.map(x => km(x, t))); if (d < 45) continue; const far = Math.max(0, d - 60), fresh = t.cov.filter(x => !bases.some(y => y.cov.includes(x))).length; const s = ((t.top + (wanted ? Math.min(5, t.hits) * 3 : 0)) / first.top) ** 1.7 * first.top * Math.exp(-far / reach) * (town && d > 150 ? .5 : 1) * (d < 85 ? .6 : 1) + fresh * first.top * Math.exp(-far / 1600) * (town ? .3 : 1); if (!b || s > b[0]) b = [s, t]; } if (!b || b[0] < first.top * (town ? .2 : .09)) break; bases.push(b[1]); }
   // Shortest way through them, trying every order.
   let route = bases, len = 1e9; const go = (left, r, l) => { if (l >= len) return; if (!left.length) { len = l; route = r; return; } for (const t of left) go(left.filter(x => x != t), [...r, t], l + (r.length ? km(r.at(-1), t) : 0)); }; go(bases, [], 0);
   if (route.at(-1).top > route[0].top) route = [...route].reverse();
@@ -106,7 +113,7 @@ function make(q) {
   const N = route.map(() => 1); for (let left = nights - route.length; left > 0; left--) { let b = 0; route.forEach((t, i) => { if (t.top / (N[i] + .6) > route[b].top / (N[b] + .6)) b = i; }); N[b]++; }
   if (days == 1) N[0] = 0;
 
-  let turned = 0, checked = 0; const need = new Set(wants), P = {}, out = [], used = new Set(), put = p => { const { N, D, s, x, night, ...r } = p; P[p.id] = { ...r, im: pic(p.im) }; return p.id; };
+  let turned = 0, checked = 0; const need = new Set(wants), P = {}, out = [], used = new Set(), put = p => { P[p.id] ||= shown(p); return p.id; };
   let when = date ? new Date(date + 'T12:00Z') : null, count = 0;
   route.forEach((t, bi) => {
     const full = N[bi] + (bi == route.length - 1 ? 1 : 0);
@@ -141,11 +148,21 @@ function make(q) {
   if (route.length > 1) steps.push(`Tried every order and took the shortest, **${num(far)} km**`);
   if (month) { const s = sun(t0.la, month).day; steps.push((t0.C ? `Checked ${mon} in ${t0.n}: **${t0.C[month - 1][0]} to ${t0.C[month - 1][1]} °C**, ` : `Checked ${mon} in ${t0.n}: `) + `about **${s} hours** of daylight`); }
   if (date) steps.push(`Checked opening days for **${checked}** ${checked == 1 ? 'stop' : 'stops'}`);
-  const B = route.map((t, i) => { const c = cl(t), s = month ? sun(t.la, month) : null, L = t.m || [];
-    return { t: t.n, la: t.la, lo: t.lo, n: N[i], b: t.b || '', m: L.filter(x => /\S/.test(x[0])).slice(0, 5), i: (t.i || [])[0] || '', cl: c, a: t.a || [], g: (t.g || []).slice(0, 2), u: t.u || '', y: t.y || '', ...(s ? { sun: s.day } : {}) }; });
+  const B = route.map((t, i) => based(O, t.n, t, N[i], month));
   if (month && wants.some(x => /aurora|northern light|southern light/.test(norm(x.w)))) { const s = Math.min(...route.map(t => sun(t.la, month).low)); if (s > -12) notes.push({ t: 'light', m: month }); }
-  const k = O.k || {};
-  return { ask: { want: wants.map(x => x.w), land: q.land, area: q.area && (reg || town) ? q.area : '', days, month, date, pace, not: (q.not || []).slice(0, 6) }, bases: B, days: out, P, know: { tip: k.tip, money: k.money, manners: k.manners, sim: k.sim, power: k.power, talk: k.talk, g: k.g, u: k.u, y: k.y }, apps: k.a || [], notes, steps, found: wants.map(x => [x.w, x.hits]) };
+  let best = null; out.forEach(d => d.slots.forEach(s => { const p = O.L.find(x => x.id == s.id), v = p.k == 'e' ? -9 : V.get(p).s + V.get(p).h * 3; if (!best || v > best[0]) best = [v, s.id]; }));
+  return { ask: { want: wants.map(x => x.w), land: q.land, area: q.area && (reg || town) ? q.area : '', days, month, date, pace, not: (q.not || []).slice(0, 6) }, bases: B, days: out, P, ...facts(O), best: best?.[1] || '', notes, steps, found: wants.map(x => [x.w, x.hits]) };
+}
+// A trip someone shared: the same towns and stops in the same order, filled in again from the guides.
+function fill(q) {
+  const O = land(q.land); if (!O || !Array.isArray(q.bases) || !Array.isArray(q.days)) return null;
+  const month = clamp(Math.round(+q.month || 0), 0, 12), date = /^20\d\d-\d\d-\d\d$/.test(q.date || '') ? q.date : '', at = new Map(O.L.map(p => [p.id, p])), P = {};
+  const bases = q.bases.slice(0, 6).filter(b => O.t[b?.[0]]).map(([t, n]) => based(O, t, O.t[t], clamp(Math.round(+n || 0), 0, 21), month)); if (!bases.length) return null;
+  const days = q.days.slice(0, 21).map((d, i) => { const b = clamp(Math.round(+d?.[0] || 0), 0, bases.length - 1), slots = (Array.isArray(d?.[1]) ? d[1] : []).slice(0, 12).map(String).filter(id => at.has(id)).map(id => { P[id] ||= shown(at.get(id)); return { w: '', id, alt: [] }; });
+    return { b, slots, ...(date ? { date: new Date(Date.parse(date + 'T12:00Z') + i * 864e5).toISOString().slice(0, 10) } : {}) }; });
+  days.forEach((d, i) => { if (i && d.b != days[i - 1].b) d.go = 1; });
+  const best = days.flatMap(d => d.slots).map(s => at.get(s.id)).filter(p => p.k != 'e').sort((a, b) => b.s - a.s)[0]?.id || '';
+  return { ask: { want: (q.want || []).map(w => String(w).slice(0, 60)).slice(0, 5), land: q.land, area: String(q.area || '').slice(0, 60), days: days.length, month, date, pace: clamp(Math.round(+q.pace || 2), 1, 3), not: [] }, bases, days, P, ...facts(O), best, notes: [], steps: [], found: [] };
 }
 // One place with its contact details, for the card people open from a search.
 const SEASON = { winter: 1, spring: 4, summer: 7, autumn: 10, fall: 10 };
@@ -161,14 +178,15 @@ function merge(ask, said) {
   if (a.date && !a.month) a.month = +a.date.slice(5, 7); return a;
 }
 // Did the sentence say anything a trip can be built from?
-const useful = s => !!(s.land || s.days || s.more || s.month || s.season || s.pace || s.date || s.not || (s.want && !s.q));
+const useful = s => !!(s.land || s.part || s.days || s.more || s.month || s.season || s.pace || s.date || s.not || (s.want && !s.q));
 // The draft in two or three sentences, for the page to show and the voice to read.
 function tell(r, old) {
   const nights = n => n + (n == 1 ? ' night' : ' nights'), B = r.bases, m = r.ask.month ? MONTHS[r.ask.month - 1].replace(/^./, c => c.toUpperCase()) : '', out = [];
   out.push(`${old ? 'Redrawn' : 'Here is a first draft'}: ${B[0].n ? B.map((b, i) => (i ? (i == B.length - 1 ? 'then ' : '') : '') + nights(b.n) + ' in ' + b.t).join(', ') : 'one day in ' + B[0].t}.`);
   const c = B[0].cl; if (m && c) out.push(`In ${m}, ${B[0].t} usually runs from ${c[r.ask.month - 1][0]} to ${c[r.ask.month - 1][1]} degrees, with about ${B[0].sun} hours of daylight.`);
+  const p = r.P[r.best], d = r.days.findIndex(x => x.slots.some(s => s.id == r.best)); if (p) out.push(`The stop I would protect is ${p.n} on day ${d + 1}. ${(String(p.d).match(/^[\s\S]{20,170}?[.!?](?=\s|$)/) || [String(p.d).slice(0, 150).replace(/[\s,;:(]+\S*$/, '') + ' …'])[0]}`);
   for (const n of r.notes) out.push(n.t == 'none' ? `Nothing in these guides mentions ${n.w}, so I built the trip around the best of the rest.` : n.t == 'light' ? 'The sky there does not get fully dark in that month, so northern lights are very unlikely. Late September to March is dark enough.' : `I could not fit ${n.w} in without long detours. Ask for it alone and I will move the route.`);
   return out;
 }
 const detail = (c, id) => { const o = land(c), p = o?.L.find(p => p.id == id); if (!p) return null; const { h, r, f, e, ad, u, w } = p; return { h, r, f, e, ad, u, w }; };
-module.exports = { make, read, merge, useful, tell, heat, detail, shut, sun, MONTHS, lands: () => Object.keys(SLUG) };
+module.exports = { make, fill, read, merge, useful, tell, heat, detail, shut, sun, MONTHS, lands: () => Object.keys(SLUG) };

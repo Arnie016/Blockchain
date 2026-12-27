@@ -114,11 +114,11 @@ function topic(w) {
   return { test: p => { const t = p.N + ' ' + p.D; return L.every(r => r.test(t)); } };
 }
 // Where in the world something is: how many places per country, and rough dots for a glowing map.
-let ALL; function heat(wants) {
-  const T = (wants || []).map(topic).filter(Boolean); if (!T.length && ALL) return ALL;
+let ALL; function heat(wants, only) { // only: a set of countries, for "in Southeast Asia"
+  const T = (wants || []).map(topic).filter(Boolean); if (!T.length && !only && ALL) return ALL;
   const by = {}, cell = {}; let n = 0;
-  for (const p of load()) { if (T.length ? !T.some(t => t.test(p)) : !p.im) continue; n++; if (p.c) by[p.c] = (by[p.c] || 0) + 1; const k = Math.round(p.la * 2) / 2 + ',' + Math.round(p.lo * 2) / 2; cell[k] = (cell[k] || 0) + 1; }
+  for (const p of load()) { if (only && !only.has(p.c)) continue; if (T.length ? !T.some(t => t.test(p)) : !p.im) continue; n++; if (p.c) by[p.c] = (by[p.c] || 0) + 1; const k = Math.round(p.la * 2) / 2 + ',' + Math.round(p.lo * 2) / 2; cell[k] = (cell[k] || 0) + 1; }
   const o = { n, by: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 24), dots: Object.entries(cell).sort((a, b) => b[1] - a[1]).slice(0, 1400).map(([k, v]) => [...k.split(',').map(Number), v]) };
-  if (!T.length) ALL = o; return o;
+  if (!T.length && !only) ALL = o; return o;
 }
 module.exports = { find, near, get, ideas, topic, heat, pic, known: w => !!wide(norm(w)), warm: load };

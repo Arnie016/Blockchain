@@ -7,10 +7,14 @@ module.exports = (req, res) => {
   if (req.method == 'GET') {
     const u = new URL(req.url, 'http://x'), g = k => u.searchParams.get(k);
     if (g('id')) { const d = P.detail(g('c') || '', g('id').slice(0, 160)); return d ? out(200, d, true) : out(404, { error: 'No such place' }); }
+    if (g('q') != null) { // a sentence, while it is still being typed: what was understood, and where on Earth it is
+      const said = P.read(g('q').slice(0, 300)); return out(200, { said, ...(said.want?.length || said.part ? P.heat(said.want, said.part) : { n: 0, by: [], dots: [] }) }, true);
+    }
     return out(200, P.heat((g('want') || '').split(',').map(s => s.trim().slice(0, 60)).filter(Boolean).slice(0, 4)), true);
   }
   if (req.method != 'POST') return out(405, { error: 'post' });
   const b = req.body && typeof req.body == 'object' ? req.body : {}, a = b.ask && typeof b.ask == 'object' ? b.ask : {};
+  if (b.link) { const r = P.fill(typeof b.link == 'object' ? b.link : {}); return r ? out(200, r) : out(404, { error: 'This trip could not be opened.' }); }
   const r = P.make({ land: String(a.land || '').slice(0, 60), area: String(a.area || '').slice(0, 60), days: a.days, month: a.month, date: a.date, pace: a.pace, want: list(a.want, 5, 60), not: list(a.not, 6, 30), must: list(b.must, 40, 160), no: list(b.no, 60, 160) });
   return r ? out(200, r) : out(404, { error: 'There are not enough places there to build a trip.' });
 };

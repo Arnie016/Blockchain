@@ -60,6 +60,12 @@ Deno.serve(async (req) => {
       return say({ ok: true });
     }
 
+    if (b.do == "book") { // may this visitor start the booking agent? Each run costs money, so few each and few in total
+      if (await count("book", ip, 24) >= 5 || await count("book", null, 24) >= 60) return say({ ok: false });
+      await db.from("attempts").insert({ kind: "book", who: ip });
+      return say({ ok: true });
+    }
+
     if (b.do == "event") { // a traveller started an enquiry to an operator
       if (!id(b.op) || !id(b.sid)) return say({ error: "ask" }, 400);
       if (await count("op", ip, 24) >= 60) return say({ ok: true });

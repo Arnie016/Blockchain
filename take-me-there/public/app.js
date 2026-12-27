@@ -42,7 +42,7 @@ const badge = () => { const b = $('#tripn'); b.hidden = !S.trip.length; b.textCo
 let tt; export const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); };
 const pid = p => p.n + '|' + p.p;
 const inTrip = p => S.trip.some(x => pid(x) == pid(p));
-const toggleTrip = p => { if (inTrip(p)) { S.trip = S.trip.filter(x => pid(x) != pid(p)); toast('Taken off your trip'); } else { const { k, n, la, lo, d, c, p: t, im, u } = p; S.trip.push({ k, n, la, lo, d: d.slice(0, 160), c, p: t, im, u }); toast('Added to your trip'); } save(); };
+const toggleTrip = p => { if (inTrip(p)) { S.trip = S.trip.filter(x => pid(x) != pid(p)); toast('No longer saved'); } else { const { k, n, la, lo, d, c, p: t, im, u } = p; S.trip.push({ k, n, la, lo, d: d.slice(0, 160), c, p: t, im, u }); toast('Saved. Open Plan to build a trip around it.'); } save(); };
 
 /* ---------- geography ---------- */
 const rad = Math.PI / 180;
@@ -62,17 +62,19 @@ document.addEventListener('click', e => {
   if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target) { e.preventDefault(); if ($('#place').open) $('#place').close(); go(a.getAttribute('href')); }
 });
 addEventListener('popstate', () => route(true));
-const people = () => import('/people.js'), gd = () => import('/guide.js');
-export { inTrip, toggleTrip, place }; export const plan = () => S;
+const people = () => import('/people.js'), gd = () => import('/guide.js'), pl = () => import('/plan.js');
+toggleTrip.save = save; export { inTrip, toggleTrip, place, airportField, near as nearAir, gflights, advice, plus, day }; export const plan = () => S;
+// A real photograph from a country, for a button that stands for it.
+export const landPhoto = c => { const p = PHOTOS.filter(p => p.c == c && p.r < 2.6 && p.r > .9).sort((a, b) => (b.h ? 1 : 0) - (a.h ? 1 : 0))[0]; return p ? src(p, 330) : ''; };
 import { canListen, listen, speak, boardHTML, board } from '/extras.js';
 let voiced = false;
 let leave = [], turn = 0; export const onLeave = f => leave.push(f);
 async function route(back) {
   leave.splice(0).forEach(f => f()); const me = ++turn, u = new URL(location), [, a = '', b = ''] = u.pathname.split('/').map(decodeURIComponent);
-  const tab = { trip: 'trip', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '', guide: 'guide', operators: 'guide', numbers: '' }[a] ?? 'home';
+  const tab = { trip: 'plan', plan: 'plan', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '', guide: 'plan', operators: '', numbers: '' }[a] ?? 'home';
   $$('[data-nav]').forEach(n => n.dataset.nav == tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
-  document.body.className = a ? (a == 'flights' ? 'nofoot' : '') : 'home';
-  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, guide: async l => (await gd()).guide(l), operators: async () => (await gd()).operators(), numbers: async l => (await gd()).numbers(l), photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
+  document.body.className = a ? (a == 'flights' ? 'nofoot' : a == 'plan' ? 'nofoot bare' : '') : 'home';
+  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, plan: async l => (await pl()).planner(l), guide: async l => u.searchParams.get('op') ? (await gd()).guide(l) : go('/plan' + (u.searchParams.get('q') ? '?q=' + encodeURIComponent(u.searchParams.get('q')) : ''), true), operators: async () => (await gd()).operators(), numbers: async l => (await gd()).numbers(l), photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
   if (!back) scrollTo(0, 0);
   try { await page(() => me == turn); } catch (e) { if (me != turn) return; console.error(e); main.innerHTML = `<section><h1>That page did not load</h1><p class="msg">The connection may have dropped.</p><button class="btn">Try again</button></section>`; $('.btn', main).onclick = () => route(); }
   const h = $('h1', main); document.title = (h && a ? h.textContent.trim() + ', ' : '') + 'Take me there';
@@ -115,7 +117,7 @@ async function home() {
   <div class="hero"><div class="bg"></div>
     <form class="ask" role="search"><label for="q">Where can I find</label>
       <div class="row"><div class="field"><ul class="sug" id="sug" role="listbox" aria-label="Suggestions" hidden></ul><input id="q" ${combo} aria-controls="sug" placeholder="glowworms" data-hint="glowworms"></div><button class="btn">Take me there</button>${canListen ? '<button type="button" class="btn alt mic" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Say it</button>' : ''}</div></form>
-    <p class="under"><span>174,179 places to go, described by travellers</span><span id="hc"></span><a href="/guide">Or talk it through with the guide</a></p></div>
+    <p class="under"><span>174,179 places to go, described by travellers</span><span id="hc"></span><a href="/plan">Or plan a whole trip in one sentence</a></p></div>
   <section aria-labelledby="w"><div class="head"><h2 id="w">Things worth crossing the world for</h2></div><div class="wall">${EXPS.map(e => { const p = PHOTOS[e.p]; return `<a href="/do/${e.id}" style="--r:${Math.min(1.9, Math.max(.9, p.r)).toFixed(2)}">${imgTag(p, 960, '')}<div><strong>${esc(e.n)}</strong><small>${many(e.a, 'place', 'places')} in ${many(e.b, 'country', 'countries')}</small></div></a>`; }).join('')}<button type="button" id="more"><strong>Something else in mind?</strong>Search all 174,179 places</button></div></section>
   <section aria-labelledby="m"><div class="head"><div><h2 id="m">What you notice when you get there</h2><p style="margin-top:10px">Noticed something too? <a href="/share">Share your own photo</a>.</p></div><div class="tabs" id="moods">${Object.entries(MOODS).map(([k, v], i) => `<button data-k="${k}" aria-pressed="${!i}">${v}</button>`).join('')}</div></div><div class="strip" tabindex="0" aria-label="Photographs"></div></section>
   <div class="duo"><div><h2>Every flight you have ever taken</h2><p>Add them once and watch a plane fly your whole life, country by country.</p><a class="btn" href="/flights">Draw my life flights</a></div>
@@ -173,8 +175,8 @@ async function country(c) {
   const C = (await countries()).find(x => x[0].toLowerCase() == c.toLowerCase()); if (!C) return missing(); c = C[0];
   const ph = PHOTOS.filter(p => p.c == c && p.r < 2.6).sort((a, b) => b.r - a.r)[0];
   main.innerHTML = `${ph ? `<div class="banner"><img src="${esc(src(ph, 1920))}" alt=""><p class="credit">${esc(ph.t)}. Photo: ${credit(ph)}</p><div><h1>${esc(c)}</h1></div></div>` : ''}<section class="top">${ph ? '' : `<h1 style="margin-bottom:24px">${esc(c)}</h1>`}
-  <p style="font-size:20px;max-width:60ch;margin-bottom:16px">Order it like a menu. Press + on anything that sounds good and it goes on your trip.</p>
-  <div class="linkrow"><a href="/passport#add=${encodeURIComponent(c)}">I've been here</a><a href="${gflights('', c)}" target="_blank" rel="noopener">Flights to ${esc(c)}</a><a href="https://en.wikivoyage.org/wiki/${encodeURIComponent(c)}" target="_blank" rel="noopener">Read the travel guide</a>${c == 'United Kingdom' ? '' : `<a href="${advice(c)}" target="_blank" rel="noopener">Official safety advice</a>`}</div>
+  <p style="font-size:20px;max-width:60ch;margin-bottom:16px">Order it like a menu. Press + on anything that sounds good and it is saved for your trip.</p>
+  <p style="margin-bottom:18px"><a class="btn" href="/plan?q=${encodeURIComponent('A trip to ' + c + ', 7 days')}">Plan a trip to ${esc(c)}</a></p>  <div class="linkrow"><a href="/passport#add=${encodeURIComponent(c)}">I've been here</a><a href="${gflights('', c)}" target="_blank" rel="noopener">Flights to ${esc(c)}</a><a href="https://en.wikivoyage.org/wiki/${encodeURIComponent(c)}" target="_blank" rel="noopener">Read the travel guide</a>${c == 'United Kingdom' ? '' : `<a href="${advice(c)}" target="_blank" rel="noopener">Official safety advice</a>`}</div>
   <div id="sh" hidden><h2 style="margin-bottom:18px">What people noticed here</h2><div class="strip" tabindex="0" aria-label="Photographs people shared"></div></div>
   <div class="menu">${Object.entries({ s: 'See', d: 'Do', e: 'Eat' }).map(([k, v]) => `<div data-k="${k}"><h2>${v}</h2><ul></ul></div>`).join('')}</div></section>`;
   const sh = $('#sh'); people().then(m => m.shared($('.strip', sh), 'country=eq.' + encodeURIComponent(c), 12)).then(n => { if (n) sh.hidden = false; }).catch(() => { });
@@ -193,18 +195,21 @@ const strip = h => new DOMParser().parseFromString(h || '', 'text/html').body.te
 const safe = u => /^https?:\/\//.test(u || '') ? u : /^\/\//.test(u || '') ? 'https:' + u : '';
 const commons = q => fetch('https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl&' + q).then(r => r.json()).then(j => j.query?.pages || []);
 const who = i => { const m = i.extmetadata || {}, l = safe(m.LicenseUrl?.value); return `<a href="${esc(safe(i.descriptionurl))}" target="_blank" rel="noopener">${esc(strip(m.Artist?.value).slice(0, 80) || 'See the photo page')}</a>, ${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(m.LicenseShortName?.value)}</a>` : esc(m.LicenseShortName?.value || '')}`; };
-async function place(p) {
+async function place(p, own) { // own: how a page with its own trip adds and removes a place
   const d = $('#place'), at = encodeURIComponent(`${p.n} ${p.p} ${p.c}`), here = encodeURIComponent(`${p.p} ${p.c}`);
   const file = p.im && decodeURIComponent(p.im.split('/').pop());
   d.innerHTML = `<div class="sheet"><button class="x" aria-label="Close">×</button>${p.im ? `<img class="main" src="${esc(pic(p.im, 960))}" alt="${esc(p.n)}"><p class="cap" id="cr">Photo: <a href="https://commons.wikimedia.org/wiki/File:${esc(encodeURIComponent(file))}" target="_blank" rel="noopener">Wikimedia Commons</a></p>` : ''}<div class="in">
   <div><h2>${esc(p.n)}</h2><p class="soft">${esc(p.p)}${p.c && p.c != p.p ? `, <a href="/country/${encodeURIComponent(p.c)}">${esc(p.c)}</a>` : ''}</p></div>
   <p class="big">${esc(p.d)}</p>
-  <div class="acts"><button class="btn" id="add" aria-pressed="${inTrip(p)}">${inTrip(p) ? 'On your trip' : 'Add to trip'}</button>${p.c ? `<a class="btn alt" href="/passport#add=${encodeURIComponent(p.c)}">I've been here</a>` : ''}</div>
+  <div class="acts"><button class="btn" id="add" aria-pressed="${own ? own.on() : inTrip(p)}">${own ? own.on() ? own.off : own.add : inTrip(p) ? 'Saved' : 'Save for a trip'}</button>${p.c ? `<a class="btn alt" href="/passport#add=${encodeURIComponent(p.c)}">I've been here</a>` : ''}</div>
+  <dl id="ct" class="ct" hidden></dl>
   <div id="nr" hidden><h3 style="margin-bottom:10px">Photos people took nearby</h3><div class="near"></div></div>
   <div><h3>Before you book</h3><div class="out"><a href="https://www.google.com/maps/search/?api=1&query=${at}" target="_blank" rel="noopener">Google reviews and map</a><a href="https://www.tripadvisor.com/Search?q=${at}" target="_blank" rel="noopener">Tripadvisor</a><a href="https://www.getyourguide.com/s/?q=${at}" target="_blank" rel="noopener">Tours and tickets</a><a href="https://www.booking.com/searchresults.html?ss=${here}" target="_blank" rel="noopener">Places to stay</a><a href="${gflights('', p.p + ', ' + p.c)}" target="_blank" rel="noopener">Flights</a><a href="https://en.wikivoyage.org/wiki/${esc(p.u)}" target="_blank" rel="noopener">Full travel guide</a></div></div>
   <p class="warn">You go at your own risk. A traveller wrote this${/^20\d\d$/.test(p.y) ? ' and it was last checked in ' + p.y : ''}, so confirm it is open, legal and safe first${p.x ? '' : '. The exact spot is not recorded, only the town'}.</p></div></div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; $('.x', d).onclick = () => d.close(); d.onclick = e => { if (e.target == d) d.close(); };
-  $('#add').onclick = e => { toggleTrip(p); const on = inTrip(p); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? 'On your trip' : 'Add to trip'; $$('.menu .add').forEach(b => { if (b.previousElementSibling?.querySelector('h3')?.textContent == p.n) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓' : '+'; } }); };
+  const facts = o => { const web = /^https?:\/\//.test(o.site || '') ? o.site : '', L = [['Hours', esc(o.h)], ['Price', esc(o.r)], ['Address', esc(o.ad)], ['Phone', o.f && `<a href="tel:${esc(String(o.f).replace(/[^\d+]/g, ''))}">${esc(o.f)}</a>`], ['Email', o.e && `<a href="mailto:${esc(o.e)}">${esc(o.e)}</a>`], ['Website', web && `<a href="${esc(web)}" target="_blank" rel="noopener">${esc(web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '').slice(0, 48))}</a>`]].filter(x => x[1]); if (!L.length || !$('#ct')) return; $('#ct').innerHTML = L.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join(''); $('#ct').hidden = false; };
+  p.full ? facts(p) : p.c && get(`/api/plan?c=${encodeURIComponent(p.c)}&id=${encodeURIComponent(pid(p))}`).then(o => { if (d.open && $('.sheet h2', d)?.textContent == p.n) facts({ ...o, site: o.u }); }).catch(() => { });
+  $('#add').onclick = e => { if (own) { own.flip(); const on = own.on(); e.target.setAttribute('aria-pressed', String(on)); return void (e.target.textContent = on ? own.off : own.add); } toggleTrip(p); const on = inTrip(p); e.target.setAttribute('aria-pressed', String(on)); e.target.textContent = on ? 'Saved' : 'Save for a trip'; $$('.menu .add').forEach(b => { if (b.previousElementSibling?.querySelector('h3')?.textContent == p.n) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓' : '+'; } }); };
   const box = $('.sheet', d), mine = () => box.isConnected;
   if (file) commons('titles=' + encodeURIComponent('File:' + file)).then(r => { const i = r[0]?.imageinfo?.[0]; if (i && mine()) $('#cr').innerHTML = 'Photo: ' + who(i); }).catch(() => { });
   // Real photographs people took close to this spot, straight from Wikimedia Commons.
@@ -238,7 +243,7 @@ function shortest(start, stops) { // nearest first, then uncross the route
 const bare = t => t.replace(/ \([^)]*\)$/, '');
 const towns = () => { const m = new Map(); for (const p of S.trip) { const k = p.p + '|' + p.c; if (!m.has(k)) m.set(k, { k, t: bare(p.p), c: p.c, la: p.la, lo: p.lo, L: [] }); m.get(k).L.push(p); } const o = S.order; return [...m.values()].sort((a, b) => (o.indexOf(a.k) + 1 || 99) - (o.indexOf(b.k) + 1 || 99)); };
 async function trip(live = () => true) {
-  if (!S.trip.length) { main.innerHTML = `<section class="top"><h1>Your trip</h1><p class="msg" style="font-size:20px">Nothing on it yet. Find something you want to do, press “Add to trip”, and this page works out the route, the distances and where to fly.</p><a class="btn" href="/">Find something to do</a></section>`; return; }
+  if (!S.trip.length) { main.innerHTML = `<section class="top"><h1>Between countries</h1><p class="msg" style="font-size:20px">Save places in more than one country and this page works out the route, the distances and where to fly.</p><a class="btn" href="/">Find something to do</a></section>`; return; }
   const A = await air(), T = towns(), H = A.find(a => a.i == S.home), day0 = S.date; if (!live()) return;
   let total = 0, h = 0, cur = day0, flightsN = 0; const pts = [], legs = []; let prev = H && { la: H.la, lo: H.lo, t: H.city, a: H };
   const hop = (a, b, d) => { const D = km(a, b); total += D; if (D < 1) return ''; if (D < 260) { h += D / 60; return `<p class="go">${nf(D)} km over land, about ${hm(D / 60)} by road<a href="https://www.google.com/maps/dir/?api=1&origin=${a.la},${a.lo}&destination=${b.la},${b.lo}" target="_blank" rel="noopener">Directions</a></p>`; } const x = a.a || near(A, a), y = b.a || near(A, b); if (x == y) { h += D / 60; return `<p class="go">${nf(D)} km over land or water</p>`; } h += hours(D); flightsN++; return `<p class="go">Fly ${esc(x.city)} (${x.i}) to ${esc(y.city)} (${y.i}), ${nf(D)} km, about ${hm(hours(D))} in the air<a href="${gflights(x.i, y.i, d)}" target="_blank" rel="noopener">See prices${d ? ' for ' + day(d) : ''}</a></p>`; };
@@ -248,7 +253,7 @@ async function trip(live = () => true) {
   const nights = T.reduce((s, x) => s + (S.nights[x.k] ?? 2), 0), xy = pts.map(p => project(p.la, p.lo));
   const line = xy.slice(1).map((b, i) => { const a = xy[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); return `<path class="route" d="M${a}Q${(a[0] + b[0]) / 2} ${(a[1] + b[1]) / 2 - d * .18} ${b}"/>`; }).join('') + T.slice(0, 14).map(s => { const [x, y] = project(s.la, s.lo); return `<text x="${x + 6}" y="${y - 6}">${esc(s.t)}</text>`; }).join('');
   const inC = new Set(T.map(s => s.c)), svg = await mapSvg(c => inC.has(c) ? 'c2' : '', () => false, 'Your route on a world map', line); if (!live()) return;
-  main.innerHTML = `<section class="top"><h1>Your trip</h1><div class="sum"><div><b>${T.length}</b>${T.length == 1 ? 'stop' : 'stops'}</div><div><b>${nights}</b>nights</div><div><b>${nf(total)} km</b>${H ? 'there and back' : 'between stops'}</div><div><b>${hm(h)}</b>moving, before waits</div></div>
+  main.innerHTML = `<section class="top"><h1>Between countries</h1><p style="margin:-6px 0 22px"><a href="/plan">Back to the planner</a></p><div class="sum"><div><b>${T.length}</b>${T.length == 1 ? 'stop' : 'stops'}</div><div><b>${nights}</b>nights</div><div><b>${nf(total)} km</b>${H ? 'there and back' : 'between stops'}</div><div><b>${hm(h)}</b>moving, before waits</div></div>
   <div class="split"><div class="sticky">${svg}<div class="form" style="margin-top:20px"><div class="two"><label>Fly from<span class="ac"><input id="hm" ${acAttr} placeholder="City or airport code" value="${H ? esc(`${H.city} (${H.i})`) : ''}"></span></label><label>Leave on<input type="date" id="dt" value="${esc(day0)}"></label></div><div style="display:flex;gap:10px;flex-wrap:wrap">${T.length > 2 ? '<button class="btn" id="best">Put stops in the shortest order</button>' : ''}<button class="btn alt" id="copy">Copy the plan</button></div></div>
   <p class="warn" style="margin-top:20px">Distances are straight lines and times are estimates. Prices open on Google Flights, where they are live. Check visas and official travel advice for each country before you pay for anything.</p></div><ol class="legs">${legs.join('')}</ol></div></section>`;
   airportField($('#hm'), a => { S.home = a.i; save(); trip(live); });
