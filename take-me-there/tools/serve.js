@@ -1,6 +1,6 @@
 // Local preview: node tools/serve.js [port]
 const http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'); process.chdir(root);
-const api = Object.fromEntries(['search', 'guide', 'plan', 'book', 'voice', 'say', 'reviews', 'health', 'days', 'desk', 'look', 'hear'].map(n => [n, require('../api/' + n + '.js')])), csp = JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.at(-1).value;
+const api = Object.fromEntries(['search', 'guide', 'plan', 'book', 'voice', 'say', 'reviews', 'health', 'days', 'desk', 'look', 'hear'].map(n => [n, require(['health', 'voice', 'hear', 'days', 'reviews'].includes(n) ? '../api/small.js' : '../api/' + n + '.js')])), csp = JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.at(-1).value;
 const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', webmanifest: 'application/manifest+json', webp: 'image/webp', woff2: 'font/woff2' };
 http.createServer((q, s) => {
   const p = decodeURIComponent(q.url.split('?')[0]); const m = p.match(/^\/api\/(\w+)$/);

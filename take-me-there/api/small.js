@@ -1,0 +1,8 @@
+// Five small answers in one function, because the plan this site runs on allows twelve functions in a release.
+// vercel.json sends /api/health, /api/voice, /api/hear, /api/days and /api/reviews here.
+const ALL = { health: () => require('../lib/small/health.js'), voice: () => require('../lib/small/voice.js'), hear: () => require('../lib/small/hear.js'), days: () => require('../lib/small/days.js'), reviews: () => require('../lib/small/reviews.js') };
+module.exports = (req, res) => {
+  const u = new URL(req.url, 'http://x'), last = u.pathname.split('/').pop(), f = Object.hasOwn(ALL, last) ? last : u.searchParams.get('f');
+  if (!Object.hasOwn(ALL, f || '')) { res.statusCode = 404; return res.end(); }
+  return ALL[f]()(req, res);
+};

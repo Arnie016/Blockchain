@@ -1,7 +1,7 @@
 // Tells the page which ears and which voice the guide has right now. When a Deepgram key is set it also hands out
 // a pass that lasts one minute, so the page can stream the microphone straight to Deepgram and the key never leaves the server.
 // Passes are counted per visitor, so nobody can run up the bill.
-const { voices } = require('../lib/voice.js');
+const { voices } = require('../voice.js');
 const SB = 'https://uotidixfqtxldmhtmfzg.supabase.co';
 module.exports = async (req, res) => {
   const key = process.env.DEEPGRAM_API_KEY, oidc = req.headers['x-vercel-oidc-token'], out = { ears: 'browser', voice: 'browser' };
