@@ -1,6 +1,7 @@
 // Talking and listening, shared by the planner and the operator pages.
 // With a Deepgram pass from this site's server the microphone streams to Deepgram, and signed sentences are read by its voice.
-// Without one, the browser's own listening and voice are used.
+// When the server cannot hand out a pass it does the listening itself: the sentence is recorded here and sent when the person stops.
+// Without either, the browser's own listening and voice are used.
 import { canListen, listen } from '/extras.js';
 export const LANGS = [['en-US', 'English'], ['fi-FI', 'Suomi'], ['sv-SE', 'Svenska'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-PT', 'Português'], ['nl-NL', 'Nederlands'], ['ja-JP', '日本語'], ['ko-KR', '한국어'], ['zh-CN', '中文'], ['hi-IN', 'हिन्दी'], ['id-ID', 'Bahasa Indonesia'], ['th-TH', 'ไทย'], ['vi-VN', 'Tiếng Việt'], ['ar-SA', 'العربية']];
 const MULTI = ['en', 'es', 'fr', 'de', 'hi', 'ru', 'pt', 'ja', 'it', 'nl']; // languages Deepgram can tell apart on its own
@@ -44,11 +45,20 @@ export function ear({ el, box, live, done, toast }) {
     ws.onclose = () => end(true); ws.onerror = () => end(false);
     return () => end(true);
   }
+  // Records one sentence and lets the server turn it into words. It stops by itself after a second and a half of quiet.
+  async function taped() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }), type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t)) || '', rec = new MediaRecorder(stream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : {}), bits = []; let over = false, tick, spoke = 0, last = performance.now(), low = 1; const t0 = last, ctx = new AudioContext(), an = ctx.createAnalyser(), wave = new Float32Array(1024);
+    an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); rec.ondataavailable = e => e.data.size && bits.push(e.data);
+    const end = send => { if (over) return; over = true; clearInterval(tick); rec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => { }); rest(); if (!send || !spoke) return send && live() && failed('missed'); const b = box(), was = b?.placeholder; if (b) b.placeholder = 'Writing down what you said'; let text = ''; try { const r = await fetch('/api/hear?l=' + V.lang.slice(0, 2), { method: 'POST', headers: { 'Content-Type': (rec.mimeType || 'audio/webm').split(';')[0] }, body: new Blob(bits) }); if (r.ok) text = (await r.json()).text || ''; } catch { } const c = box(); if (c) c.placeholder = was || ''; if (!live()) return; if (!text) return failed('missed'); put(text); done(text); }; try { rec.stop(); } catch { rest(); } };
+    tick = setInterval(() => { an.getFloatTimeDomainData(wave); let s = 0; for (const v of wave) s += v * v; const v = Math.sqrt(s / wave.length), t = performance.now(); low = Math.min(low * 1.01, Math.max(v, .0015)); if (v > Math.max(.012, low * 3.5)) { spoke++; last = t; } if ((spoke > 2 && t - last > 1500) || t - t0 > 20000 || (!spoke && t - t0 > 8000)) end(true); }, 60);
+    rec.start(250); return () => end(true);
+  }
   async function start() {
     hush(); put(''); on(true); stop = rest;
     let cap = null; try { cap = await (await fetch('/api/voice', { method: 'POST' })).json(); } catch { }
     if (!live() || el()?.getAttribute('aria-pressed') != 'true') return;
     if (cap?.pass && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) try { stop = await paid(cap.pass); return; } catch (e) { if (e?.name == 'NotAllowedError') { rest(); return failed('blocked'); } }
+    if (cap?.ears == 'record' && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) try { stop = await taped(); return; } catch (e) { if (e?.name == 'NotAllowedError') { rest(); return failed('blocked'); } }
     if (!canListen) { rest(); return toast('This browser cannot listen. Type instead.'); }
     const end = listen(el(), (t, fin) => { put(t); if (fin && t) done(t); }, failed, rest, V.lang); stop = () => { end(); rest(); };
   }

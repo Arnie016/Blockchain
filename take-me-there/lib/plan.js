@@ -54,6 +54,21 @@ let W; const names = () => W ||= (() => { const m = new Map(); const put = (k, v
   return m; })();
 const NUM = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fourteen: 14, couple: 2 };
 const COMMON = new Set('nice best most reading bath split orange mobile hope sale buffalo eden cork male love paradise surprise see nature food local real same normal enterprise independence view sun lake river beach mountain north south east west center centre old new the and for with want like some more less good great day days week night nights hot cold warm winter summer spring autumn temples museums trip travel holiday family kids history'.split(' '));
+// "9 August", "from Aug 9th 2027", "9 to 15 August", "30 June to 4 July". Without a year it is the next time that day comes round.
+const MN = '(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)', DN = '(\\d{1,2})(?:st|nd|rd|th)?', TO = ' ?(?:-|to|until|till|through|and) ?', YR = '(?:,? (20\\d\\d))?', LEAD = '(?: (?:on|from|starting(?: on)?|leaving(?: on)?|between|around|about))?(?: the)? ';
+function dayIn(t) {
+  const no = '(?! ?(?:days?|weeks?|nights?|months?|people|adults|kids|children|of us|years?))'; let m, d1, m1, d2, m2, y;
+  if (m = t.match(new RegExp(LEAD + DN + '(?: of)? ' + MN + YR + TO + '(?:the )?' + DN + '(?: of)? ' + MN + YR + '\\b'))) [, d1, m1, y, d2, m2] = [m[0], m[1], m[2], m[3] || m[6], m[4], m[5]];
+  else if (m = t.match(new RegExp(LEAD + MN + ' ' + DN + YR + TO + MN + ' ' + DN + no + YR + '\\b'))) [, m1, d1, y, m2, d2] = [m[0], m[1], m[2], m[3] || m[6], m[4], m[5]];
+  else if (m = t.match(new RegExp(LEAD + DN + TO + '(?:the )?' + DN + '(?: of)? ' + MN + YR + '\\b'))) [, d1, d2, m1, y] = m;
+  else if (m = t.match(new RegExp(LEAD + MN + ' ' + DN + TO + '(?:the )?' + DN + '\\b' + no + YR))) [, m1, d1, d2, y] = m;
+  else if (m = t.match(new RegExp(LEAD + DN + '(?: of)? ' + MN + YR + '\\b'))) [, d1, m1, y] = m;
+  else if (m = t.match(new RegExp(LEAD + MN + ' (?:the )?' + DN + '\\b' + no + YR))) [, m1, d1, y] = m; else return null;
+  const mon = x => MONTHS.findIndex(n => n.startsWith(x.slice(0, 3))), at = (Y, x, d) => { const z = new Date(Date.UTC(Y, mon(x), +d, 12)); return z.getUTCDate() == +d ? z : null; }, now = Date.now() - 864e5;
+  let Y = +y || new Date().getUTCFullYear(), a = at(Y, m1, d1); if (!y && a && +a < now) a = at(++Y, m1, d1); if (!a || +a < now) return null;
+  let b = d2 ? at(Y, m2 || m1, d2) : null; if (b && b < a) b = m2 ? at(Y + 1, m2, d2) : null; const n = b ? Math.round((b - a) / 864e5) + 1 : 0;
+  return { date: a.toISOString().slice(0, 10), days: n > 0 && n <= 31 ? Math.min(21, n) : 0, cut: m[0] };
+}
 // Takes "somewhere quiet, 5 days in Kerala in January, slow" apart. Only fills in what was said.
 function read(text) {
   let t = ' ' + norm(text).replace(/[“”"!?;]/g, ' ').replace(/\s+/g, ' ') + ' '; const o = {}, cut = m => { t = t.replace(m, ' '); };
@@ -61,7 +76,8 @@ function read(text) {
   if (m) { const n = +m[1] || NUM[m[1].replace(/^a couple of$|^couple of$/, 'couple')]; const more = /more/.test(m[0]); const v = /week/.test(m[2]) ? n * 7 : /night/.test(m[2]) ? n + 1 : n; more ? o.more = v : o.days = v; cut(new RegExp('(?: for| about| around| over| make it| add)?(?: the)?' + m[0].replace(/[-]/g, '.'))); }
   else if (m = t.match(/ (?:a |the )?(long )?weekend\b/)) { o.days = m[1] ? 4 : 3; cut(/(?: for| over)? (?:a |the )?(?:long )?weekend/); }
   if (m = t.match(/ (20\d\d-\d\d-\d\d)\b/)) { o.date = m[1]; o.month = +m[1].slice(5, 7); cut(m[1]); }
-  else if (m = t.match(new RegExp(' (?:(\\d{1,2})(?:st|nd|rd|th)? )?(' + MONTHS.map(x => x == 'may' ? '(?:in|during|this|next|early|late|mid|of) may|may' : x).join('|') + '|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\b'))) { const w = m[2].replace(/^\w+ /, ''); o.month = MONTHS.findIndex(x => x.startsWith(w.slice(0, 3))) + 1; cut(new RegExp('(?: in| during| around| from| on)?(?: early| late| mid)?' + m[0])); }
+  else if (m = dayIn(t)) { o.date = m.date; o.month = +m.date.slice(5, 7); if (m.days && !o.days) o.days = m.days; cut(m.cut); }
+  else if (m = t.match(new RegExp(' (?:(\\d{1,2})(?:st|nd|rd|th)? )?(' + MONTHS.map(x => x == 'may' ? '(?:in|during|this|next|early|late|mid|of) may|may(?! (?:go|be|visit|travel|want|need|also|have|like|come|take|not|do)\\b)' : x).join('|') + '|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\\b'))) { const w = m[2].replace(/^\w+ /, ''); o.month = MONTHS.findIndex(x => x.startsWith(w.slice(0, 3))) + 1; cut(new RegExp('(?: in| during| around| from| on)?(?: early| late| mid)?' + m[0])); }
   else if (m = t.match(/ (winter|spring|summer|autumn|fall)\b/)) { o.season = m[1]; cut(/(?: in| during)?(?: the)? (?:winter|spring|summer|autumn|fall)\b/); }
   if (m = t.match(/ (?:at a |more |very |take it |nice and )?(relaxed|slow(?:er|ly)?|easy|chill(?:ed)?|lazy|calm|less walking|less packed|not too much)( pace)?\b/)) { o.pace = 1; cut(m[0]); } else if (m = t.match(/ (?:at a |as |more )?(packed|full|busy|busier|everything|as much as possible|fast(?:er)?)( pace)?\b/)) { o.pace = 3; cut(m[0]); }
   const part = parts.spot(t); if (part) { o.part = part.n; cut(part.cut); }
@@ -71,9 +87,10 @@ function read(text) {
   if (best && !(part && best.v.t != 'c' && !/^(?:in|to)$/.test(w[w.indexOf(best.s.split(' ')[0]) - 1] || ''))) { delete o.part; o.land = best.v.c; if (best.v.t != 'c') o.area = best.v.n; cut(new RegExp('(?: in| to| around| near| visit| visiting| across| of| through| at)?(?: the)? ' + best.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |,|\\.)')); for (const x of [best.v.c]) cut(new RegExp('[ ,]+(?:in )?' + norm(x) + '\\b')); }
   // "Are there any festivals?" asks about dates. "Music festivals" is still something to look for.
   t = t.replace(/(?: (?:(?:are|is|will|would|do|does|if|and|also|there|be|they|we|have|any|some|a|an|the|what|which|local|big|public|national|bank|happen to|catch|see|it|or) )+|(?<=^|[,.]) )(?:festivals?|celebrations?|public holidays?|national holidays?|bank holidays?|holidays there|holy days?|what'?s on|going on)(?= |,|\.)(?: (?:then|there|on|happening|around|during|at that time|in that time|that week|those days|while we are there|while i am there|going on|i should know(?: about)?|we should know(?: about)?))*/g, x => { o.fest = true; return ' '; });
+  cut(/(?: in| of)? 20[2-4]\d\b/);
   const not = []; t = t.replace(/ (?:no|without|less|fewer|skip(?: the)?|not) ([a-z]+)/g, (_, x) => { not.push(x); return ' '; }); if (not.length) o.not = not;
   t = t.replace(/ (?:add(?: some)?|more|include|plus|also) /g, () => { o.add = true; return ' '; });
-  t = t.replace(/\b(?:please|hi|hello|hey|i|we|my|our|me|us|wife|husband|partner|friends?|want|wants|wanna|would|like|love|need|planning|plan|to|go|going|see|do|visit|travel(?:ling|ing)?|trip|holiday|vacation|somewhere|something|some|place|places|with|a|an|the|for|in|on|at|of|and then|can|could|you|make|it|is|be|get|that|from|good|nice|great|best|really|very|lots?|few|tourists?|where|there|is|are|there's|around|about|time|days?|weeks?|nights?|make it|just|only|should|let's|lets|show|find|give|am|i'm|im|have|having|will|this|next|month|year|early|late|mid|pace)\b/g, ' ');
+  t = t.replace(/\b(?:please|hi|hello|hey|i|we|my|our|me|us|wife|husband|partner|friends?|want|wants|wanna|would|like|love|need|planning|plan|to|go|going|see|do|visit|travel(?:ling|ing)?|trip|holiday|vacation|somewhere|something|some|place|places|with|a|an|the|for|in|on|at|of|and then|can|could|you|make|it|is|be|get|that|from|good|nice|great|best|really|very|lots?|few|tourists?|where|there|is|are|there's|around|about|time|days?|weeks?|nights?|make it|just|only|should|let's|lets|show|find|give|am|i'm|im|have|having|will|may|might|this|next|month|year|early|late|mid|pace)\b/g, ' ');
   const wants = t.split(/,|\band\b|&|\+|\.|\bor\b|\bby\b|\bnear\b/).map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length > 2)
     .flatMap(s => { const w = s.split(' '); return w.length > 1 && !known(s) && w.every(known) ? w : [s]; }).filter(s => { const v = N.get(s); if (o.land && v?.t == 'c') { (o.also ||= []).push(v.n); return false; } return true; }).slice(0, 4); if (wants.length) o.want = [...new Set(wants)];
   if (/^\s*(?:what|how|when|where|which|who|why|is|are|do|does|can|could|should|will)\b/i.test(text) && !o.days && !o.month && !o.season && !o.pace) o.q = true;

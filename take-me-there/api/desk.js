@@ -34,7 +34,7 @@ const JOBS = {
   slow: { t: 'Small things worth your time', uses: 3, p: 'Your job: the calm side of the trip. Find small things near these towns that people who live there do, that cost little and need no plan: a morning walk, a tea stop, a ferry ride, a bookshop, a bench with a view, a place to do nothing. Also find what past visitors say they wish they had known about the listed stops, such as the best hour to go or what to skip. Choose things that suit everyone who is going. No big sights.' }
 };
 const S = o => ({ type: 'object', additionalProperties: false, required: Object.keys(o), properties: o }), str = description => ({ type: 'string', description });
-const OUT = S({ found: { type: 'array', items: S({ what: str('The finding, at most nine words.'), when: { type: ['string', 'null'], description: 'The date or time it applies to, or null.' }, why: str('Why it matters here.'), act: str('One thing to do.'), weight: { type: 'string', enum: ['must', 'good', 'know'] }, source: str('The exact address of the page that says it.') }) }, gap: { type: ['string', 'null'] } });
+const OUT = S({ found: { type: 'array', items: S({ what: str('The finding, at most nine words.'), when: { type: ['string', 'null'], description: 'The date or time it applies to in at most eight words, written like 14 August, or null.' }, why: str('Why it matters here.'), act: str('One thing to do.'), weight: { type: 'string', enum: ['must', 'good', 'know'] }, source: str('The exact address of the page that says it.') }) }, gap: { type: ['string', 'null'] } });
 const PRICE = { 'claude-sonnet-5-6': [2, 10, .1, 2.5], 'claude-opus-5-6': [4, 20, .2, 5], 'claude-haiku-5-5': [.1, .5, .01, .125] };
 const usd = (m, u) => { const p = PRICE[m] || PRICE['claude-opus-5-6']; return (u.in * p[0] + u.out * p[1] + u.read * p[2] + u.write * p[3]) / 1e6 + u.searches * .01; };
 const bareUrl = u => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, '') + x.pathname.replace(/\/+$/, '')).toLowerCase(); } catch { return ''; } };
@@ -52,7 +52,7 @@ async function researcher(c, k, about, tell, u) {
   }
   if (r.stop_reason != 'end_turn') throw Error(k + ' ' + r.stop_reason);
   const o = JSON.parse(r.content.findLast(b => b.type == 'text').text), kept = [];
-  for (const f of o.found.slice(0, 5)) { const p = pages.get(bareUrl(f.source)); if (p && /^https?:/.test(p.u)) kept.push({ what: line(f.what, 110), when: line(f.when, 60), why: line(f.why, 420), act: line(f.act, 260), w: f.weight, u: p.u, s: p.t }); }
+  for (const f of o.found.slice(0, 5)) { const p = pages.get(bareUrl(f.source)); if (p && /^https?:/.test(p.u)) kept.push({ what: line(f.what, 110), when: line(f.when, 120), why: line(f.why, 420), act: line(f.act, 260), w: f.weight, u: p.u, s: p.t }); }
   return { found: kept, gap: line(o.gap, 240), dropped: o.found.length - kept.length, pages: pages.size };
 }
 
