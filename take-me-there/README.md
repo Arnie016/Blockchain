@@ -51,7 +51,7 @@ The traveller can also write to operators the owner has checked (`/operators` is
 
 ## The agent
 
-It is built not to go silent. `api/guide.js` tries, in order: the site's own Anthropic key, Vercel's AI gateway, then plain search with no AI at all. Every turn is recorded by the `guide` function in `supabase/functions`, which only listens to this site's production server. `/numbers` shows the live counts and which parts are switched on.
+It is built not to go silent. `api/guide.js` tries, in order: the site's own Anthropic key, Vercel's AI gateway, then plain search with no AI at all. The AI answers at most 300 questions a day for the whole site (200 for one visitor). The number is in `supabase/functions/guide/index.ts`, and nothing is sent to the AI until that check has said yes. After that, plain search answers. Every turn is recorded by the `guide` function in `supabase/functions`, which only listens to this site's production server. `/numbers` shows the live counts and which parts are switched on.
 
 Everything optional is switched on by adding a value in the Vercel project settings, never in this repository. `bash tools/keys.sh` asks for the API keys one at a time, checks each one with the company it belongs to, saves them in Vercel and restarts the site:
 

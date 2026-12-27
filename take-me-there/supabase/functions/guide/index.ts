@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
       const mine = await count("guide", ip, 24);
       if (mine >= 600) return say({ id: null, ai: false });
       await db.from("attempts").insert({ kind: "guide", who: ip });
-      const ai = mine < 200 && (await count("guide", null, 24)) < 6000;
+      const ai = mine < 200 && (await count("guide", null, 24)) <= 300; // 300 a day for the whole site, this one included
       const row = { sid: b.sid, who: id(b.who), mode: MODE.includes(b.mode) ? b.mode : "plan", lang: /^[a-zA-Z-]{2,12}$/.test(b.lang || "") ? b.lang : null, land: /^[A-Z]{2}$/.test(b.land || "") ? b.land : null, op: id(b.op), voice: b.voice === true, q: cut(b.q, 600) };
       let r = await db.from("guide_turns").insert(row).select("id").single();
       if (r.error?.code == "23503") r = await db.from("guide_turns").insert({ ...row, op: null }).select("id").single();
