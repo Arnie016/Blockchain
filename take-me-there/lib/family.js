@@ -18,12 +18,13 @@ function people(text) {
   const ages = s => (s.match(/\d{1,2}/g) || []).map(Number).filter(n => n < 18);
   const push = L => { if (!L.length) return false; w.k.push(...L); };
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an|two|three))* (?:adult|grown[- ]?up) (?:sons?|daughters?|child(?:ren)?|kids)\\b`, () => { w.a = Math.max(w.a, 2); });
-  cut(`(?:,? ?\\b(?:with|and|my|our|the|we have|have))*(?: ${NUMS})? ?${KIDS}(?:'s)?(?:,| who| that)*(?: are| is|:)?(?: aged?| ages?| of age)? ?\\(?(?:aged? |ages? )?(\\d{1,2}(?:(?:,| and| &|, and|/) ?\\d{1,2})*)\\b\\)?(?: ?(?:years? old|yrs?(?: old)?|yo\\b|year[- ]olds?))?(?! ?(?:days?|nights?|weeks?|pm|am|km))`, (x, n, a) => { const L = ages(a); if (!L.length) return false; push(L); kids = Math.max(kids, num(norm(n || ''))); });
+  cut(`(?:,? ?\\b(?:with|and|my|our|the|we have|have))*(?: ${NUMS})? ?${KIDS}(?:'s)?(?:,| who| that)*(?: are| is|:| of)?(?: aged?| ages?| of age)? ?\\(?(?:aged? |ages? )?(\\d{1,2}(?:(?:,| and| &|, and|/) ?\\d{1,2})*)\\b\\)?(?: ?(?:years? old|yrs?(?: old)?|yo\\b|year[- ]olds?))?(?! ?(?:days?|nights?|weeks?|pm|am|km))`, (x, n, a) => { const L = ages(a); if (!L.length) return false; push(L); kids = Math.max(kids, num(norm(n || ''))); });
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an))* (\\d{1,2}(?:(?:,| and| &|, and) ?(?:a |an )?\\d{1,2})*)[- ]?(?:years?|yrs?|yr)[- ]olds?(?: ${KIDS})?`, (x, a) => push(ages(a)));
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an))* aged? (\\d{1,2}(?:(?:,| and| &|, and) ?\\d{1,2})*)`, (x, a) => push(ages(a)));
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an))* (?:${NUMS} )?toddlers?\\b`, (x, n) => { for (let i = 0; i < (num(norm(n || '')) || 1); i++) w.k.push(2); });
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an))* (?:${NUMS} )?(?:new-?born|baby|babies|infants?)\\b(?! (?:elephant|animal|turtle)s?)`, (x, n) => { for (let i = 0; i < (num(norm(n || '')) || 1); i++) w.k.push(0); });
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an))* (?:${NUMS} )?(?:teen(?:ager)?s?|teenage ${KIDS})\\b`, (x, n) => { for (let i = 0; i < (num(norm(n || '')) || (/s\b/i.test(x) ? 2 : 1)); i++) w.k.push(15); });
+  const pair = String(text || '').match(new RegExp(`\\b(?:us ${NUMS}|${NUMS} of us)\\b(?=, (?:my|our)\\b|,? (?:and|plus) (?:my|our|the|an?|${NUMS}|${KIDS}|bab\\w+|toddlers?|teen\\w*)\\b)`, 'i')); if (pair) w.a = num(norm(pair[1] || pair[2]));
   // Older people, then how they get around and what they eat.
   cut(`(?:,? ?\\b(?:with|and|my|our|the|a|an|both))* (?:${NUMS} )?${OLD}(?: (?:who )?(?:can'?t|cannot) (?:walk|manage) (?:far|much|stairs|a lot))?`, (x, n) => { w.o += num(norm(n || '')) || (/parents\b|couple|people|seniors|grannies/i.test(x) ? 2 : 1); if (/can'?t|cannot/i.test(x)) w.walk = Math.max(w.walk, 1); });
   cut(`(?:,? ?\\b(?:and|with|my|our|the|a|one|who|is|in|uses?|needs?|someone|person|people|mother|father|mom|mum|dad|wife|husband|son|daughter|brother|sister|friend))* wheel ?chairs?(?: (?:user|access\\w*|friendly))?`, () => { w.walk = 2; });
@@ -38,12 +39,15 @@ function people(text) {
   cut(`(?:,? ?\\b(?:for|with|and|my|our|the|we have|have))* ${NUMS} (?:small |young |little )?${KIDS}\\b`, (x, n) => { kids = Math.max(kids, num(norm(n))); });
   cut(`(?:,? ?\\b(?:for|with|and|my|our|the|we have|have|good|great|fun))* (?:small |young |little )?(?:kids|children)\\b(?:[- ]friendly)?`, () => { kids = Math.max(kids, w.k.length || 2); });
   cut(`(?:,? ?\\b(?:and|with|my|our))* (?:son|daughter)\\b`, () => { kids = Math.max(kids, w.k.length, kids + 1); });
+  cut(`(?:,? ?\\b(?:for|just|with|and))* us ${NUMS}\\b(?= *(?:$|[,.;!?]|and\\b|plus\\b|with\\b|for\\b|in\\b))`, (x, n) => { total = num(norm(n)); });
   cut(`(?:,? ?\\b(?:for|we are|we're|there are|there will be|the))* ${NUMS} (?:people|persons|of us|friends|travell?ers|pax)\\b`, (x, n) => { total = num(norm(n)) + (/friends/i.test(x) ? 1 : 0); });
   cut(`(?:,? ?\\b(?:for|with|and|my|our|as|a|on|the))* (?:wife|husband|partner|girlfriend|boyfriend|fiancee?|spouse|honeymoon|couple(?! of))\\b(?: and (?:i|me)\\b)?`, () => { w.a = Math.max(w.a, 2); });
+  let more = 0; cut(`(?:,? ?\\b(?:with|and|plus|also))* (?:my|our) (?:${NUMS} )?(mum|mom|mother|dad|father|parents|in-?laws|sisters?|brothers?|aunts?|aunt(?:y|ie)|uncle|cousins?|niece|nephew)\\b(?!'s? | (?:lives?|was|said|told|loves?|likes?|wants?|hates?)\\b)`, (x, n, k) => { more += num(norm(n || '')) || (/^(?:parents|in-?laws|sisters|brothers|aunts|cousins)$/i.test(k) ? 2 : 1); });
   cut(`(?:,? ?\\b(?:i'm|i am|travell?ing|going))* (?:solo|alone|by myself|on my own|just me)\\b`, () => { w.a = 1; });
   cut(`(?:,? ?\\b(?:for|with|and|my|our|the|whole|entire|a|as a))* famil(?:y|ies)\\b(?: (?:trip|holiday|vacation))?`, () => { w.fam = 1; });
   if (!hit) return { who: null, rest: String(text || '') };
   while (w.k.length < kids) w.k.push(null); w.k = w.k.slice(0, 10);
+  if (pair) total = 0; if (more && !total) w.a = (w.a || 1) + more;
   if (total) { if (!w.a) w.a = Math.max(1, total - w.k.length - w.o); if (w.fam && !w.k.length && !w.o && total > 2) { w.k = Array(total - 2).fill(null); w.a = 2; } }
   if (!w.a) { if (w.k.length || w.o || w.fam) w.a = w.o && !w.k.length ? 1 : 2; else w.a = 0; } // 0: they told us what they eat, not how many they are
   return { who: w, rest: t.replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/(?:[,.] ?)+([,.])/g, '$1').trim() };
