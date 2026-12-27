@@ -1,0 +1,9 @@
+{
+  "id": "/", "name": "Take me there", "short_name": "Take me there", "description": "Search the world by what you want to do, and plan the trip.",
+  "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#141B4D", "categories": ["travel"],
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Plan a trip", "url": "/plan" }, { "name": "Bucket list", "url": "/bucket" }]
+}

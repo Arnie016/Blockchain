@@ -105,7 +105,11 @@ module.exports = async (req, res) => {
   const step = v => write({ t: 'step', v });
   if (heard.who) write({ t: 'who', v: fam });
   const draft = ask => { const r = P.make({ ...ask, who: fam, must, no }); if (!r) return null; r.steps.forEach(step); stage.push({ t: 'plan', v: r }); places += Object.keys(r.P).length; return r; };
-  const run = async (name, a) => { const t = Date.now(), out = await tool(name, a); const { people: _, ...kept } = a; steps.push({ k: 'tool', name, in: kept, out: name == 'make_plan' ? { nights: out.nights, days: out.days, matched: out.matched } : out, t0: t, t1: Date.now() }); return out; };
+  // What may be written down. Nothing about who is going, and once a position is shared, nothing that would show where.
+  const kin = !!(heard.who || msgs.some(m => m.role == 'user' && F.hide(m.text) != m.text)), AWAY = '(left out: it could show where they are)', q = F.hide(last.text);
+  const cover = v => !(fam || kin) || v == null ? v : typeof v == 'string' ? F.hide(v) : Array.isArray(v) ? v.map(cover) : typeof v == 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cover(x)])) : v;
+  const asked = ({ people: _, ...a }) => pos ? AWAY : cover(a), found = (name, out) => pos ? AWAY : out.error ? out : name == 'make_plan' ? { nights: out.nights, days: out.days, matched: out.matched } : out;
+  const run = async (name, a) => { const t = Date.now(), out = await tool(name, a); steps.push({ k: 'tool', name, in: asked(a), out: found(name, out), t0: t, t1: Date.now() }); return out; };
   const tool = async (name, a) => {
     used.push(name);
     if (name == 'find_places') { const [code, o] = find({ q: String(a.query || '').slice(0, 80), k: KIND[a.kind] || '', n: 6 }); if (code != 200) return { error: 'Use a query of at least two letters.' }; step(`Searched for **${String(a.query).slice(0, 60)}**: ${nf(o.total)} ${o.total == 1 ? 'place' : 'places'}`); show(o.places); return { total: o.total, countries: o.countries, places: o.places.map(brief) }; }
@@ -159,23 +163,29 @@ module.exports = async (req, res) => {
   };
 
   const sys = SYSTEM + (op ? `\n\nAnswering for one operator (mode: ask)\nThe traveller opened the page of ${op.name}. Answer questions about them only from the text in <operator>. If it does not say, tell the traveller you do not know and offer to write an enquiry they can send. Never invent a price, a date or availability.\n<operator>${JSON.stringify({ name: op.name, town: op.town, country: op.country, languages: op.langs, website: op.site, about: op.about })}</operator>` : '');
-  const convo = msgs.slice(0, -1).map(m => ({ role: m.role, content: m.text })).concat({ role: 'user', content: `<context>\nmode: ${op ? 'ask' : mode}\nlanguage of the page: ${lang}\nposition shared: ${pos ? 'yes' : 'no'}\non their trip: ${trip.join('; ') || 'nothing yet'}\ncurrent trip settings: ${now?.land ? JSON.stringify(now) : 'none yet'}\nwho is going: ${fam ? JSON.stringify({ adults: fam.a, children_ages: fam.k, grandparents: fam.o, food: fam.food.map(f => F.FOODS[f]), walking: ['no limits said', 'someone cannot walk far', 'someone uses a wheelchair'][fam.walk], ...(fam.sick ? { gets_car_sick: true } : {}), ...(fam.swim ? { someone_cannot_swim: true } : {}) }) : 'not said yet'}\nshown on screen (ids): ${seen.join('; ') || 'nothing yet'}\n</context>\n<traveller>${last.text}</traveller>` });
+  const prose = s => pos ? AWAY : fam || kin ? F.veil(s) : s;
+  const brief2 = keep => msgs.slice(0, -1).map(m => ({ role: m.role, content: !keep ? m.text : m.role == 'user' ? F.hide(m.text) : prose(m.text) })).concat({ role: 'user', content: `<context>\nmode: ${op ? 'ask' : mode}\nlanguage of the page: ${lang}\nposition shared: ${pos ? 'yes' : 'no'}\non their trip: ${trip.join('; ') || 'nothing yet'}\ncurrent trip settings: ${now?.land ? JSON.stringify(now) : 'none yet'}\nwho is going: ${fam && keep ? '(left out)' : fam ? JSON.stringify({ adults: fam.a, children_ages: fam.k, grandparents: fam.o, food: fam.food.map(f => F.FOODS[f]), walking: ['no limits said', 'someone cannot walk far', 'someone uses a wheelchair'][fam.walk], ...(fam.sick ? { gets_car_sick: true } : {}), ...(fam.swim ? { someone_cannot_swim: true } : {}) }) : 'not said yet'}\nshown on screen (ids): ${keep && pos ? AWAY : seen.join('; ') || 'nothing yet'}\n</context>\n<traveller>${keep ? q : last.text}</traveller>` });
+  const convo = brief2(false);
+  // The AI's own notes can name the children or the street, so they are only written down when neither was shared.
+  const noted = L => { const quiet = fam || kin || pos || L.some(x => x.input?.people); return L.flatMap(x => x.type == 'thinking' ? x.thinking ? [{ type: 'thinking', thinking: quiet ? '(left out: it may mention the family or where they are)' : x.thinking }] : [] : x.type == 'text' ? [{ type: 'text', text: prose(x.text) }] : x.type == 'tool_use' ? [{ type: 'tool_use', id: x.id, name: x.name, input: asked(x.input || {}) }] : []); };
   const tries = [];
   if (process.env.ANTHROPIC_API_KEY) { const c = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: 30000, maxRetries: 0 }); tries.push({ via: 'anthropic', c, model: MODEL, safety: true }, { via: 'anthropic', c, model: MODEL }); }
   if (oidc) tries.push({ via: 'gateway', c: new Anthropic({ apiKey: null, authToken: oidc, baseURL: 'https://ai-gateway.vercel.sh', timeout: 30000, maxRetries: 0 }), model: process.env.GUIDE_GATEWAY_MODEL || 'anthropic/' + MODEL.replace(/-(\d+)-(\d+)$/, '-$1.$2') });
+  let now1 = null; // the call to the AI that is under way, for the record if it fails
   const ai = async () => {
     for (const t of tries) {
       if (stopped) return false;
       const dog = setTimeout(() => { if (!said && !buf) live?.abort(); }, 20000); // nothing said in twenty seconds: give up on this one
       try {
-        const m = convo.slice();
+        const m = convo.slice(), log = [{ role: 'system', content: sys }, ...brief2(true)];
         for (let i = 0; i < 5 && !stopped; i++) {
           const p = { model: t.model, max_tokens: 4000, system: sys, tools: TOOLS, messages: m, thinking: { type: 'adaptive', display: 'summarized' }, output_config: { effort: ['low', 'medium', 'high'].includes(process.env.GUIDE_EFFORT) ? process.env.GUIDE_EFFORT : 'medium' } };
           // With the site's own key, a request the model declines for safety is handed to another model in the same call.
           live = t.safety ? t.c.beta.messages.stream({ ...p, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }) : t.c.messages.stream(p);
-          live.on('text', feed);
-          const t1 = Date.now(), r = await live.finalMessage();
-          steps.push({ k: 'model', name: t.via, model: r.model || t.model, t0: t1, t1: Date.now(), in: r.usage?.input_tokens, out: r.usage?.output_tokens, stop: r.stop_reason });
+          now1 = { k: 'model', via: t.via, model: t.model, effort: p.output_config.effort, t0: Date.now(), input: log.slice() }; const one = now1;
+          live.on('text', x => { one.first ||= Date.now(); feed(x); });
+          const r = await live.finalMessage(); now1 = null;
+          steps.push({ ...one, model: r.model || t.model, t1: Date.now(), output: { role: 'assistant', content: noted(r.content) }, usage: r.usage, stop: r.stop_reason });
           for (const x of r.content) if (x.type == 'thinking' && x.thinking) write({ t: 'think', v: String(x.thinking).slice(0, 900) });
           if (r.stop_reason == 'refusal') { if (!said && !buf.trim()) feed(DECLINE); break; }
           const cut = r.content.findLastIndex(x => x.type == 'fallback'), calls = r.content.filter((x, j) => x.type == 'tool_use' && j > cut);
@@ -183,6 +193,7 @@ module.exports = async (req, res) => {
           m.push({ role: 'assistant', content: r.content.filter((x, j) => j >= cut || !['thinking', 'redacted_thinking', 'tool_use'].includes(x.type)) });
           const out = []; for (const c of calls) out.push({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(await run(c.name, c.input && typeof c.input == 'object' ? c.input : {})) });
           m.push({ role: 'user', content: out });
+          log.push({ role: 'assistant', content: noted(r.content) }, { role: 'user', content: calls.map((c, j) => ({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(steps.at(j - calls.length).out) })) });
         }
         if (stopped) return false;
         flush(); if (!said) throw Error('nothing was said');
@@ -190,14 +201,14 @@ module.exports = async (req, res) => {
       } catch (e) {
         err = `${t.via}${t.safety ? '+' : ''} ${e.status || ''} ${String(e.message || e).replace(/https?:\/\/\S+/g, '').slice(0, 160)}`.trim(); if (!stopped) console.error('guide:', err);
         if (said || buf.trim()) { flush(); via = t.via; return true; } // already talking: keep what was said
-        steps.push({ k: 'fail', name: t.via, out: err, t0: Date.now(), t1: Date.now() }); reset();
+        if (now1) steps.push({ ...now1, t1: Date.now(), err }); now1 = null; reset();
       } finally { clearTimeout(dog); }
     }
     return false;
   };
 
   // The record keeper also says whether this visitor may still use the AI today. The AI starts at once and is held back until it answers.
-  const gate = tell({ do: 'gate', sid: b.sid, who: b.who, mode: op ? 'ask' : mode, lang, land: String(req.headers['x-vercel-ip-country'] || '').toUpperCase(), op: op?.id, voice: b.voice === true, q: heard.who ? F.hide(last.text) : last.text });
+  const gate = tell({ do: 'gate', sid: b.sid, who: b.who, mode: op ? 'ask' : mode, lang, land: String(req.headers['x-vercel-ip-country'] || '').toUpperCase(), op: op?.id, voice: b.voice === true, q });
   const run1 = tries.length ? ai().catch(() => false) : Promise.resolve(false);
   const g = await gate; let ok = false;
   sign = !!(dg && g?.id && voices()[lang.slice(0, 2).toLowerCase()]);
@@ -205,8 +216,8 @@ module.exports = async (req, res) => {
   else { open = true; held.splice(0).forEach(o => res.write(ser(o))); ok = await run1; }
   if (!ok) { reset(); open = true; held.splice(0).forEach(o => res.write(ser(o))); via = 'rules'; wordsFirst = true; try { await plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });
-  const ms = Date.now() - t0;
-  await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a: fam ? F.hide(said) : said, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
-    trace({ id: g?.id || randomUUID(), sid: b.sid, who: UUID.test(b.who) ? b.who : undefined, mode: op ? 'ask' : mode, lang, voice: b.voice === true, q: heard.who ? F.hide(last.text) : last.text, a: fam ? F.hide(said) : said, via, ms, first, err, steps, t0 })]), new Promise(r => setTimeout(r, 3000))]);
+  const ms = Date.now() - t0, a = prose(said);
+  await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
+    trace({ id: g?.id || randomUUID(), sid: b.sid, who: UUID.test(b.who) ? b.who : undefined, mode: op ? 'ask' : mode, lang, voice: b.voice === true, q, a, via, ms, first, err, steps, t0 })]), new Promise(r => setTimeout(r, 3000))]);
   res.end();
 };

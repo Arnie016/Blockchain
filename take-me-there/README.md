@@ -53,7 +53,7 @@ The traveller can also write to operators the owner has checked (`/operators` is
 
 It is built not to go silent. `api/guide.js` tries, in order: the site's own Anthropic key, Vercel's AI gateway, then plain search with no AI at all. Every turn is recorded by the `guide` function in `supabase/functions`, which only listens to this site's production server. `/numbers` shows the live counts and which parts are switched on.
 
-Everything optional is switched on by adding a value in the Vercel project settings, never in this repository:
+Everything optional is switched on by adding a value in the Vercel project settings, never in this repository. `bash tools/keys.sh` asks for the API keys one at a time, checks each one with the company it belongs to, saves them in Vercel and restarts the site:
 
 | Setting | What it turns on |
 |---|---|
@@ -64,6 +64,8 @@ Everything optional is switched on by adding a value in the Vercel project setti
 | `GOOGLE_PLACES_KEY` | Google reviews on `/reviews` |
 | `DEEPGRAM_API_KEY` | Deepgram listening in many languages and a natural voice |
 | `DEEPGRAM_VOICES` | Extra voices by language, as JSON; English is on by default |
-| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | A step-by-step trace of every answer in Langfuse (`LANGFUSE_BASE_URL` if not the EU cloud) |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | A step-by-step trace of every answer and photo check in Langfuse. The public value can be the `pk-lf-` key or the project ID. `LANGFUSE_BASE_URL` if not the EU cloud |
+
+Traces are written by `lib/trace.js` after an answer is finished. Family and health details, anything that would show a shared position, and photographs are taken out before a trace is made.
 
 Without any of them the guide still works: plain search answers, and the browser's own listening and voice are used.

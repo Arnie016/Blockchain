@@ -53,7 +53,11 @@ function people(text) {
   return { who: w, rest: t.replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').replace(/(?:[,.] ?)+([,.])/g, '$1').trim() };
 }
 // Keeps family details out of the record: the sentence stays, the people in it do not.
-const hide = s => { const { who, rest } = people(s); return who ? (rest + ' (family details left out)').trim() : String(s || ''); };
+// What the reading above does not need but the record must not hold either: other ways to name them, and anyone's health.
+const OUT = '(family details left out)', KIN = /\b(?:kids?|child(?:ren)?|toddlers?|bab(?:y|ies)|infants?|teen(?:s|agers?)?|sons?|daughters?|little ones?|young(?:er|est)(?: one)?|eld(?:er|est)|grand(?:ma|pa|parents?|mother|father|children|kids|son|daughter)|grann(?:y|ies)|parents?|mother|father|mum|mom|dad|wife|husband|spouse|in-?laws|famil(?:y|ies)|[\w-]+[- ]years?[- ]olds?|age[ds]? (?:of )?\d+|wheel ?chairs?|strollers?|prams?|pregnan\w+|allerg\w+|diabet\w+|asthma\w*|autis\w+|epilep\w+|disab\w+|dementia|cancer|dialysis|pacemaker|medication|(?:car|motion|sea)[- ]?sick\w*)\b/i;
+const hide = s => { const { who, rest } = people(s), L = rest.split(/(?<=[.!?;,])\s+|\s+(?=(?:and|but|so|because)\b)/i), ok = L.filter(x => !KIN.test(x)); return who || ok.length < L.length ? (ok.join(' ').replace(/^(?:and|but|so|because)\b\s*/i, '') + ' ' + OUT).trim() : String(s || ''); };
+// The same for what the AI wrote: a sentence that touches the family goes as a whole.
+const veil = s => { let gone = false; const L = String(s || '').split(/(?<=[.!?])\s+/).filter(x => !(KIN.test(x) || people(x).who) || !(gone = true)); return (L.join(' ') + (gone ? ' ' + OUT : '')).trim(); };
 const clean = w => { if (!w || typeof w != 'object') return null; const n = (v, a, b) => Math.min(b, Math.max(a, Math.round(+v || 0))), o = { a: n(w.a, 0, 20), k: (Array.isArray(w.k) ? w.k : []).slice(0, 10).map(x => x == null || x === '' || !Number.isFinite(+x) ? null : n(x, 0, 17)), o: n(w.o, 0, 8), food: (Array.isArray(w.food) ? w.food : []).filter(f => Object.hasOwn(FOODS, f)).slice(0, 6), walk: n(w.walk, 0, 2), ...(w.sick ? { sick: 1 } : {}), ...(w.swim ? { swim: 1 } : {}), ...(w.fam ? { fam: 1 } : {}) }; return o.a || o.k.length || o.o || o.food.length || o.walk || o.fam ? o : null; };
 // What someone just said, on top of what was known.
 const join = (old, w) => { if (!old) return clean(w); if (!w) return clean(old); const o = { ...old }; if (w.a) o.a = w.a; if (w.k.length) o.k = w.k; if (w.o) o.o = w.o; o.food = [...new Set([...(old.food || []), ...w.food])]; o.walk = Math.max(old.walk || 0, w.walk); for (const k of ['sick', 'swim', 'fam']) if (w[k]) o[k] = 1; return clean(o); };
@@ -157,4 +161,4 @@ function questions(O, r, w, opt = {}) {
   const c = r.bases[0]?.cl; if (!a.month && c) { const L = c.map((x, i) => [Math.abs(x[1] - 25) + Math.max(0, x[2] - 80) / 12, i]).sort((x, y) => x[0] - y[0]).slice(0, 4).map(x => x[1]).sort((x, y) => x - y); Q.splice(1, 0, { id: 'when', q: 'When could you go?', why: `These are usually the kindest months in ${bare(r.bases[0].t)}.`, opts: L.map(i => ({ l: cap(i), d: `${c[i][0]} to ${c[i][1]} °C, ${c[i][2]} mm of rain`, m: i + 1 })) }); }
   return Q;
 }
-module.exports = { people, hide, clean, join, fit, bands: who, notice, questions, kinds, persons, said, FOODS, DIET, YES, GROWN };
+module.exports = { people, hide, veil, clean, join, fit, bands: who, notice, questions, kinds, persons, said, FOODS, DIET, YES, GROWN };

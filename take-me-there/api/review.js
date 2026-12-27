@@ -3,6 +3,7 @@
 const { createHash } = require('crypto');
 const jpeg = require('jpeg-js');
 const Anthropic = require('@anthropic-ai/sdk').default;
+const trace = require('../lib/trace.js');
 const { jsonSchemaOutputFormat } = require('@anthropic-ai/sdk/helpers/json-schema');
 const SB = 'https://uotidixfqtxldmhtmfzg.supabase.co', KEY = 'sb_publishable_B87fjOkbgG1b41I71I3kzQ_dL2IaRAr';
 
@@ -40,7 +41,7 @@ module.exports = async (req, res) => {
   if (req.method != 'POST') return say(405, { error: 'post' });
   const auth = req.headers.authorization || '', oidc = req.headers['x-vercel-oidc-token'], id = String(req.body?.id || '');
   if (!/^Bearer \S+$/.test(auth) || !/^[0-9a-f-]{36}$/.test(id)) return say(400, { error: 'ask' });
-  const tell = o => fetch(SB + '/functions/v1/verdict', { method: 'POST', headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...o }) });
+  let seenBy; const tell = o => fetch(SB + '/functions/v1/verdict', { method: 'POST', headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...o }) });
   try {
     // Asked with the uploader's own sign-in, so nobody can send in someone else's photograph.
     const own = { apikey: KEY, Authorization: auth };
@@ -61,11 +62,12 @@ module.exports = async (req, res) => {
     // With the site's own Anthropic key when one is set, otherwise through Vercel's gateway, which needs no key.
     const key = process.env.ANTHROPIC_API_KEY, model = process.env.PHOTO_CHECK_MODEL || '';
     const ai = key ? new Anthropic({ apiKey: key, timeout: 40000, maxRetries: 1 }) : new Anthropic({ apiKey: null, authToken: oidc, baseURL: 'https://ai-gateway.vercel.sh', timeout: 40000, maxRetries: 1 });
+    const words = { place: p.place, country: p.country, line: p.line }, note = { via: key ? 'anthropic' : 'gateway', model: key ? model.replace(/^anthropic\//, '').replace(/\./g, '-') : model, effort: 'medium', words, input: [{ role: 'system', content: RULES }, { role: 'user', content: `(the photograph itself is not kept here)\n<text>${JSON.stringify(words)}</text>` }], t0: Date.now() };
     const m = await ai.messages.parse({
-      model: key ? model.replace(/^anthropic\//, '').replace(/\./g, '-') : model, max_tokens: 4000, system: RULES, output_config: { effort: 'medium', format },
-      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpg.toString('base64') } }, { type: 'text', text: `<text>${JSON.stringify({ place: p.place, country: p.country, line: p.line })}</text>` }] }]
-    });
-    const v = m.parsed_output;
+      model: note.model, max_tokens: 4000, system: RULES, output_config: { effort: 'medium', format },
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: jpg.toString('base64') } }, { type: 'text', text: `<text>${JSON.stringify(words)}</text>` }] }]
+    }).catch(e => trace.photo({ ...note, t1: Date.now(), err: `${e.status || ''} ${String(e.message).slice(0, 160)}`.trim() }).then(() => { throw e; }));
+    const v = m.parsed_output; seenBy = trace.photo({ ...note, model: m.model, t1: Date.now(), verdict: v || m.stop_reason, output: { role: 'assistant', content: JSON.stringify(v) }, usage: m.usage, stop: m.stop_reason });
     let keep = false, reason = 'This one could not be checked, so it was not added. A different photo may work.', score = 0;
     if (m.stop_reason == 'end_turn' && v && Array.isArray(v.problems) && Number.isInteger(v.quality)) {
       keep = v.kind == 'camera' && v.quality >= 6 && !v.problems.length; reason = String(v.reason); score = v.quality;
@@ -73,7 +75,7 @@ module.exports = async (req, res) => {
 
     const w = await tell({ sha256, dhash: seen.dhash, w: seen.w, h: seen.h, keep, reason, score });
     if (!w.ok) throw Error('verdict ' + w.status + ' ' + (await w.text()).slice(0, 100));
-    const end = await w.json(); say(200, { keep: !!end.keep, reason: end.keep ? null : end.reason || reason });
+    const end = await w.json(); await seenBy; say(200, { keep: !!end.keep, reason: end.keep ? null : end.reason || reason });
   } catch (e) { // A failure on our side is not the photo's fault, so the try is given back.
     console.error(e.status || '', e.message); if (!e.counts && e.status != 400) await tell({ release: true }).catch(() => { }); say(503, { error: 'later' }); }
 };
