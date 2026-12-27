@@ -100,4 +100,25 @@ function near(o) {
 const ideas = () => [...Object.keys(MEAN)];
 // One place by its name and town, the way the trip page names it.
 let IDX; const get = id => { if (!IDX) { IDX = new Map(); for (const p of load()) IDX.set(p.n + '|' + p.p, p); } const p = IDX.get(id); return p ? card(p) : null; };
-module.exports = { find, near, get, ideas, warm: load };
+// Wider meanings, used only when planning, where a loose word should still find something.
+const MORE = {
+  food: 'street food|hawker\\w*|night markets?|food (?:stalls?|courts?|markets?|tours?)|cooking class\\w*|local (?:food|dishes|cuisine)', kids: 'kids|children|famil(?:y|ies)|playground|zoo|aquarium|theme park|amusement park', temple: 'temples?|shrines?|pagodas?|monaster(?:y|ies)', beach: 'beach(?:es)?', sea: 'beach(?:es)?|seaside|coast(?:al|line)?|seafront|islands?',
+  museum: 'museums?', history: 'historic\\w*|ruins?|castles?|fort(?:ress)?|ancient|palaces?|medieval', nature: 'national parks?|forests?|waterfalls?|hik(?:e|es|ing)|nature reserve|gorge|wildlife|lakes?', view: 'view ?points?|panoram\\w*|lookouts?|observation deck|rooftop|(?:great|best|good|beautiful|stunning) views?', shopping: 'markets?|bazaars?|souvenirs?|handicrafts?', art: 'art (?:museum|galler(?:y|ies)|centre|center)|street art|murals?|galler(?:y|ies)', sauna: 'saunas?|hammams?|turkish baths?|spa', nightlife: 'nightlife|live music|night ?clubs?|jazz|rooftop bar', hiking: 'hik(?:e|es|ing)|trek(?:s|king)?|trails?', architecture: 'architect\\w*', music: 'live music|concerts?|jazz|opera|orchestra', church: 'church(?:es)?|cathedrals?|basilicas?', garden: 'gardens?|arboretum|parks?', 'national park': 'national parks?', skiing: 'ski(?:ing|s)?|snowboard\\w*|slopes?', reindeer: 'reindeer', husky: 'husk(?:y|ies)|dog ?sled\\w*', surfing: 'surf\\w*', vegetarian: 'vegetarian|vegan', island: 'islands?', wildlife: 'wildlife|safari|national park|bird ?watching|sanctuary', wine: 'win(?:e|ery|eries)|vineyards?', coffee: 'coffee|roaster\\w*'
+};
+const wide = q => [q, q.replace(/s$/, ''), q.replace(/es$/, ''), q.replace(/ies$/, 'y')].map(x => Object.hasOwn(MORE, x) ? MORE[x] : Object.hasOwn(MEAN, x) ? MEAN[x] : null).find(Boolean) || null;
+// A way to ask whether a place is about something, shared with the planner: an idea, a named experience, or plain words.
+function topic(w) {
+  const q = norm(String(w || '').trim()).slice(0, 60); if (q.length < 3) return null; const E = EXPS(), body = Object.hasOwn(E, q) ? E[q] : wide(q), no = Object.hasOwn(NOT, q) ? NOT[q] : null;
+  if (body) { const r = new RegExp('\\b(?:' + body + ')\\b'); return { test: p => r.test(p.N) || r.test(no ? p.D.replace(no, '') : p.D) }; }
+  const L = q.split(/[^\p{L}\p{N}]+/u).filter(x => x.length > 1 && !/^(?:the|and|for|with|to|of|a|an|in)$/.test(x)).slice(0, 5).map(x => new RegExp('(?<![\\p{L}\\p{N}])' + esc(stem(x)), 'u')); if (!L.length) return null;
+  return { test: p => { const t = p.N + ' ' + p.D; return L.every(r => r.test(t)); } };
+}
+// Where in the world something is: how many places per country, and rough dots for a glowing map.
+let ALL; function heat(wants) {
+  const T = (wants || []).map(topic).filter(Boolean); if (!T.length && ALL) return ALL;
+  const by = {}, cell = {}; let n = 0;
+  for (const p of load()) { if (T.length ? !T.some(t => t.test(p)) : !p.im) continue; n++; if (p.c) by[p.c] = (by[p.c] || 0) + 1; const k = Math.round(p.la * 2) / 2 + ',' + Math.round(p.lo * 2) / 2; cell[k] = (cell[k] || 0) + 1; }
+  const o = { n, by: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 24), dots: Object.entries(cell).sort((a, b) => b[1] - a[1]).slice(0, 1400).map(([k, v]) => [...k.split(',').map(Number), v]) };
+  if (!T.length) ALL = o; return o;
+}
+module.exports = { find, near, get, ideas, topic, heat, pic, known: w => !!wide(norm(w)), warm: load };
