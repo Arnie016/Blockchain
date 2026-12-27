@@ -1,13 +1,15 @@
 // Sends each question to Langfuse, so every answer can be opened there and read step by step: what the AI was asked,
 // what it looked up, what it said and why, how long each part took and what it cost.
-// It uses Langfuse's own SDK. It only runs when both Langfuse values are set, and it never gets in the way: any failure here is swallowed.
+// It uses Langfuse's own SDK. It only runs when both Langfuse values are set, and it never gets in the way: a failure is only written to the server's log.
 //
 // Nothing is captured automatically. The caller hands over a finished turn with the family's details and a shared
 // position already taken out, and only then is anything written. Automatic capture would send the raw question first.
 let kit;
 const open = () => kit ||= (() => {
-  const { context } = require('@opentelemetry/api'), { AsyncLocalStorageContextManager } = require('@opentelemetry/context-async-hooks'), { BasicTracerProvider } = require('@opentelemetry/sdk-trace-base');
+  const { context, diag, DiagLogLevel } = require('@opentelemetry/api'), { AsyncLocalStorageContextManager } = require('@opentelemetry/context-async-hooks'), { BasicTracerProvider } = require('@opentelemetry/sdk-trace-base');
   const { LangfuseSpanProcessor } = require('@langfuse/otel'), T = require('@langfuse/tracing'), e = process.env;
+  const say = m => console.error('trace:', String(m).slice(0, 300)), hush = () => { };
+  diag.setLogger({ error: say, warn: hush, info: hush, debug: hush, verbose: hush }, { logLevel: DiagLogLevel.ERROR, suppressOverrideMessage: true }); // a refused key shows up in the server's log
   context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable()); // carries the session and visitor onto every step
   // LANGFUSE_PUBLIC_KEY holds either the project's public key (pk-lf-...) or its project ID, whichever Langfuse showed.
   const pub = e.LANGFUSE_PUBLIC_KEY.trim(), secretKey = e.LANGFUSE_SECRET_KEY.trim(), byId = !pub.startsWith('pk-lf-');
@@ -29,7 +31,7 @@ const send = async (root, about, parts) => {
       r.end(at(Math.max(root.t0, root.t1)));
     });
     await out.forceFlush(); return true;
-  } catch { return false; }
+  } catch (e) { console.error('trace:', String(e.message).slice(0, 300)); return false; }
 };
 
 // One call to the AI. A failed one stays visible, in red, with the reason.
