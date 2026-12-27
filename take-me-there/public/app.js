@@ -21,7 +21,7 @@ document.addEventListener('error', e => {
   const n = i.dataset.t = (+i.dataset.t || 0) + 1, u = i.src, m = u.match(/commons\/thumb\/(.+)\/330px-[^/]+$/);
   if (n == 1 && u.startsWith('https://thumb.')) return void setTimeout(() => i.src = u, 2000 + Math.random() * 2500);
   if (n == 2 && m) { i.src = 'https://upload.wikimedia.org/wikipedia/commons/' + m[1]; return; }
-  const row = i.closest('.open, .gpic'); if (row) row.classList.add('np'); i.remove();
+  const row = i.closest('.open, .gpic, .fcard'); if (row) row.classList.add('np'); i.remove();
 }, true);
 
 /* ---------- data ---------- */
@@ -59,7 +59,7 @@ const mapSvg = async (cls, click, label, inner = '') => `<svg class="map" viewBo
 export const go = (u, rep) => { history[rep ? 'replaceState' : 'pushState'](0, '', u); route(); };
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="/"]');
-  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target) { e.preventDefault(); if ($('#place').open) $('#place').close(); go(a.getAttribute('href')); }
+  if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey && !a.target && !/^\/to\//.test(a.getAttribute('href'))) { e.preventDefault(); if ($('#place').open) $('#place').close(); go(a.getAttribute('href')); }
 });
 addEventListener('popstate', () => route(true));
 const people = () => import('/people.js'), gd = () => import('/guide.js'), pl = () => import('/plan.js'), bk = () => import('/bucket.js');
@@ -67,19 +67,21 @@ toggleTrip.save = save; export { inTrip, toggleTrip, place, airportField, near a
 // Everything this site ever wrote on this device, gone in one go.
 export const wipe = async () => { if (!confirm('Delete your bucket list, trips, who is coming, flights, passport and photos from this browser? This cannot be undone.')) return; try { for (const k of Object.keys(localStorage)) if (/^(tmt-|take-me-there)/.test(k)) delete localStorage[k]; sessionStorage.clear(); } catch { } await new Promise(ok => { const r = indexedDB.deleteDatabase(KEY); r.onsuccess = r.onerror = r.onblocked = ok; }); location.href = '/'; };
 // A real photograph from a country, for a button that stands for it.
+// A photograph with its credit line, by experience or by the start of its title.
+export const shot = (k, want) => { const e = EXPS.find(x => x.id == k), p = e ? PHOTOS[e.p] : PHOTOS.find(x => x.t.startsWith(k)); return p ? { src: src(p, want), t: p.t, c: p.c, credit: credit(p) } : null; };
 export const landPhoto = c => { const p = PHOTOS.filter(p => p.c == c && p.r < 2.6 && p.r > .9).sort((a, b) => (b.h ? 1 : 0) - (a.h ? 1 : 0))[0]; return p ? src(p, 330) : ''; };
 import { canListen, listen, speak, boardHTML, board } from '/extras.js';
 let voiced = false;
 let leave = [], turn = 0; export const onLeave = f => leave.push(f);
 async function route(back) {
   leave.splice(0).forEach(f => f()); const me = ++turn, u = new URL(location), [, a = '', b = ''] = u.pathname.split('/').map(decodeURIComponent);
-  const tab = { trip: 'plan', bucket: 'bucket', reviews: '', terms: '', plan: 'plan', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '', guide: 'plan', operators: '', numbers: '' }[a] ?? 'home';
+  const tab = { '': '', to: '', explore: 'home', trip: 'plan', bucket: 'bucket', reviews: '', terms: '', plan: 'plan', flights: 'flights', passport: 'passport', photos: 'photos', share: 'photos', people: 'photos', photo: 'photos', about: '', guide: 'plan', operators: '', numbers: '' }[a] ?? 'home';
   $$('[data-nav]').forEach(n => n.dataset.nav == tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current'));
-  document.body.className = a ? (a == 'flights' ? 'nofoot' : a == 'plan' ? 'nofoot bare' : '') : 'home';
-  const page = { '': home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, terms, bucket: async l => onLeave(await (await bk()).bucket(l)), reviews: async l => (await bk()).reviews(l), plan: async l => (await pl()).planner(l), guide: async l => u.searchParams.get('op') ? (await gd()).guide(l) : go('/plan' + (u.searchParams.get('q') ? '?q=' + encodeURIComponent(u.searchParams.get('q')) : ''), true), operators: async () => (await gd()).operators(), numbers: async l => (await gd()).numbers(l), photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
+  document.body.className = !a ? 'land' : a == 'explore' ? 'home' : (a == 'flights' ? 'nofoot' : a == 'plan' ? 'nofoot bare' : '');
+  const page = { '': async l => (await import('/home.js')).home(l), explore: home, find: () => results(u.searchParams.get('q') || ''), do: () => results('', b), country: () => country(b), trip, flights, passport, about, terms, bucket: async l => onLeave(await (await bk()).bucket(l)), reviews: async l => (await bk()).reviews(l), plan: async l => (await pl()).planner(l), guide: async l => u.searchParams.get('op') ? (await gd()).guide(l) : go('/plan' + (u.searchParams.get('q') ? '?q=' + encodeURIComponent(u.searchParams.get('q')) : ''), true), operators: async () => (await gd()).operators(), numbers: async l => (await gd()).numbers(l), photos: async l => (await people()).photos(l), share: async l => (await people()).share(l), people: async l => (await people()).person(b, l), photo: async l => (await people()).photo(b, l) }[a] || missing;
   if (!back) scrollTo(0, 0);
   try { await page(() => me == turn); } catch (e) { if (me != turn) return; console.error(e); main.innerHTML = `<section><h1>That page did not load</h1><p class="msg">The connection may have dropped.</p><button class="btn">Try again</button></section>`; $('.btn', main).onclick = () => route(); }
-  const h = $('h1', main); document.title = (h && a ? h.textContent.trim() + ', ' : '') + 'Take me there';
+  const h = $('h1', main); document.title = a == 'explore' ? 'Explore, Take me there' : (h && a ? h.textContent.trim() + ', ' : '') + 'Take me there';
   if (!back && a) main.focus({ preventScroll: true });
 }
 const missing = () => { main.innerHTML = `<section><h1>Nothing at this address</h1><p class="msg">The link may be old. <a href="/">Search for something to do</a> instead.</p></section>`; };
