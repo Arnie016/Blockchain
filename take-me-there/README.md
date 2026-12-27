@@ -34,6 +34,19 @@ place text is CC BY-SA 4.0 by Wikivoyage contributors, shortened. Every photogra
 
 `api/book.js` is the booking agent. A traveller approves the site, date, people and details first; then Browser Use opens that business's own website in a cloud browser, fills in the form and stops before paying. The address always comes from this site's own data. Each run has a one dollar ceiling, and each visitor gets five runs a day. It has been tested against a stand-in, not yet against the real service. Without a key, every stop opens the business's own site, email or phone.
 
+### Who is coming
+
+`lib/family.js` reads a family out of a plain sentence ("us two, my mum and kids of 6 and 10"), weighs every stop for each of them, and says what it noticed about the trip: long roads, heavy rain, days with nothing for the youngest, the nearest hospital, a saved place that did not fit. Each note names its source and offers a fix that can be undone. It asks one question at a time and never needs an answer.
+
+Who is coming stays in the browser. It is sent only to work out the trip, never in an address, never in a shared link and never in the record. One press forgets it.
+
+### Bucket list and reviews
+
+- `public/bucket.js` is the bucket list. It is kept in the browser, and one press plans a trip around a country's saved places.
+- A place shows what other guides and this site's visitors wrote about it, to scroll through sideways.
+- `api/reviews.js` fetches up to five Google reviews for `/reviews` when `GOOGLE_PLACES_KEY` is set. They carry the writer's name and a link, sit on a page with no map, and are never stored, as Google's terms ask. It has been tested against a stand-in, not yet against Google. Set a daily quota on the key in Google Cloud, because each lookup is billed.
+- `public/pics.js` looks on Wikimedia Commons for a real photograph of a place that has none. No clear match means no picture.
+
 The traveller can also write to operators the owner has checked (`/operators` is where they ask to be listed). The site sells nothing and takes no payments.
 
 ## The agent
@@ -48,6 +61,7 @@ Everything optional is switched on by adding a value in the Vercel project setti
 | `GUIDE_MODEL` | Which Claude model answers (default `claude-opus-5-6`) |
 | `GUIDE_EFFORT` | How hard it thinks: `low`, `medium` (default) or `high` |
 | `BROWSER_USE_API_KEY` | The booking agent |
+| `GOOGLE_PLACES_KEY` | Google reviews on `/reviews` |
 | `DEEPGRAM_API_KEY` | Deepgram listening in many languages and a natural voice |
 | `DEEPGRAM_VOICES` | Extra voices by language, as JSON; English is on by default |
 | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | A step-by-step trace of every answer in Langfuse (`LANGFUSE_BASE_URL` if not the EU cloud) |

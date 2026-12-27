@@ -79,6 +79,7 @@ export async function numbers(live) {
     + row(true, 'Plain search, the spare', 'Answers from the site’s places with no AI when everything else is down.')
     + row(he.ears == 'deepgram', 'Deepgram listening and voice', he.ears == 'deepgram' ? 'Speech goes to Deepgram to be understood and read aloud.' : 'Not set up. The browser’s own listening and voice are used.')
     + row(he.booking, 'Booking agent', he.booking ? 'Opens a business’s own site in a cloud browser and stops before paying.' : 'Not set up. The planner opens each business’s own site, email or phone instead.')
+    + row(he.reviews, 'Google reviews', he.reviews ? 'Up to five per place, fetched when someone opens them and never kept.' : 'Not set up. Places show what travellers and other guides wrote, and link to Google Maps.')
     + row(he.tracing, 'Langfuse tracing', he.tracing ? 'Each answer can be opened and read step by step.' : 'Not set up. Turns are still recorded in the site’s own database.')
     + row(he.record, 'The record', he.record ? 'Every question and answer is written down for 30 days.' : 'Only the production site can write the record.') : '<li>The switches could not be read just now.</li>';
 }

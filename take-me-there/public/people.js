@@ -35,6 +35,9 @@ const figure = p => `<figure style="--r:${Math.max(.66, p.w / p.h).toFixed(2)}">
 const lead = p => `<figure class="lead" style="--r:${Math.max(.8, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" width="${+p.w}" height="${+p.h}" decoding="async"></button><div><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></div></figure>`;
 const listen = (box, L) => box.addEventListener('click', e => { const b = e.target.closest('.shot'), p = b && L().find(x => x.id == b.dataset.id); if (p) open(p); });
 
+// Photographs people shared from this very place or its town, for the panel that opens on a place.
+export const around = async p => { if (!p.c) return []; const f = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), town = f(p.p.split('/').pop().replace(/ \(.*\)$/, '')), n = f(p.n), rank = x => { const a = f(x.place); return a.includes(n) || n.includes(a) ? 2 : a.includes(town) ? 1 : 0; };
+  return (await kept(`country=eq.${encodeURIComponent(p.c)}&limit=80`)).map(x => [rank(x), x]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 6).map(([, x]) => ({ src: file(x), place: x.place, line: x.line, by: x.profiles?.handle || '' })); };
 // Used by the front page and the country pages.
 export async function shared(box, q, limit = 8) {
   const L = await kept(q + '&limit=' + limit); if (!L.length || !box.isConnected) return 0;
