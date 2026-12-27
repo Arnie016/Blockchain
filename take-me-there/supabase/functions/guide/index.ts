@@ -66,6 +66,28 @@ Deno.serve(async (req) => {
       return say({ ok: true });
     }
 
+    if (b.do == "desk" || b.do == "look") { // may this visitor start the researchers, or the browser agent? Both cost real money per run
+      const [each, all] = b.do == "desk" ? [5, 25] : [5, 40];
+      if (await count(b.do, ip, 24) >= each || await count(b.do, null, 24) >= all) return say({ ok: false });
+      await db.from("attempts").insert({ kind: b.do, who: ip });
+      return say({ ok: true });
+    }
+
+    if (b.do == "ran") { // how such a run went: what was asked, the steps, what came out and what it cost. Never who was travelling
+      if (b.kind != "desk" && b.kind != "look") return say({ error: "ask" }, 400);
+      const small = (v: unknown, n: number) => { const t = JSON.stringify(v ?? null); return t.length <= n ? v ?? null : { cut: t.slice(0, n) }; };
+      const { data, error } = await db.from("runs").insert({ kind: b.kind, sid: id(b.sid), model: cut(b.model, 60), about: small(b.about, 4000), result: small(b.result, 20000), usage: small(b.usage, 1000), usd: Number.isFinite(+b.usd) ? Math.max(0, Math.min(99, +b.usd)) : null, ms: int(b.ms) }).select("id").single();
+      if (error) throw error;
+      return say({ id: data.id });
+    }
+
+    if (b.do == "verdict") { // the traveller says whether the browser agent got it right, once
+      if (!id(b.id) || !["right", "wrong"].includes(b.v)) return say({ error: "ask" }, 400);
+      const { error } = await db.from("runs").update({ verdict: b.v }).eq("id", b.id).eq("kind", "look").is("verdict", null).gt("at", new Date(Date.now() - 864e5).toISOString());
+      if (error) throw error;
+      return say({ ok: true });
+    }
+
     if (b.do == "event") { // a traveller started an enquiry to an operator
       if (!id(b.op) || !id(b.sid)) return say({ error: "ask" }, 400);
       if (await count("op", ip, 24) >= 60) return say({ ok: true });

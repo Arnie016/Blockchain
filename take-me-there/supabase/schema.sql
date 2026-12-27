@@ -302,3 +302,16 @@ begin
     where n.id = f.id and (f.likes, f.talk) is distinct from (n.likes, n.talk);
 end $$;
 revoke execute on function public.tidy() from public, anon, authenticated;
+
+-- Every run of the researchers (desk) and of the browser agent (look): the question, the steps, the outcome, the cost and,
+-- when the traveller says so, whether it was right. Only the server reads it. Nothing in it says who was travelling.
+create table if not exists public.runs (
+  id uuid primary key default gen_random_uuid(),
+  at timestamptz not null default now(),
+  kind text not null check (kind in ('desk', 'look')),
+  sid uuid, model text, about jsonb, result jsonb, usage jsonb, usd numeric(8,4), ms integer,
+  verdict text check (verdict in ('right', 'wrong'))
+);
+alter table public.runs enable row level security;
+revoke all on public.runs from anon, authenticated;
+create index if not exists runs_kind_at on public.runs (kind, at desc);

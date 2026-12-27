@@ -69,6 +69,8 @@ function read(text) {
   const w = t.trim().split(/[ ,.]+/), N = names(); let best = null;
   for (let i = 0; i < w.length; i++) for (let j = Math.min(w.length, i + 5); j > i; j--) { const s = w.slice(i, j).join(' '), v = N.get(s); if (!v || (j == i + 1 && COMMON.has(s))) continue; if (s == 'us' && !/\bU\.?S\b/.test(text) && !/^(?:in|the)$/.test(w[i - 1] || '') && !/\b(?:trip|travel|fly|go|going) to us\b/i.test(text)) continue; const said = /^(?:in|to|around|near|visit|visiting|across|of|through|at)$/.test(w[i - 1] || ''), pts = (said ? 3 : 0) + (v.t == 'c' ? 3 : 0) + (j - i) + Math.min(2, v.w / 100); if ((said || v.w > 25 || v.t == 'c') && (!best || pts > best.pts)) best = { pts, v, s }; break; }
   if (best && !(part && best.v.t != 'c' && !/^(?:in|to)$/.test(w[w.indexOf(best.s.split(' ')[0]) - 1] || ''))) { delete o.part; o.land = best.v.c; if (best.v.t != 'c') o.area = best.v.n; cut(new RegExp('(?: in| to| around| near| visit| visiting| across| of| through| at)?(?: the)? ' + best.s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?= |,|\\.)')); for (const x of [best.v.c]) cut(new RegExp('[ ,]+(?:in )?' + norm(x) + '\\b')); }
+  // "Are there any festivals?" asks about dates. "Music festivals" is still something to look for.
+  t = t.replace(/(?: (?:(?:are|is|will|would|do|does|if|and|also|there|be|they|we|have|any|some|a|an|the|what|which|local|big|public|national|bank|happen to|catch|see|it|or) )+|(?<=^|[,.]) )(?:festivals?|celebrations?|public holidays?|national holidays?|bank holidays?|holidays there|holy days?|what'?s on|going on)(?= |,|\.)(?: (?:then|there|on|happening|around|during|at that time|in that time|that week|those days|while we are there|while i am there|going on|i should know(?: about)?|we should know(?: about)?))*/g, x => { o.fest = true; return ' '; });
   const not = []; t = t.replace(/ (?:no|without|less|fewer|skip(?: the)?|not) ([a-z]+)/g, (_, x) => { not.push(x); return ' '; }); if (not.length) o.not = not;
   t = t.replace(/ (?:add(?: some)?|more|include|plus|also) /g, () => { o.add = true; return ' '; });
   t = t.replace(/\b(?:please|hi|hello|hey|i|we|my|our|me|us|wife|husband|partner|friends?|want|wants|wanna|would|like|love|need|planning|plan|to|go|going|see|do|visit|travel(?:ling|ing)?|trip|holiday|vacation|somewhere|something|some|place|places|with|a|an|the|for|in|on|at|of|and then|can|could|you|make|it|is|be|get|that|from|good|nice|great|best|really|very|lots?|few|tourists?|where|there|is|are|there's|around|about|time|days?|weeks?|nights?|make it|just|only|should|let's|lets|show|find|give|am|i'm|im|have|having|will|this|next|month|year|early|late|mid|pace)\b/g, ' ');
@@ -230,7 +232,7 @@ function merge(ask, said) {
   if (a.date && !a.month) a.month = +a.date.slice(5, 7); return a;
 }
 // Did the sentence say anything a trip can be built from?
-const useful = s => !!(s.land || s.part || s.days || s.more || s.month || s.season || s.pace || s.date || s.not || (s.want && !s.q));
+const useful = s => !!(s.land || s.part || s.days || s.more || s.month || s.season || s.pace || s.date || s.not || s.fest || (s.want && !s.q));
 // The draft in two or three sentences, for the page to show and the voice to read.
 function tell(r, old) {
   const nights = n => n + (n == 1 ? ' night' : ' nights'), B = r.bases, m = r.ask.month ? MONTHS[r.ask.month - 1].replace(/^./, c => c.toUpperCase()) : '', out = [];

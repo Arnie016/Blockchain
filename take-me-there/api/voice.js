@@ -14,8 +14,9 @@ module.exports = async (req, res) => {
       if (ok?.ok) {
         const r = await fetch('https://api.deepgram.com/v1/auth/grant', { method: 'POST', headers: { Authorization: 'Token ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl_seconds: 60 }), signal: AbortSignal.timeout(4000) });
         if (r.ok) { out.pass = (await r.json()).access_token; if (out.pass) out.ears = 'deepgram'; }
+        else { console.error('voice: no short pass,', r.status, (await r.text()).slice(0, 200)); out.ears = 'record'; } // this key may not hand out passes: the page records the sentence and /api/hear does the listening
       }
-    } catch { }
+    } catch (e) { console.error('voice:', String(e.message).slice(0, 120)); }
   }
   res.end(JSON.stringify(out));
 };
