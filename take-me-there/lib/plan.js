@@ -11,7 +11,7 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 const kept = new Map();
 const FAMED = /unesco|world heritage|most (?:famous|popular|visited|beautiful|important|impressive)|best[- ]known|must[- ]see|iconic|renowned|legendary|landmark|breathtaking|stunning|spectacular/, DULL = /very little|not (?:worth|much to see|open to)|closed (?:for|until|perm)|under (?:re)?construction|tourist trap|nothing special|only from the outside/;
 const PLAIN = /\b(?:cinemas?|multiplex|movie theat\w+|swimming pools?|swimming hall|gym|fitness|bowling|paintball|laser tag|stadium|arena|disc golf|frisbee\w*|golf|go-?kart\w*|race ?track|library|shopping (?:mall|cent\w+)|student theatre|football (?:club|team)|ice hockey|basketball|horse rac\w+|casino|escape room|arcade|tennis|billiards|language (?:school|course)|bridge club|airfield|cemetery|office|residential area)\b/;
-const CHAIN = /mcdonald|burger king|\bkfc\b|subway|starbucks|pizza hut|domino'?s|hesburger|costa coffee|dunkin|wendy'?s|taco bell|hungry jack|nando'?s|7-eleven|food court|supermarket/;
+const CHAIN = /\bikea\b|mcdonald|burger king|\bkfc\b|subway|starbucks|pizza hut|domino'?s|hesburger|costa coffee|dunkin|wendy'?s|taco bell|hungry jack|nando'?s|7-eleven|food court|supermarket/;
 const NIGHT = /aurora|northern lights|southern lights|night (?:market|safari|tour|walk|bazaar)|star ?gaz\w*|light (?:show|and sound)|fireworks|live music|jazz club|rooftop bar|(?:at|watch\w*|for|see) (?:the )?sunsets?|sunset (?:view|point|cruise)s?/;
 const ROUTE = /\b(?:tours?|routes?|trails?|itinerar\w+|convict sites|highway|walk|railway|world heritage|by (?:train|car|rail|bike)|pilgrimage|circuit)\b/i;
 // A sushi bar is not why most people go to Hanoi, so food from elsewhere ranks lower than food from there.
@@ -20,6 +20,7 @@ const OUT = /\b(?:beach\w*|swim\w*|snorkel\w*|kayak\w*|canoe\w*|surf\w*|botanic\
 function land(c) {
   if (!Object.hasOwn(SLUG, c)) return null; if (kept.has(c)) { const v = kept.get(c); kept.delete(c); kept.set(c, v); return v; }
   const o = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DIR, SLUG[c] + '.json.gz')))), seen = {};
+  o.c = c;
   o.L = o.p.map(a => { const p = { k: a[0], n: a[1], la: a[2], lo: a[3], x: a[4], d: a[5], p: a[6], im: a[7], y: a[8], w: a[9], h: a[10], r: a[11], f: a[12], e: a[13], ad: a[14], u: a[15] }, D = norm(a[5]), N = norm(a[1]);
     p.id = p.n + '|' + p.p; p.N = N; p.D = /national park/i.test(a[6]) ? D + ' national park' : D; const T = N + ' ' + D;
     p.s = (p.w ? 1.1 : 0) + (p.im ? 2 : 0) + Math.min(1.6, D.length / 160) + (FAMED.test(D) ? 1.8 : 0) - (DULL.test(D) ? 4 : 0) + Math.max(0, 1.8 - a[16] * .2) + Math.min(3.2, Math.max(0, a[17] - 1) * .7) + (p.h ? .3 : 0) + (p.u ? .3 : 0);
@@ -78,20 +79,29 @@ function sun(la, month) {
   return { day: Math.round((c <= -1 ? 24 : c >= 1 ? 0 : 2 * Math.acos(c) / R / 15) * 2) / 2, low: Math.asin(-Math.cos(la * R + dec)) / R };
 }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// The earliest hour a place opens, read from its opening hours, or null when they do not say.
+const opens = p => { if (p.op !== undefined) return p.op; let b = null; for (const m of String(p.h || '').matchAll(/(\d{1,2})(?:[:.](\d\d))?\s*(am|pm|a\.m\.|p\.m\.|noon)?\s*(?:-|–|to|until)\s*(\d{1,2})?(?:[:.]\d\d)?\s*(am|pm)?/gi)) { let h = +m[1]; if (h > 24) continue; const a = (m[3] || '').toLowerCase()[0], z = (m[5] || '').toLowerCase()[0]; if (a == 'p' && h < 12) h += 12; else if (!a && z == 'p' && h < 12 && h < +m[4] && +m[4] != 12) h += 12; else if (a == 'a' && h == 12) h = 0; h += (+m[2] || 0) / 60; if (b === null || h < b) b = h; } return p.op = b; };
+// The latest hour it closes. After midnight counts as 24 and more.
+const closes = p => { if (p.cz !== undefined) return p.cz; let b = null; for (const m of String(p.h || '').matchAll(/(\d{1,2})(?:[:.]\d\d)?\s*(am|pm|a\.m\.|p\.m\.)?\s*(?:-|–|to|until)\s*(midnight|late|(\d{1,2})(?:[:.](\d\d))?\s*(am|pm|a\.m\.|p\.m\.)?)/gi)) { if (!m[4]) { b = 24; continue; } let h = +m[4]; if (h > 30) continue; const z = (m[6] || '').toLowerCase()[0], s = +m[1] + ((m[2] || '').toLowerCase()[0] == 'p' && +m[1] < 12 ? 12 : 0); if (z == 'p' && h < 12) h += 12; else if (z == 'a' && h == 12) h = 24; if (h <= s && h < 12) h += z || h <= 6 ? 24 : 12; h += (+m[5] || 0) / 60; if (b === null || h > b) b = h; } return p.cz = b; };
+// Open for only part of the year, going by its name, its hours and what was written about it.
+const outOf = (p, month, la) => { if (!month) return false; const X = p.N + ' ' + norm(p.h || '') + ' ' + p.D, hot = la < 0 ? month >= 11 || month <= 3 : month >= 5 && month <= 9; return !hot && /\bsummer (?:restaurant|caf\w*|only|season|theatre|terrace|house)|\b(?:only|open)\b[^.]{0,30}\bsummer|closed (?:in|during|for) (?:the )?winter/.test(X) || hot && /\b(?:only|open)\b[^.]{0,30}\bwinter|closed (?:in|during|for) (?:the )?summer|\bwinter only/.test(X); };
 // Weather for a town, or for the nearest town that has a record.
 const climate = (O, t) => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 120 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
 const based = (O, n, t, nights, month) => ({ t: n, la: t.la, lo: t.lo, n: nights, b: t.b ? pic(t.b) : '', m: (t.m || []).filter(x => /\S/.test(x[0])).slice(0, 5).map(x => [pic(x[0]), x[1]]), i: (t.i || [])[0] || '', cl: climate(O, t), a: t.a || [], g: (t.g || []).slice(0, 2), u: t.u || '', y: t.y || '', ...(month ? { sun: sun(t.la, month).day } : {}) });
-const facts = O => { const k = O.k || {}; return { know: { tip: k.tip, money: k.money, manners: k.manners, sim: k.sim, power: k.power, talk: k.talk, g: k.g, u: k.u, y: k.y }, apps: k.a || [] }; };
+// A few apps the guides leave out, each one checked by hand. Anything not confirmed stays off this list.
+const APPS = { Finland: [['HSL', 'https://www.hsl.fi/en', 'Tickets and routes for buses, trams, metro, trains and ferries around Helsinki.'], ['Matkat by Matkahuolto', 'https://www.matkahuolto.fi/en', 'Long-distance bus times and tickets across the country.']], Australia: [['Emergency+', '', 'Shows your exact position, so you can read it out when you call 000.']] };
+const facts = O => { const k = O.k || {}; return { know: { tip: k.tip, money: k.money, manners: k.manners, sim: k.sim, power: k.power, talk: k.talk, g: k.g, u: k.u, y: k.y }, apps: [...(APPS[O.c] || []), ...(k.a || [])] }; };
 // What the page gets to know about a place. z lists the weekdays (0 is Sunday) its opening hours leave out.
-const shown = p => { const { N, D, s, x, night, ...r } = p, z = p.h ? [0, 1, 2, 3, 4, 5, 6].filter(d => shut(p.h, d)) : []; return { ...r, im: pic(p.im), ...(z.length ? { z } : {}) }; };
+const shown = p => { const { N, D, s, x, night, op, cz, ...r } = p, z = p.h ? [0, 1, 2, 3, 4, 5, 6].filter(d => shut(p.h, d)) : []; return { ...r, im: pic(p.im), ...(z.length ? { z } : {}) }; };
 function make(q) {
   const O = land(q.land); if (!O) return null;
   const days = clamp(Math.round(+q.days || 5), 1, 21), pace = clamp(Math.round(+q.pace || 2), 1, 3), month = clamp(Math.round(+q.month || 0), 0, 12), date = /^20\d\d-\d\d-\d\d$/.test(q.date || '') ? q.date : '';
-  const wants = (Array.isArray(q.want) ? q.want : []).map(s => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 5).map(w => ({ w, m: topic(w), hits: 0 })).filter(x => x.m);
+  const wants = (Array.isArray(q.want) ? q.want : []).map(s => String(s).trim().slice(0, 60)).filter(Boolean).slice(0, 5).map(w => { const t = topic(w), wild = t && /tiger|elephant|lion|wildlife|safari|whale|dolphin|panda|orang|gorilla|rhino/.test(norm(w)); return { w, m: wild ? { test: p => !/\b(?:zoo|zoological|aquarium|circus)\b/.test(p.N) && t.test(p) } : t, hits: 0 }; }).filter(x => x.m); // an animal in a zoo is not what they meant
   const nope = new Set((q.no || []).map(String).slice(0, 60)), must = new Set((q.must || []).map(String).slice(0, 40)), not = (q.not || []).slice(0, 6).map(w => topic(String(w).slice(0, 30))).filter(Boolean), notes = [];
   const reg = q.area && Object.values(O.t).some(t => t.r?.includes(q.area)) ? q.area : '', town = q.area && O.t[q.area] ? q.area : '';
   // Score every place for this person.
-  const V = new Map(); for (const p of O.L) { if (nope.has(p.id)) continue; let s = p.s, h = 0; for (const x of wants) if (x.m.test(p)) { h++; const strong = x.m.test({ N: p.N, D: '' }); s += strong ? 7 : 5; } for (const m of not) if (m.test(p)) s -= 12; if (must.has(p.id)) { s += 30; h++; } V.set(p, { s, h }); }
+  const V = new Map(); for (const p of O.L) { if (nope.has(p.id)) continue; let s = p.s - (outOf(p, month, p.la) ? 12 : 0), h = 0; for (const x of wants) if (x.m.test(p)) { h++; s += x.m.test({ N: p.N, D: '' }) ? 9 : x.m.test({ N: '', D: p.D.slice(0, 110) }) ? 6 : 3; } // is the thing, is mostly about it, only mentions it
+    for (const m of not) if (m.test(p)) s -= 12; if (must.has(p.id)) { s += 30; h++; } V.set(p, { s, h }); }
   const rooted = Object.values(O.t).some(t => t.r?.length);
   const inside = t => !reg || t.r?.includes(reg) || t === O.t[reg];
   // Towns worth sleeping in: what is within reach of each one.
@@ -101,7 +111,7 @@ function make(q) {
   for (const t of T) { const near = []; for (const u of Object.keys(O.t)) { const z = O.t[u]; if (Math.abs(z.la - t.la) < .45 && O.by[u] && km(t, z) < 40) near.push(...O.by[u]); }
     t.pool = near.filter(p => V.has(p) && km(t, p) < 45); t.C = month ? cl(t) : t.cl; t.warm = month && t.C ? t.C[month - 1][1] : null;
     const a = t.pool.filter(p => p.k != 'e').map(p => { const v = V.get(p); return { h: v.h, s: (v.s + season(p, t.warm)) * Math.exp(-km(t, p) / 28) }; }).sort((x, y) => y.s - x.s), eats = t.pool.filter(p => p.k == 'e' && km(t, p) < 12).length;
-    t.hits = a.filter(x => x.h && x.s > 2).length; t.cov = wants.filter(x => t.pool.some(p => x.m.test(p) && V.get(p).s + season(p, t.warm) > 4)); t.top = (a.slice(0, 14).reduce((s, x, i) => s + Math.max(0, x.s) * .9 ** i, 0) + Math.min(5, eats)) * (.25 + Math.log2(1 + t.w * .15 + (t.f || 0) * 6) / 9); }
+    t.hits = a.filter(x => x.h && x.s > 2).length; t.cov = wants.filter(x => t.pool.some(p => x.m.test({ N: p.N, D: p.D.slice(0, 160) }) && V.get(p).s + season(p, t.warm) > 4)); t.top = (a.slice(0, 14).reduce((s, x, i) => s + Math.max(0, x.s) * .9 ** i, 0) + Math.min(5, eats)) * (.25 + Math.log2(1 + t.w * .15 + (t.f || 0) * 6) / 9); }
   const nights = Math.max(1, days - 1), cap = town ? 1 + Math.floor(Math.max(0, days - 3) / 3) : days <= 3 ? 1 : days <= 6 ? 2 : days <= 9 ? 3 : days <= 13 ? 4 : 5, reach = days <= 4 ? 200 : days <= 7 ? 480 : days <= 10 ? 700 : 1100;
   const good = T.filter(t => t.pool.filter(p => p.k != 'e').length >= 3 || t.n == town).sort((a, b) => b.top - a.top); if (!good.length) return null;
   const wanted = wants.length || must.size, first = town ? good.find(t => t.n == town) || good[0] : good.reduce((b, t) => { const s = t.top + (wanted ? Math.min(6, t.hits) * 5 + t.cov.length * 22 : 0); return !b || s > b[0] ? [s, t] : b; }, null)[1];
@@ -124,15 +134,15 @@ function make(q) {
       const add = (w, p, list) => { if (!p) return null; used.add(p.id); if (p.h && wday !== null) checked++; for (const x of [...need]) if (x.m.test(p)) need.delete(x); const s = { w, id: put(p), alt: [] }; s._ = list; slots.push(s); return p; };
       // The day is built around its best place, and everything else stays close to it.
       const anchor = sees.find(([, p]) => !(p.night && V.get(p).h == 0 && /\b(?:bars?|nightlife|theatre|opera|concert)\b/.test(p.N)))?.[1]; if (!anchor) { out.push({ b: bi, slots }); if (when) when = new Date(+when + 864e5); continue; }
-      const same = p => slots.some(s => wants.some(x => x.m.test(p) && x.m.test({ N: norm(P[s.id].n), D: norm(P[s.id].d) }))) ? 3 : 0;
+      const same = p => slots.some(s => wants.some(x => x.m.test(p) && x.m.test({ N: norm(P[s.id].n), D: norm(P[s.id].d) }))) ? wants.length > 1 ? 3 : 1 : 0;
       const by = (from, pool, lim, w = .55) => pool.filter(([, p]) => !used.has(p.id)).map(([s, p]) => [s - Math.min(12, km(from, p) * w) - same(p), p]).filter(([, p]) => km(from, p) < lim).sort((a, b) => b[0] - a[0]);
       const meal = from => eats.filter(p => !used.has(p.id)).map(p => [val(p, wday) - km(from, p) * 1.6, p]).filter(([, p]) => km(from, p) < 25).sort((a, b) => b[0] - a[0]);
       const eve = anchor.night && V.get(anchor).h > 0 && /aurora|northern lights|night|star ?gaz/.test(anchor.N + ' ' + anchor.D), plan = [];
       const slotsN = last || start ? 1 : pace == 1 ? 1 : 2, base = eve ? { la: t.la, lo: t.lo } : anchor; let at = base;
-      const see = (w, from, lim) => { const L = by(from, sees.filter(([, p]) => !(eve && p == anchor)), lim), p = L[0]?.[1]; if (p) { add(w, p, L.map(x => x[1])); at = p; } return p; }, dine = w => { const L = meal(at), p = L[0]?.[1]; if (p) add(w, p, L.map(x => x[1])); };
+      const late = !eve && opens(anchor) >= 12 && !start && !moved && !last, see = (w, from, lim) => { const L = by(from, sees.filter(([, p]) => !((eve || late) && p == anchor) && !(/orning/.test(w) ? opens(p) >= 12 : closes(p) !== null && closes(p) < 15)), lim), p = L[0]?.[1]; if (p) { add(w, p, L.map(x => x[1])); at = p; } return p; }, dine = w => { const L = meal(at).filter(([, p]) => w == 'Lunch' ? !(opens(p) >= 14) && !(closes(p) !== null && closes(p) < 13) : !(closes(p) !== null && closes(p) < 19)), p = L[0]?.[1]; if (p) add(w, p, L.map(x => x[1])); };
       const morning = !(start || moved) || days == 1, after = !last || days == 1;
-      if (morning) { if (!eve) { add('Morning', anchor, by(anchor, sees, 40).map(x => x[1])); at = anchor; } else see('Morning', at, 30); if (pace == 3) see('Late morning', at, 12); dine('Lunch'); }
-      if (after) { if (!morning && !eve) { add('Afternoon', anchor, by(anchor, sees, 40).map(x => x[1])); at = anchor; } else if (slotsN > 1 || !morning) see('Afternoon', at, 22); if (pace == 3 && !start) see('Late afternoon', at, 12); dine('Dinner'); }
+      if (morning) { if (!eve && !late) { add(opens(anchor) >= 12 ? 'Afternoon' : 'Morning', anchor, by(anchor, sees, 40).map(x => x[1])); at = anchor; } else see('Morning', at, 30); if (pace == 3) see('Late morning', at, 12); dine('Lunch'); }
+      if (after) { if ((!morning || late) && !eve) { add('Afternoon', anchor, by(anchor, sees, 40).map(x => x[1])); at = anchor; } else if (slotsN > 1 || !morning) see('Afternoon', at, 22); if (pace == 3 && !start) see('Late afternoon', at, 12); dine('Dinner'); }
       if (after) { if (eve) add('Evening', anchor, by(anchor, sees.filter(([, p]) => p.night), 45).map(x => x[1])); else if (pace > 1) { const L = by(at, sees.filter(([, p]) => p.night), 20).filter(([s]) => s > (pace == 3 ? 2 : 3.6)); if (L[0]) add('Evening', L[0][1], L.map(x => x[1])); } }
       out.push({ b: bi, slots, ...(moved ? { go: 1 } : {}), ...(when ? { date: when.toISOString().slice(0, 10) } : {}) }); if (when) when = new Date(+when + 864e5);
     }
@@ -150,7 +160,8 @@ function make(q) {
   if (date) steps.push(`Checked opening days for **${checked}** ${checked == 1 ? 'stop' : 'stops'}`);
   const B = route.map((t, i) => based(O, t.n, t, N[i], month));
   if (month && wants.some(x => /aurora|northern light|southern light/.test(norm(x.w)))) { const s = Math.min(...route.map(t => sun(t.la, month).low)); if (s > -12) notes.push({ t: 'light', m: month }); }
-  let best = null; out.forEach(d => d.slots.forEach(s => { const p = O.L.find(x => x.id == s.id), v = p.k == 'e' ? -9 : V.get(p).s + V.get(p).h * 3; if (!best || v > best[0]) best = [v, s.id]; }));
+  let best = null; out.forEach(d => d.slots.forEach(s => { const p = O.L.find(x => x.id == s.id), h = V.get(p).h, v = V.get(p).s + p.s + (h ? 20 : 0) - (p.k == 'e' ? h ? 14 : 99 : 0); // what they asked for comes first
+    if (!best || v > best[0]) best = [v, s.id]; }));
   return { ask: { want: wants.map(x => x.w), land: q.land, area: q.area && (reg || town) ? q.area : '', days, month, date, pace, not: (q.not || []).slice(0, 6) }, bases: B, days: out, P, ...facts(O), best: best?.[1] || '', notes, steps, found: wants.map(x => [x.w, x.hits]) };
 }
 // A trip someone shared: the same towns and stops in the same order, filled in again from the guides.
