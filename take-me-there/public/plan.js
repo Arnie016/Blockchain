@@ -304,7 +304,7 @@ export async function planner(live) {
     if (h.stay) return rebuild({ stay: [...X.plan.bases.map(x => x.t), h.stay].slice(-5), moves: 0 });
     if (b.classList.contains('so')) return sheet(up.dataset.id); if (b.classList.contains('ch')) { open = open == up.dataset.id ? null : up.dataset.id; drawTrip(); $('.alt button, .alt select')?.focus({ preventScroll: true }); return; }
     if (b.classList.contains('dh')) return look(+b.closest('.dy').dataset.d);
-    if (h.swap) return swap(open, h.swap); if ('off' in h) return drop(open); if ('info' in h) return sheet(open); if ('undo' in h) return undo(); if ('share' in h) return share(); if ('cal' in h) return calendar();
+    if (h.swap) return swap(open, h.swap); if ('off' in h) return drop(open); if ('info' in h) return sheet(open); if ('undo' in h) return undo(); if ('share' in h) return share(); if ('cal' in h) return (await import('/remind.js')).remind({ land: X.plan.ask.land, date: X.plan.ask.date, kind: X.fam?.kind || '', file: calendar });
     if (h.days) return rebuild({ days: X.plan.ask.days + +h.days }); if (h.mon) return rebuild({ month: X.plan.ask.month == +h.mon ? 0 : +h.mon, date: '' });
     if ('play' in h) { hush(); E.stop(); const { play } = await import('/play.js'); return play(bundle(X.plan), { at: h.play || null, have: P, who: X.fam }); }
     if ('ways' in h) return (await import('/ways.js')).ways({ ask: X.plan.ask, must: X.keep, no: X.no, family: X.fam, pick: w => { X.keep = X.keep.filter(id => where(id) == null || w.id != 'quiet'); rebuild(w.ask).then(() => toast(`${w.name}: ${w.towns.join(', ')}. Undo brings the old one back.`)); } });

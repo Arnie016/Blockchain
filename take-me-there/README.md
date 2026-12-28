@@ -62,6 +62,7 @@ Everything optional is switched on by adding a value in the Vercel project setti
 | `GUIDE_EFFORT` | How hard it thinks: `low`, `medium` (default) or `high` |
 | `BROWSER_USE_API_KEY` | The booking agent |
 | `GOOGLE_PLACES_KEY` | Google reviews on `/reviews` |
+| `AGENTMAIL_API_KEY` | Trip reminders by email |
 | `SARVAM_API_KEY` | Listening and a natural voice in ten Indian languages |
 | `DEEPGRAM_API_KEY` | Deepgram listening in many languages and a natural voice |
 | `DEEPGRAM_VOICES` | Extra voices by language, as JSON; English is on by default |

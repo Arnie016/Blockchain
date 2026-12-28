@@ -1,0 +1,10 @@
+// The page behind the links in the reminder emails. The sealed part comes after the #, so it never reaches a server log. Nothing happens until the button is pressed, because mail scanners open links too.
+const t = location.hash.slice(1), $ = s => document.querySelector(s), post = o => fetch('/api/remind', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, ...o }) }).then(async r => ({ ok: r.ok, ...await r.json() })).catch(() => ({ ok: false }));
+const long = d => new Date(String(d).slice(0, 10) + 'T12:00Z').toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), say = (h, p) => { $('#h').textContent = h; $('#p').textContent = p; $('#a').replaceChildren(); };
+const act = (text, go) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = text; b.onclick = async () => { b.disabled = true; await go(); b.disabled = false; }; $('#a').replaceChildren(b); };
+const off = async () => { const r = await post({ do: 'off' }); r.ok ? say('Reminders are off', 'The emails that were waiting are deleted. You will not get any more for this trip.') : $('#p').textContent = 'That did not work. Try again in a minute.'; };
+const o = t ? await post({ do: 'read' }) : { ok: false };
+if (!o.ok) say('This link does not work', 'It may have been cut off by your email app. Copy the whole link, or ask for reminders again from your trip.');
+else if (o.stop) { say(`Stop reminders for ${o.land}?`, `Your trip starts on ${long(o.date)}.`); act('Stop reminders', off); }
+else if (o.old || !o.n) say('This link has run out', 'Ask for reminders again from your trip.');
+else { say(`Reminders for ${o.land}`, `Your trip starts on ${long(o.date)}. You will get ${o.n} short ${o.n == 1 ? 'email' : 'emails'} before then, and each one has a link to stop.`); act('Turn on reminders', async () => { const r = await post({ do: 'on' }); if (r.ok) { say('Reminders are on', `The first one comes on ${long(r.first)}.`); act('Turn them off again', off); } else $('#p').textContent = 'That did not work. Try again in a minute.'; }); }

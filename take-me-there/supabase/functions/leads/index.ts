@@ -10,8 +10,8 @@ const say = (o: unknown, status = 200) => new Response(JSON.stringify(o), { stat
 const sha = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, n) || null;
 
-async function count(who: string | null) {
-  let q = db.from("attempts").select("id", { count: "exact", head: true }).eq("kind", "lead").gt("at", new Date(Date.now() - 864e5).toISOString());
+async function count(who: string | null, kind = "lead") {
+  let q = db.from("attempts").select("id", { count: "exact", head: true }).eq("kind", kind).gt("at", new Date(Date.now() - 864e5).toISOString());
   if (who) q = q.eq("who", who);
   const { count, error } = await q; if (error) throw error;
   return count ?? 0;
@@ -33,6 +33,12 @@ Deno.serve(async (req) => {
       const { data, error } = await db.from("leads").insert(row).select("id").single();
       if (error) { if (/^23/.test(error.code)) return say({ error: "form" }, 400); throw error; }
       return say({ id: data.id }); // the only copy of this number goes to the traveller's own browser, so only they can take it back
+    }
+    if (b.do == "mail") { // may a reminder email go out? Few per visitor, two a day to any one address, and few in total. Both are kept only as scrambled numbers, for two days
+      const who = (await sha(String(b.ip || "?") + SECRET)).slice(0, 32), to = (await sha("to|" + String(b.to || "?") + SECRET)).slice(0, 32);
+      if (await count(who, "mail") >= 5 || await count(to, "mailto") >= 2 || await count(null, "mail") >= 60) return say({ ok: false });
+      const { error } = await db.from("attempts").insert([{ kind: "mail", who }, { kind: "mailto", who: to }]); if (error) throw error;
+      return say({ ok: true });
     }
     if (b.do == "drop") {
       if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(String(b.id))) return say({ error: "ask" }, 400);
