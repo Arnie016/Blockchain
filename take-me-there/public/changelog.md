@@ -1,5 +1,11 @@
 # What is new
 ## 28 December 2026
+- Trips through several countries. Say "10 days in Vietnam and Cambodia" and each country gets its own tab, with the dates, flights and buses in between.
+- Costs in your own money. The site starts with the currency of the country you are in, and you can pick any of 160.
+- Hindi, Tamil, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi and Odia now have a real Indian voice, and are understood when you speak.
+- Look further: Reddit, YouTube, Atlas Obscura and four more, already searching for your place.
+- Paste a Reddit or Vimeo link, as well as YouTube and TikTok.
+- Esoteric mode covers every country on a trip.
 - Costs: every trip shows what a day, a week and the whole trip cost, for three ways of travelling. Ask "What does a week in Bali cost?" and the guide answers.
 - Esoteric mode: strange and daring places in a country, each with how to stay safe. Dangerous ones stay out when children are coming.
 - Paste a YouTube link and the guide plans from its title. Paste a TikTok link with its caption and it does the same, with a link to the creator and to the comments.
@@ -7,7 +13,6 @@
 - Notices with an icon when a question touches the law, visas, health, danger, wildlife or a crisis, with the official place to go.
 - Reminder emails before a trip are built. They start when the mailbox is ready.
 - Say "Check the Louvre for me" and an agent opens the museum's own website, then reads you the answer.
-- Choose from ten Indian languages. The voice is your browser's own for now.
 - Fixed: a question could be sent twice while the guide was still answering.
 - Fixed: a trip could be drawn without a word from the guide.
 - Fixed: checking a website could stop halfway.

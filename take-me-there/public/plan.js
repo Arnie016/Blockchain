@@ -2,7 +2,7 @@
 import { did } from '/count.js';
 import { command } from '/hands.js';
 import { notice } from '/notice.js';
-import { costs, wild, isClip, clip, clipCard } from '/more.js';
+import { costs, wild, further, isClip, clip, clipCard } from '/more.js';
 import { $, $$, esc, main, pic, onLeave, toast, go, km, place, plan as kept, calm, many, landPhoto, airports, airportField, nearAir, gflights, advice, toggleTrip, day as dayName, plus, pack, unpack, asked, bundle } from '/app.js';
 import { LANGS, V, mem, uuid, who, say, hush, silent, ear } from '/voice.js';
 import { makeMap } from '/map.js';
@@ -21,16 +21,17 @@ const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 
 /* ---------- what the page remembers ---------- */
 // Kept in this browser only. fam: who is coming. hush: questions and notes they have dealt with. keep: stops the traveller chose. no: stops they threw out. book: what the booking agent reported.
-const blank = () => ({ plan: null, turns: [], keep: [], no: [], people: 2, fam: null, hush: [], diff: null, book: {}, sid: uuid() });
+const blank = () => ({ plan: null, turns: [], keep: [], no: [], people: 2, fam: null, hush: [], diff: null, book: {}, sid: uuid(), legs: null, leg: 0 });
 let X = blank(); try { X = { ...X, ...JSON.parse(mem('tmt-plan') || '{}') }; } catch { }
 let past = [], day = null, open = null, busy = false, choose = null, map = null, tab = 'ask', pos = null, mode = 'plan', lens = null, draft = null, allNotes = false, sel = new Set(), selFor = '';
 const save = () => mem('tmt-plan', JSON.stringify({ ...X, turns: X.turns.slice(-8) }));
 const P = id => X.plan?.P[id], where = id => { for (const [d, x] of X.plan.days.entries()) { const i = x.slots.findIndex(s => s.id == id); if (i >= 0) return [d, i]; } return null; };
-const snap = () => { past.push(JSON.stringify({ plan: X.plan, keep: X.keep, no: X.no })); if (past.length > 30) past.shift(); };
+const snap = () => { past.push(JSON.stringify({ plan: X.plan, keep: X.keep, no: X.no, legs: X.legs, leg: X.leg })); if (past.length > (X.legs ? 12 : 30)) past.shift(); };
 const keep = id => { X.keep = [...new Set([...X.keep, id])].slice(-40); X.no = X.no.filter(x => x != id); };
 
 /* ---------- the trip as numbers ---------- */
 const CUR = [[/€|\beur(?:os?)?\b/i, '€'], [/£|\bgbp\b/i, '£'], [/₹|\brs\.?|\binr\b|rupees?/i, '₹'], [/¥|\byen\b|\bjpy\b|\\(?=\d)/i, '¥'], [/฿|\bbaht\b|\bthb\b/i, '฿'], [/₫|\bdong\b|\bvnd\b/i, '₫'], [/\bus ?\$|\busd\b/i, 'US$'], [/\bs\$|\bsgd\b/i, 'S$'], [/\ba\$|\baud\b/i, 'A$'], [/\brm ?(?=\d)|\bmyr\b/i, 'RM'], [/\brp\.? ?(?=\d)|\bidr\b|rupiah/i, 'Rp'], [/\bkr\b|\b[sndk]kk?r?\b(?= ?\d)|\bsek\b|\bnok\b|\bdkk\b|\bisk\b/i, 'kr'], [/\bchf\b/i, 'CHF'], [/\$/, '$']];
+const RS = new Set(['Nepal', 'Sri Lanka', 'Pakistan', 'Mauritius', 'Seychelles']);
 const HOME$ = { Singapore: 'S$', Australia: 'A$', Canada: 'C$', 'New Zealand': 'NZ$', 'Hong Kong': 'HK$', 'United States': 'US$', Mexico: 'MX$' };
 // "€12-20" is 12 to 20, "Adult ¥1600 (or ¥2200 with a pass)" is 1600. If a price cannot be read with confidence it is left out of the total.
 export function cost(r, land) {
@@ -38,13 +39,13 @@ export function cost(r, land) {
   if (/^\W*(?:adults?:? )?(?:entry |admission |entrance )?(?:is )?(?:free|gratis|no (?:charge|fee|entry fee)|none)\b/i.test(s)) return { lo: 0, hi: 0, c: '' };
   const num = t => { let n = +(/,\d{3}\b|\.\d{3}\b(?!\d)/.test(t) && !/[.,]\d{1,2}$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(/,(\d{1,2})$/, '.$1').replace(/,/g, '')); return n; };
   const m = s.match(/(\D{0,8}?)(\d[\d.,]*\d|\d)(k?)(?:\s?-\s?(?:us|usd|eur|rs\.?|[^\d\s-]{1,3})?\s?(\d[\d.,]*\d|\d)(k?))?(\s?[^\d\s,;:()/]{1,6})?/i); if (!m) return null;
-  const near = m[1] + ' ' + (m[6] || ''); let c = CUR.find(([re]) => re.test(near) || re.test(m[0]))?.[1]; if (!c) return null; if (c == '$') c = HOME$[land] || '$';
+  const near = m[1] + ' ' + (m[6] || ''); let c = CUR.find(([re]) => re.test(near) || re.test(m[0]))?.[1]; if (!c) return null; if (c == '$') c = HOME$[land] || '$'; if (c == '₹' && RS.has(land)) c = 'Rs'; if (c == '£' && land == 'Egypt') c = 'E£';
   let lo = num(m[2]) * (m[3] ? 1e3 : 1), hi = m[4] ? num(m[4]) * (m[5] ? 1e3 : 1) : lo; if (!m[3] && m[5]) lo *= 1e3; if (!(lo >= 0) || !(hi >= 0)) return null; if (hi < lo) lo < hi * 100 && hi < lo / 10 ? hi = lo : [lo, hi] = [hi, lo]; if (hi > lo * 12 && lo) return null; return { lo, hi, c };
 }
 const money = (v, c) => (/^[A-Z][A-Za-z]|^kr/.test(c) && !/\$$/.test(c) ? c + ' ' : c) + v.toLocaleString('en', { maximumFractionDigits: v % 1 && v < 100 ? 2 : 0 });
 function sums(t = X.plan) {
   const by = {}; let n = 0, all = 0; for (const d of t.days) for (const s of d.slots) { all++; const v = cost(t.P[s.id]?.r, t.ask.land); if (!v) continue; n++; if (!v.c) continue; const b = by[v.c] ||= [0, 0]; b[0] += v.lo; b[1] += v.hi; }
-  return { n, all, text: Object.entries(by).map(([c, [a, b]]) => money(a * X.people, c) + (b > a ? ' to ' + money(b * X.people, c) : '')).join(' and ') };
+  return { n, all, by, text: Object.entries(by).map(([c, [a, b]]) => money(a * X.people, c) + (b > a ? ' to ' + money(b * X.people, c) : '')).join(' and ') };
 }
 const weekday = d => new Date(d + 'T12:00Z').getUTCDay(), shut = (p, d) => !!d && !!p?.z?.includes(weekday(d));
 // Straight-line distance, stretched a little for real streets. Under 2.5 km people walk.
@@ -74,7 +75,15 @@ function add(p, d, i) {
   if (fresh) fetch(`/api/plan?c=${encodeURIComponent(X.plan.ask.land)}&id=${encodeURIComponent(id)}`).then(r => r.ok ? r.json() : null).then(o => { if (o && P(id)) { for (const k in o) if (o[k]) P(id)[k] = o[k]; save(); drawTrip(); } }).catch(() => { });
 }
 function undo() { const s = past.pop(); if (!s) return; Object.assign(X, JSON.parse(s)); day = open = null; save(); draw(); }
-function set(p, quiet) { const was = X.plan?.ask.land == p.ask.land && X.plan; if (X.plan) snap(); const ids = t => t.days.flatMap(d => d.slots.map(s => s.id)); if (was) { const a = new Set(ids(was)), b = new Set(ids(p)), n = [...b].filter(x => !a.has(x)); X.diff = n.length && n.length < b.size ? { n, out: [...a].filter(x => !b.has(x)).length } : null; } else X.diff = null; X.plan = p; clearTimeout(ckt); cks++; lens = null; allNotes = false; day = open = choose = null; X.keep = X.keep.filter(id => p.P[id]); relabel(); save(); if (!quiet) { draw(true); if (innerWidth <= 960 && tab == 'ask') $('[data-tab=trip]')?.classList.add('new'); } }
+// A trip through several countries is one plan for each. The open one is X.plan and the others wait in X.legs.
+const route = () => X.legs ? X.legs.map(l => l?.plan || X.plan) : [X.plan], stash = () => { X.legs[X.leg] = { plan: X.plan, keep: X.keep, no: X.no }; };
+const open_ = k => { stash(); const l = X.legs[k]; X.legs[k] = null; X.leg = k; X.plan = l.plan; X.keep = l.keep; X.no = l.no; X.diff = null; clearTimeout(ckt); cks++; day = open = lens = null; allNotes = false; };
+function chain() { // one country starts the day the one before it ends
+  if (!X.legs) return; const L = route(), { date, month } = X.plan.ask; let at = date && plus(date, -L.slice(0, X.leg).reduce((s, p) => s + p.days.length, 0));
+  for (const p of L) { p.ask.date = at || ''; p.ask.month = at ? +at.slice(5, 7) : month; p.days.forEach((d, i) => { at ? d.date = plus(at, i) : delete d.date; }); if (at) at = plus(at, p.days.length); }
+}
+const tabs = () => { if (!X.legs) return ''; const L = route(), n = L[X.leg + 1], a = X.plan.bases.at(-1), b = n?.bases[0], q = encodeURIComponent; return `<div class="ctab" role="group" aria-label="Countries on this trip">${L.map((p, i) => `<button data-leg="${i}" aria-pressed="${i == X.leg}"><b>${esc(p.ask.land)}</b><small>${many(p.days.length, 'day', 'days')}${p.ask.date ? ', from ' + dayName(p.ask.date) : ''}</small></button>`).join('')}</div>${n ? `<p class="lgo">Next: ${esc(bare(a.t))} to ${esc(bare(b.t))}, ${esc(n.ask.land)}. <a href="https://www.google.com/travel/flights?q=${q(`flights from ${bare(a.t)} to ${bare(b.t)}${n.ask.date ? ' on ' + n.ask.date : ''}`)}" target="_blank" rel="noopener">Flights</a> <a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${q(bare(a.t) + ', ' + X.plan.ask.land)}&destination=${q(bare(b.t) + ', ' + n.ask.land)}" target="_blank" rel="noopener">Bus or train</a> Check the entry rules for ${esc(n.ask.land)} before you book.</p>` : ''}`; };
+function set(p, quiet, more) { const was = X.plan?.ask.land == p.ask.land && X.plan; if (X.plan) snap(); const ids = t => t.days.flatMap(d => d.slots.map(s => s.id)); if (was) { const a = new Set(ids(was)), b = new Set(ids(p)), n = [...b].filter(x => !a.has(x)); X.diff = n.length && n.length < b.size ? { n, out: [...a].filter(x => !b.has(x)).length } : null; } else X.diff = null; if (X.legs && !was) { const k = X.legs.findIndex(l => l?.plan.ask.land == p.ask.land); k < 0 ? X.legs = null : open_(k); } X.plan = p; if (more?.length) { X.legs = [null, ...more.map(plan => ({ plan, keep: [], no: [] }))]; X.leg = 0; } clearTimeout(ckt); cks++; lens = null; allNotes = false; day = open = choose = null; X.keep = X.keep.filter(id => p.P[id]); relabel(); save(); if (!quiet) { draw(true); if (innerWidth <= 960 && tab == 'ask') $('[data-tab=trip]')?.classList.add('new'); } }
 async function rebuild(o) { // the buttons above the trip: same trip, one thing different
   const ask = { ...X.plan.ask, ...o }; $('.ptrip')?.classList.add('wait');
   try { set(await post({ ask, must: X.keep, no: X.no, family: X.fam })); }
@@ -143,23 +152,23 @@ const cl = b => { const m = X.plan.ask.month, c = b.cl; return m && c ? `${c[m -
 const stay = (b, i) => { const D = X.plan.days, a = D.findIndex(d => d.b == i), from = D[a]?.date; return `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(bare(b.t) + ', ' + X.plan.ask.land)}&group_adults=${X.fam ? Math.max(1, X.fam.a + X.fam.o) : X.people}${X.fam?.k.length ? `&group_children=${X.fam.k.length}${X.fam.k.map(a => '&age=' + (a ?? 8)).join('')}` : ''}&no_rooms=1${from && b.n ? `&checkin=${from}&checkout=${plus(from, b.n)}` : ''}`; };
 function drawTrip(fresh) {
   const el = $('.ptrip'); if (!el) return; const t = X.plan; el.hidden = !t; $('.pl').dataset.v = t ? 'trip' : 'start'; document.body.classList.toggle('night', !t); if (!t) return el.innerHTML = '';
-  const { ask, bases: B, days: D } = t, m = ask.month, c0 = B[day == null ? 0 : D[day].b], c = c0.cl, $s = sums(), top = $('.troll', el)?.scrollTop, hi = c && Math.max(...c.map(x => x[1])), lo = c && Math.min(...c.map(x => x[1]));
+  chain(); const { ask, bases: B, days: D } = t, m = ask.month, c0 = B[day == null ? 0 : D[day].b], c = c0.cl, $s = sums(), top = $('.troll', el)?.scrollTop, hi = c && Math.max(...c.map(x => x[1])), lo = c && Math.min(...c.map(x => x[1]));
   const bad = D.flatMap(d => d.slots.filter(s => shut(P(s.id), d.date))).length;
   el.innerHTML = `<div class="troll"><header class="th"><div class="thh"><h2>${esc(ask.area ? bare(ask.area) : ask.land)}</h2><div><button class="link" data-undo${past.length ? '' : ' disabled'}>Undo</button><button class="link" data-share>Share</button><button class="link" data-cal${ask.date ? '' : ' disabled'} title="${ask.date ? '' : 'Pick a first day, and passport, visa, insurance and booking reminders go into your calendar'}">Remind me</button></div></div>
-    <div class="go2"><button data-play>${PLAY}Play the trip</button><button data-ways>Other ways to do it</button><button data-odd aria-pressed="${!!X.odd}">Esoteric mode</button></div>
+    ${tabs()}<div class="go2"><button data-play>${PLAY}Play the trip</button><button data-ways>Other ways to do it</button><button data-odd aria-pressed="${!!X.odd}">Esoteric mode</button></div>
     ${X.diff ? `<p class="dif"><b>${many(X.diff.n.length, 'new stop', 'new stops')}</b>${X.diff.out ? `, ${X.diff.out} taken out` : ''}. They are marked below. <button class="link" data-undo>Undo</button></p>` : ''}
     <div class="fam">${figs()}</div>
     <div class="sets"><div class="stpr" role="group" aria-label="Days"><button data-days="-1" aria-label="One day less"${ask.days < 2 ? ' disabled' : ''}>−</button><span><b>${ask.days}</b> ${ask.days == 1 ? 'day' : 'days'}</span><button data-days="1" aria-label="One day more"${ask.days > 20 ? ' disabled' : ''}>+</button></div><label>First day<input type="date" data-date value="${esc(ask.date)}"></label><label>Pace<select data-pace>${[1, 2, 3].map(i => `<option value="${i}"${i == ask.pace ? ' selected' : ''}>${PACE[i]}</option>`).join('')}</select></label></div>
     ${c ? `<div class="mo" role="group" aria-label="Month of travel, with the usual daytime high in ${esc(bare(c0.t))}">${c.map((x, i) => `<button data-mon="${i + 1}" aria-pressed="${m == i + 1}" aria-label="${MON[i]}, usual high ${x[1]} degrees"><i style="height:${Math.round(8 + 26 * (hi > lo ? (x[1] - lo) / (hi - lo) : .5))}px"></i><b>${x[1]}°</b><span>${M3[i]}</span></button>`).join('')}</div><p class="soft moc">Usual daytime high in ${esc(bare(c0.t))}. Press a month to redraw the trip for it.</p>` : `<label class="mos">Month <select data-monsel><option value="0">Any</option>${MON.map((x, i) => `<option value="${i + 1}"${m == i + 1 ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`}
     ${bad ? `<p class="badline">${many(bad, 'stop has', 'stops have')} listed hours that leave out the day you go. ${bad == 1 ? 'It is' : 'They are'} marked below.</p>` : ''}</header>
-  <section class="cst"></section><section class="odd"></section>
+  <section class="cst"></section><section class="src"></section><section class="odd"></section>
   <section class="ck"></section>
   <ol class="rt">${B.map((b, bi) => { const w = cl(b); return `${bi ? `<li class="hopb"><a href="https://www.google.com/maps/dir/?api=1&origin=${B[bi - 1].la},${B[bi - 1].lo}&destination=${b.la},${b.lo}&travelmode=transit" target="_blank" rel="noopener">${esc(bare(B[bi - 1].t))} to ${esc(bare(b.t))}, ${Math.round(km(B[bi - 1], b)).toLocaleString('en')} km</a></li>` : ''}<li class="bs" data-b="${bi}">${b.b ? `<img class="ban" src="${esc(pic(b.b, 960))}" alt="" loading="lazy" decoding="async">` : ''}<div class="bh"><h3>${esc(bare(b.t))}</h3><p>${b.n ? many(b.n, 'night', 'nights') : 'A day trip'}${w ? ', ' + w : ''}</p>${b.why || b.i ? `<p class="soft">${esc(one(b.why || b.i).replace(/^./, c => c.toUpperCase()).replace(/([^.!?…])$/, '$1.'))}</p>` : ''}${b.n ? `<a class="link" href="${esc(stay(b, bi))}" target="_blank" rel="noopener">Find a bed${D.find(d => d.b == bi)?.date ? ' for these nights' : ''}</a>` : ''}</div>
     ${D.map((d, i) => d.b == bi ? `<section class="dy" data-d="${i}" aria-label="Day ${i + 1}"><button class="dh" aria-expanded="${day == i}"><b>Day ${i + 1}</b>${d.date ? ' ' + dayName(d.date) : ''}<span>${day == i ? 'On the map' : 'Show on map'}</span></button><ul class="st" data-d="${i}">${d.slots.map((s, j) => stop(s, i, j)).join('') || '<li class="mt">' + (d.open ? X.fam?.kind == 'science' ? 'Open for fieldwork, or for bad weather.' : X.fam?.kind == 'expedition' ? 'Open for the route, for rest or for bad weather.' : 'Nothing planned.' : 'Nothing planned.') + ' Drag something here, or keep it free.</li>'}</ul></section>` : '').join('')}</li>`; }).join('')}</ol>
   ${also()}${facts()}</div>
-  <div class="tf"><p><b>${$s.text || ($s.n ? 'Free so far' : 'No prices listed')}</b><small>${$s.n ? `Listed prices for ${many(X.people, 'person', 'people')}, from ${$s.n} of ${$s.all} stops. Written down by travellers, not today’s prices. Beds and travel are extra.` : 'None of these stops lists a price.'}</small></p><button class="btn" data-book>Check and book</button></div>`;
+  <div class="tf"><p><b>${$s.text || ($s.n ? 'Free so far' : 'No prices listed')}</b><span class="cv"></span><small>${$s.n ? `Listed prices for ${many(X.people, 'person', 'people')}, from ${$s.n} of ${$s.all} stops. Written down by travellers, not today’s prices. Beds and travel are extra.` : 'None of these stops lists a price.'}</small></p><button class="btn" data-book>Check and book</button></div>`;
   const g = $('.troll', el); if (fresh) { g.scrollTop = 0; if (!calm) { el.classList.add('fresh'); $$('.bh,.sp', el).slice(0, 24).forEach((n, i) => n.style.animationDelay = i * 45 + 'ms'); setTimeout(() => el.classList.remove('fresh'), 1700); } } else if (top != null) g.scrollTop = top;
-  dim(); air(); hunt(); calmly(X); costs(X); wild(X, where);
+  dim(); air(); hunt(); calmly(X); costs(X, route(), $s); wild(X, where, route()); further(X);
 }
 // Towns the region is known for that this trip leaves out.
 const also = () => { const L = X.plan.more || [], on = X.plan.bases.map(b => b.t); return L.length ? `<section class="also"><h3>${esc(X.plan.ask.area ? bare(X.plan.ask.area) : X.plan.ask.land)} is also known for</h3><p class="soft">Press one and the trip is redrawn to sleep there too.</p><div class="pkr">${L.map(m => `<button class="tw" data-stay="${esc(m.t)}">${m.b ? `<img src="${esc(pic(m.b, 330))}" alt="" loading="lazy" decoding="async">` : icon('s')}<b>${esc(bare(m.t))}</b><small>${esc(one(m.why).replace(/^./, c => c.toUpperCase()))}</small></button>`).join('')}</div></section>` : ''; };
@@ -245,7 +254,7 @@ export async function planner(live) {
     hush(); E.stop(); busy = true; choose = null; if (voice) V.aloud = true;
     const film = isClip(text); const t = { q: text, steps: [], says: [], places: [], ops: [], via: '' }; X.turns.forEach(x => x.open = false); X.turns.push(t); const i = X.turns.length - 1; if (innerWidth <= 960) show('ask'); drawAsk(true); $('#pq').value = '';
     // A TikTok or YouTube link: its caption goes to the guide in place of the link.
-    let q0 = text; if (film) { t.clip = await clip(film); if (!live()) return; const c = t.clip, rest = text.replace(film, '').trim(); if (c.error || (c.bare && !rest)) { t.says.push(c.say || `${c.site} does not pass on the caption of this video. Paste the caption here, or tell me which place it shows, and I will plan from that.`); busy = false; save(); return drawAsk(true); } q0 = c.bare ? rest : `${rest || (c.land ? `Plan a trip in ${c.area ? c.area + ', ' : ''}${c.land}.` : 'Where could I do this?')} A ${c.site} video by ${c.by || 'someone'} with the caption: "${c.title}"`.slice(0, 900); t.sent = q0; drawAsk(true); }
+    let q0 = text; if (film) { t.clip = await clip(film); if (!live()) return; const c = t.clip, rest = text.replace(film, '').trim(); if (c.error || (c.bare && !rest)) { t.says.push(c.say || `${c.site} does not pass on the caption. Paste it here, or tell me which place it is about, and I will plan from that.`); busy = false; save(); return drawAsk(true); } q0 = c.bare ? rest : `${rest || (c.land ? `Plan a trip in ${c.area ? c.area + ', ' : ''}${c.land}.` : 'Where could I do this?')} A ${c.site} ${c.site == 'Reddit' ? 'post' : 'video'} by ${c.by || 'someone'} with the caption: "${c.title}"`.slice(0, 900); t.sent = q0; drawAsk(true); }
     // Steps are shown one after another so they can be read. Nothing is invented and nothing waits for them.
     let last = 0, line = Promise.resolve(); const later = (f, slow) => { line = line.then(async () => { const w = slow && !calm ? 150 - (performance.now() - last) : 0; if (w > 0) await new Promise(r => setTimeout(r, w)); last = performance.now(); if (live()) f(); }).catch(e => console.error(e)); };
     const redo = () => { const el = $(`[data-t="${i}"]`); if (!el) return; el.outerHTML = turn(t, i, busy); const g = $('.log'); g.scrollTop = 1e6; };
@@ -255,7 +264,7 @@ export async function planner(live) {
       else if (m.t == 'say') { if (V.aloud) say(m); later(() => { t.says.push(m.v); redo(); }); }
       else if (m.t == 'notice') later(() => { (t.notes ||= []).push(m); const n = $(`[data-t="${i}"] .ntc`); if (n) n.innerHTML = t.notes.map(notice).join(''); }, true);
       else if (m.t == 'who') { X.fam = m.v; X.people = count(m.v); X.hush = X.hush.filter(k => !['who', 'ages'].includes(k)); save(); }
-      else if (m.t == 'plan') later(() => { t.made = 1; did('trip_planned', m.v?.ask?.land); set(m.v, true); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
+      else if (m.t == 'plan') later(() => { t.made = 1; did('trip_planned', m.v?.ask?.land); set(m.v, true, m.legs); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
       else if (m.t == 'choose') later(() => { choose = m.v; map?.glow(m.v); });
       else if (m.t == 'places') later(() => { t.places.push(...m.v); redo(); map?.show(t.places.filter(p => p.la).map(p => pinned({ ...p, id: p.n + '|' + p.p }))); });
       else if (m.t == 'ops') later(() => { t.ops.push(...m.v); redo(); });
@@ -264,7 +273,7 @@ export async function planner(live) {
     };
     const messages = X.turns.slice(-6).flatMap(x => [{ role: 'user', text: x.sent || x.q }, ...(x.says.length ? [{ role: 'assistant', text: x.says.join(' ') }] : [])]), asked = X.plan && !/\bin \p{Lu}/u.test(text) && /aware|careful|visa|safe/i.test(text) ? text.replace(/[?.]*$/, ` in ${X.plan.ask.land}?`) : null; if (asked) messages.at(-1).text = asked;
     try {
-      const r = await fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, who, lang: V.lang, mode, voice: !!voice, messages, pos: mode == 'here' ? pos : null, ask: X.plan?.ask || null, family: X.fam, must: X.keep, no: X.no, trip: X.plan ? X.plan.days.flatMap(d => d.slots.map(s => s.id)).slice(0, 14) : kept().trip.map(p => p.n + '|' + p.p), odd: !!X.odd, seen: [...new Set(X.turns.flatMap(x => x.places.map(p => p.n + '|' + p.p)))].slice(-14) }) });
+      const r = await fetch('/api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, who, lang: V.lang, mode, voice: !!voice, messages, pos: mode == 'here' ? pos : null, ask: X.plan?.ask || null, family: X.fam, must: X.keep, no: X.no, trip: X.plan ? X.plan.days.flatMap(d => d.slots.map(s => s.id)).slice(0, 14) : kept().trip.map(p => p.n + '|' + p.p), odd: !!X.odd, legs: X.legs ? X.legs.flatMap(l => l ? [{ land: l.plan.ask.land, days: l.plan.days.length }] : []) : [], seen: [...new Set(X.turns.flatMap(x => x.places.map(p => p.n + '|' + p.p)))].slice(-14) }) });
       if (!r.ok || !r.body) throw 0; const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
       for (; ;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let k; while ((k = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, k); buf = buf.slice(k + 1); if (l) try { got(JSON.parse(l)); } catch { } } }
     } catch { }
@@ -314,7 +323,8 @@ export async function planner(live) {
     if (h.swap) return swap(open, h.swap); if ('off' in h) return drop(open); if ('info' in h) return sheet(open); if ('undo' in h) return undo(); if ('share' in h) return share(); if ('cal' in h) return (await import('/remind.js')).remind({ land: X.plan.ask.land, date: X.plan.ask.date, kind: X.fam?.kind || '', file: calendar });
     if (h.days) return rebuild({ days: X.plan.ask.days + +h.days }); if (h.mon) return rebuild({ month: X.plan.ask.month == +h.mon ? 0 : +h.mon, date: '' });
     if ('play' in h) { hush(); E.stop(); const { play } = await import('/play.js'); return play(bundle(X.plan), { at: h.play || null, have: P, who: X.fam }); }
-    if ('odd' in h) { X.odd = !X.odd; save(); drawTrip(); drawAsk(); return X.odd && $('.odd')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } if (h.oddadd || h.clipadd) { const p = (await import('/more.js')).found(h.oddadd || h.clipadd); return p && add(p); }
+    if ('odd' in h) { X.odd = !X.odd; save(); drawTrip(); drawAsk(); return X.odd && $('.odd')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } if (h.oddadd || h.clipadd) { const p = (await import('/more.js')).found(h.oddadd || h.clipadd); if (p && X.legs && p.c != X.plan.ask.land) { const k = X.legs.findIndex(l => l?.plan.ask.land == p.c); if (k >= 0) { snap(); open_(k); save(); draw(); } } return p && add(p); }
+    if (h.leg) { if (+h.leg == X.leg) return; snap(); open_(+h.leg); save(); drawTrip(true); drawMap(); return $(`[data-leg="${X.leg}"]`)?.focus({ preventScroll: true }); }
     if ('ways' in h) return (await import('/ways.js')).ways({ ask: X.plan.ask, must: X.keep, no: X.no, family: X.fam, pick: w => { X.keep = X.keep.filter(id => where(id) == null || w.id != 'quiet'); rebuild(w.ask).then(() => toast(`${w.name}: ${w.towns.join(', ')}. Undo brings the old one back.`)); } });
     if ('ck' in h) return check(X, P, save); if ('ckcopy' in h) return copyFound(X); if ('inscopy' in h) return copyCover(X.plan, P, X.fam);
     if ('book' in h) return hands();

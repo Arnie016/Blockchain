@@ -75,6 +75,8 @@ Without any of them the guide still works: plain search answers, and the browser
 ## Costs, esoteric mode, videos and the connector
 
 - `lib/cost.js` estimates a day, a week and a trip from `data/rates.json` (US State Department hotel and meal rates, public domain, read December 2026 from allowancesapi.com while allowances.state.gov was down).
+- `lib/fx.js` has the exchange rates (open.er-api.com, no key, a link to them is required) and the money of each country.
+- A trip through several countries is one plan for each: the open one is `X.plan`, the others wait in `X.legs`.
 - `lib/odd.js` picks strange and daring places with precautions. `HELD` lists the countries where it suggests nothing.
 - `lib/clip.js` reads a TikTok or YouTube link through each site's oEmbed address. It never opens the link itself.
 - `/mcp` has every tool. `/mcp/plan`, `/places`, `/money`, `/calendar`, `/rules`, `/wild` and `/connect` each have a few. `public/skill.md` is the skill file.

@@ -17,7 +17,7 @@ Any other client that takes a remote MCP server over HTTP uses the same address 
 
 ## Which tool
 
-- `plan_trip`: a day-by-day trip in one country, from the traveller's own sentence or from fields
+- `plan_trip`: a day-by-day trip in one country, or up to four in a row, from the traveller's own sentence or from fields
 - `compare_trip_options`: up to four versions of that trip
 - `trip_cost`: a day, a week and the whole trip in US dollars, without flights
 - `find_places`: 174,179 places by what someone wants to do

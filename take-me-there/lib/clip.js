@@ -1,8 +1,8 @@
-// A TikTok or YouTube link, read through each site's own public service for showing a video elsewhere: its caption and who made it.
+// A TikTok, YouTube, Reddit or Vimeo link, read through each site's own public service for showing a video elsewhere: its caption and who made it.
 // The link itself is never opened and no video is copied. Then the places the caption names are looked up in the open guides.
 const P = require('./plan.js');
-const HOSTS = [[/^(?:www\.|m\.|vm\.|vt\.)?tiktok\.com$/, 'TikTok', 'https://www.tiktok.com/oembed?url='], [/^(?:www\.|m\.)?youtube\.com$|^youtu\.be$/, 'YouTube', 'https://www.youtube.com/oembed?format=json&url=']];
-const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), web = u => /^https:\/\/(?:www\.)?(?:tiktok|youtube)\.com\//.test(u || '') ? String(u).slice(0, 200) : '';
+const HOSTS = [[/^(?:www\.|m\.|vm\.|vt\.)?tiktok\.com$/, 'TikTok', 'https://www.tiktok.com/oembed?url='], [/^(?:www\.|m\.)?youtube\.com$|^youtu\.be$/, 'YouTube', 'https://www.youtube.com/oembed?format=json&url='], [/^(?:www\.|old\.|new\.)?reddit\.com$/, 'Reddit', 'https://www.reddit.com/oembed?url='], [/^(?:www\.)?vimeo\.com$/, 'Vimeo', 'https://vimeo.com/api/oembed.json?url=']];
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), web = u => /^https:\/\/(?:www\.)?(?:tiktok|youtube|reddit|vimeo)\.com\//.test(u || '') ? String(u).slice(0, 200) : '';
 module.exports = async link => {
   let u; try { u = new URL(String(link).trim()); } catch { return { error: 'link' }; } const h = u.protocol == 'https:' && HOSTS.find(x => x[0].test(u.hostname)); if (!h) return { error: 'site' };
   const r = await fetch(h[2] + encodeURIComponent(u.href.slice(0, 500)), { signal: AbortSignal.timeout(7000), headers: { Accept: 'application/json' } }).catch(() => null); if (!r?.ok) return { error: r && r.status < 500 ? 'gone' : 'later' };
