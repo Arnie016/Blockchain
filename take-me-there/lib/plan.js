@@ -28,6 +28,10 @@ function land(c) {
     else p.s -= PLAIN.test(T) ? 3.4 : 0;
     if (p.k == 'e' && FROM.some(([r, w]) => r.test(T) && !w.split(',').includes(c))) p.s -= 2.4;
     p.night = NIGHT.test(T); return p; }).filter(p => p.x && !seen[p.id] && (seen[p.id] = 1));
+  // One sight listed twice, under two names or in two towns' guides, is one stop. The fuller entry stays and takes over what the other one knew.
+  const kin = (a, b) => { const W = s => s.split(/[^a-z0-9]+/).filter(x => x.length > 3 && !/^(?:temple|museum|church|castle|national|park|tower|palace|the|saint|mountain|bridge|house|gallery|garden|gardens|beach|market)$/.test(x)), B = W(b.N); return a.N == b.N || W(a.N).some(x => B.some(y => x.slice(0, 5) == y.slice(0, 5))); }, twins = {}; o.dup = {}; for (const p of o.L) for (const key of [p.w && p.k + p.w, p.k + p.N]) if (key) (twins[key] ||= []).push(p);
+  for (const G of Object.values(twins)) if (G.length > 1) { G.sort((a, b) => b.D.length + (b.h ? 60 : 0) - a.D.length - (a.h ? 60 : 0)); G.forEach((p, i) => { const q = i && !o.dup[p.id] && G.slice(0, i).find(q => !o.dup[q.id] && km(p, q) < (kin(p, q) ? p.k == 'e' ? .15 : .9 : .04)); if (!q) return; o.dup[p.id] = q; for (const f of ['im', 'y', 'w', 'h', 'r', 'f', 'e', 'ad', 'u', 'say']) if (!q[f] || !q[f].length) q[f] = p[f]; q.s = Math.max(q.s, p.s); }); }
+  o.L = o.L.filter(p => !o.dup[p.id]);
   // Sights a region is known for that no town lists, such as the Kerala Backwaters, become places of their own.
   for (const v of Object.values(o.z || {})) for (const [n, la, lo, d] of v.b || []) { const N = norm(n), D = norm(d); if (la == null || D.length < 25 || seen['+' + N] || Object.hasOwn(o.t, n) || o.L.some(p => p.N == N && km(p, { la, lo }) < 60)) continue; seen['+' + N] = 1;
     const key = N.split(' ')[0], twin = key.length > 5 && o.L.find(p => p.k != 'e' && p.N.startsWith(key) && km(p, { la, lo }) < 25); if (twin) { twin.s += 2.5; twin.star = 1; continue; }
@@ -123,8 +127,10 @@ const FEST = /\b(?:races?|festivals?|fests?|carnivals?|parades?|marathon|melas?|
 // The months an event is held in, or null when it is not an event or the guide does not say.
 const held = p => { if (p.hd !== undefined) return p.hd; let L = null; if (FEST.test(p.N)) { const X = p.D + ' ' + norm(p.h || ''), M = [...X.matchAll(new RegExp('\\b(?:' + INMON + ')\\b', 'g'))].map(m => MONTHS.findIndex(x => m[0].includes(x)) + 1); if (M.length) { L = [...M]; if (M.length == 2 && /(?:-|–| to | through | until )/.test(X)) for (let i = M[0], g = 0; i != M[1] && g < 12; g++, i = i % 12 + 1) L.push(i); } } return p.hd = L; };
 const outOf = (p, month, la) => { const ev = held(p); if (ev) return !ev.includes(month); if (!month) return false; const X = p.N + ' ' + norm(p.h || '') + ' ' + p.D, hot = la < 0 ? month >= 11 || month <= 3 : month >= 5 && month <= 9; return !hot && /\bsummer (?:restaurant|caf\w*|only|season|theatre|terrace|house)|\b(?:only|open)\b[^.]{0,30}\bsummer|closed (?:in|during|for) (?:the )?winter/.test(X) || hot && /\b(?:only|open)\b[^.]{0,30}\bwinter|closed (?:in|during|for) (?:the )?summer|\bwinter only/.test(X); };
+// Everything listed within 40 km of a town. Towns are kept in order of latitude, so only the close ones are looked at.
+const around = (O, t) => { const L = O.lat ||= Object.keys(O.t).filter(u => O.by[u]).map((u, i) => ({ u, i, z: O.t[u] })).sort((a, b) => a.z.la - b.z.la), M = O.nbr ||= new Map(), key = t.la + ',' + t.lo; if (M.has(key)) return M.get(key); let lo = 0, hi = L.length; while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].z.la > t.la - .45) hi = m; else lo = m + 1; } const near = []; for (; lo < L.length && L[lo].z.la < t.la + .45; lo++) if (km(t, L[lo].z) < 40) near.push(L[lo]); const out = near.sort((a, b) => a.i - b.i).flatMap(x => O.by[x.u]); M.set(key, out); return out; };
 // Weather for a town, or for the nearest town that has a record.
-const climate = (O, t) => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 45 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
+const climate = (O, t) => { if (t.cl) return t.cl; const M = O.clm ||= new Map(), key = t.la + ',' + t.lo; if (M.has(key)) return M.get(key); let b = null; for (const z of O.clt ||= Object.values(O.t).filter(z => z.cl)) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 45 && (!b || d < b[0])) b = [d, z.cl]; } M.set(key, b?.[1] || null); return b?.[1] || null; };
 const why = (O, t, reg) => t.why?.[reg] || t.why?.[O.c] || Object.values(t.why || {})[0] || '';
 const based = (O, n, t, nights, month, reg) => ({ t: n, why: why(O, t, reg), la: t.la, lo: t.lo, n: nights, b: t.b ? pic(t.b) : '', m: (t.m || []).filter(x => /\S/.test(x[0])).slice(0, 5).map(x => [pic(x[0]), x[1]]), i: (t.i || [])[0] || '', cl: climate(O, t), a: t.a || [], g: (t.g || []).slice(0, 2), u: t.u || '', y: t.y || '', ...(month ? { sun: sun(t.la, month).day } : {}) });
 // A few apps the guides leave out, each one checked by hand. Anything not confirmed stays off this list.
@@ -148,7 +154,7 @@ function make(q) {
   const cl = t => climate(O, t); const wild = F.wild(who), least = wild ? 2 : 3;
   const season = (p, warm) => { if (warm === null) return 0; const X = p.N + ' ' + p.D, c = COLD.test(X); return warm < 3 && c ? 2.2 : warm > 12 && c && !/indoor/.test(X) ? -6 : warm < 9 && OUT.test(X) ? -4 : 0; };
   const T = Object.entries(O.t).filter(([n, t]) => O.by[n] && inside(t) && (n == town || (!ROUTE.test(n) && (t.r?.length || n == q.land || !rooted)))).map(([n, t]) => ({ n, ...t }));
-  for (const t of T) { const near = []; for (const u of Object.keys(O.t)) { const z = O.t[u]; if (Math.abs(z.la - t.la) < .45 && O.by[u] && km(t, z) < 40) near.push(...O.by[u]); }
+  for (const t of T) { const near = around(O, t);
     t.pool = near.filter(p => V.has(p) && km(t, p) < 45); t.C = month ? cl(t) : t.cl; t.warm = month && t.C ? t.C[month - 1][1] : null;
     const a = t.pool.filter(p => p.k != 'e').map(p => { const v = V.get(p); return { h: v.h, s: (v.s + season(p, t.warm)) * Math.exp(-km(t, p) / 28) }; }).sort((x, y) => y.s - x.s), eats = t.pool.filter(p => p.k == 'e' && km(t, p) < 12).length;
     t.hits = a.filter(x => x.h && x.s > 2).length; t.cov = wants.filter(x => t.pool.some(p => x.m.test({ N: p.N, D: p.D.slice(0, 160) }) && V.get(p).s + season(p, t.warm) > 4)); t.top = (a.slice(0, 14).reduce((s, x, i) => s + Math.max(0, x.s) * .9 ** i, 0) + Math.min(5, eats)) * (.25 + Math.log2(1 + t.w * .15 + (t.f || 0) * 6) / 9);
@@ -230,7 +236,7 @@ function fill(q) {
   const O = land(q.land); if (!O || !Array.isArray(q.bases) || !Array.isArray(q.days)) return null;
   const month = clamp(Math.round(+q.month || 0), 0, 12), date = /^20\d\d-\d\d-\d\d$/.test(q.date || '') ? q.date : '', at = new Map(O.L.map(p => [p.id, p])), P = {};
   const bases = q.bases.slice(0, 6).filter(b => O.t[b?.[0]]).map(([t, n]) => based(O, t, O.t[t], clamp(Math.round(+n || 0), 0, 21), month, String(q.area || ''))); if (!bases.length) return null;
-  const days = q.days.slice(0, 21).map((d, i) => { const b = clamp(Math.round(+d?.[0] || 0), 0, bases.length - 1), slots = (Array.isArray(d?.[1]) ? d[1] : []).slice(0, 12).map(String).filter(id => at.has(id)).map(id => { P[id] ||= shown(at.get(id)); return { w: '', id, alt: [] }; });
+  const days = q.days.slice(0, 21).map((d, i) => { const b = clamp(Math.round(+d?.[0] || 0), 0, bases.length - 1), slots = (Array.isArray(d?.[1]) ? d[1] : []).slice(0, 12).map(id => O.dup[id]?.id || String(id)).filter((id, i, L) => at.has(id) && L.indexOf(id) == i).map(id => { P[id] ||= shown(at.get(id)); return { w: '', id, alt: [] }; });
     return { b, slots, ...(date ? { date: new Date(Date.parse(date + 'T12:00Z') + i * 864e5).toISOString().slice(0, 10) } : {}) }; });
   days.forEach((d, i) => { if (i && d.b != days[i - 1].b) d.go = 1; });
   const best = days.flatMap(d => d.slots).map(s => at.get(s.id)).filter(p => p.k != 'e').sort((a, b) => b.s - a.s)[0]?.id || '';

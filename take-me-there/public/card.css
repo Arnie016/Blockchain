@@ -1,0 +1,31 @@
+/* The trip as one picture, for Claude, ChatGPT and the connect page. It has to stand on its own: nothing else is loaded. */
+@font-face{font-family:Instrument;src:url(/instrument-sans-latin-standard.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Familjen;src:url(/familjen-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--night:#170B22;--plum:#2B1238;--sign:#FFC629;--say:#CFC3DA;color-scheme:dark}
+html,body{background:transparent}
+body{font:400 15.5px/1.4 Familjen,system-ui,sans-serif;color:#fff;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit}
+:focus-visible{outline:2.5px solid var(--sign);outline-offset:2px}
+main{background:var(--night);border-radius:18px;overflow:hidden;min-height:120px}
+.wait{padding:46px 24px;color:var(--say)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--plum);min-height:206px}
+.tt{padding:22px 0 20px 24px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-width:0}
+h1{font:700 60px/.86 Instrument,sans-serif;font-stretch:75%;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}h1.m{font-size:44px}h1.s{font-size:33px}
+.tt p{color:var(--say);max-width:36ch}
+.map{width:100%;height:100%;min-height:206px;display:block}.map path{fill:none;stroke:var(--sign);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.map circle{fill:var(--plum);stroke:#fff;stroke-width:3}.map .on circle{fill:var(--sign);stroke:var(--sign)}.map text{font:600 13.5px Familjen,sans-serif;fill:#fff;paint-order:stroke;stroke:var(--plum);stroke-width:5px;stroke-linejoin:round}.map tspan{font-weight:400;fill:var(--say)}.map g{cursor:pointer}
+.days{display:flex;gap:4px;padding:14px 20px 0;overflow-x:auto;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.days button{flex:1 0 40px;min-height:44px;font:700 25px/1 Instrument,sans-serif;font-stretch:75%;letter-spacing:-.02em;color:#A493B3;border-bottom:3px solid #46294F}.days button:hover{color:#fff}.days [aria-pressed=true]{color:#fff;border-color:var(--sign)}
+.dh{padding:14px 24px 10px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.dh h2{font:600 18px/1.3 Familjen,sans-serif}.dh p{color:var(--say)}
+.stops{display:flex;gap:10px;padding:0 24px 18px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:24px;scrollbar-width:thin;scrollbar-color:#5A3A68 transparent;list-style:none}
+.stops li{position:relative;flex:1 0 176px;max-width:300px;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--c);color:var(--i);display:flex;flex-direction:column;min-height:232px}
+.stops img{width:100%;height:118px;object-fit:cover;display:block;background:var(--plum)}.stops div{padding:11px 13px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.stops b{font:700 21px/.98 Instrument,sans-serif;font-stretch:75%;letter-spacing:-.02em;overflow-wrap:anywhere}.stops small{font-size:13.5px;line-height:1.35}.stops .cr{margin-top:auto;padding-top:6px;font-size:12px;opacity:.86}
+.open{margin:0 24px 18px;padding:22px 18px;border:2px dashed #5A3A68;border-radius:12px;color:var(--say)}
+.know{padding:0 24px 16px;color:var(--say)}.know summary{cursor:pointer;color:#fff;font-weight:600;min-height:32px}.know li{margin:7px 0 0 17px}.know b{color:#fff;font-weight:600}
+.go{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px 20px;border-top:1px solid #3B2148}
+.go button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:600;box-shadow:inset 0 0 0 1.5px #8D789C}.go button:hover{box-shadow:inset 0 0 0 1.5px #fff}.go .main{background:var(--sign);color:var(--night);box-shadow:none}.go .main:hover{background:#FFD75E;box-shadow:none}
+.foot{padding:0 24px 18px;font-size:12.5px;color:#B3A3C0}
+@media(max-width:520px){.top{grid-template-columns:minmax(0,1fr)}.tt{padding:20px 18px 0}.map{min-height:178px;height:178px}.days{padding:10px 12px 0}.dh,.know,.go,.foot{padding-left:18px;padding-right:18px}.stops{padding-left:18px;padding-right:18px;scroll-padding:18px}.open{margin-left:18px;margin-right:18px}.stops li{flex-basis:200px}}
+@media(prefers-reduced-motion:no-preference){.map path{stroke-dasharray:1;animation:draw 1.1s ease-out both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}

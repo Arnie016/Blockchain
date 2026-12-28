@@ -1,0 +1,1404 @@
+{
+ "checked": "2026-12-28",
+ "research": [
+  {
+   "land": "Indonesia",
+   "need": "Every foreign researcher or foreign institution needs a foreign research permit and ethical clearance from BRIN, and must work with Indonesian researchers.",
+   "who": "National Research and Innovation Agency (BRIN)",
+   "url": "https://www.brin.go.id/en/news/130881/foreign-research-must-involve-indonesian-researchers-and-technology-transfer-brin-streamlines-permitting",
+   "quote": "is required to obtain a research permit from BRIN as the central government's representative in research and innovation affairs",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Kenya",
+   "need": "Anyone doing research in Kenya needs a NACOSTI research licence, and non-Kenyans must first be affiliated to a relevant Kenyan institution.",
+   "who": "National Commission for Science, Technology and Innovation (NACOSTI)",
+   "samples": "The licence does not let you move research materials; collecting specimens needs further permission from the relevant government agencies.",
+   "url": "https://research-portal.nacosti.go.ke/researcher/ApplicationGuidelines.html",
+   "quote": "Non-Kenyans who intend to undertake research in the country must be affiliated to a local relevant institution.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Rwanda",
+   "need": "You need a research permit from the NCST, applied for online, with a signed form from a Rwandan institution you are affiliated to.",
+   "who": "National Council for Science and Technology (NCST)",
+   "url": "https://www.ncst.gov.rw/services/research-permit-application",
+   "quote": "all new research permit application request has to be submitted Online",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Papua New Guinea",
+   "need": "Foreign researchers need a special exemption researcher/academic visa, and it is only issued after the National Research Institute has accepted the research proposal.",
+   "who": "PNG National Research Institute (NRI)",
+   "url": "https://pngnri.org/index.php/support-services/commercial-services/65-divisions/commercial-services/418-conditions-and-guidelines-for-overseas-researchers-in-papua-new-guinea",
+   "quote": "Foreigners wishing to carry out research in PNG must obtain a Special Exemption: Researcher/Academic Visa.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Iceland",
+   "need": "Research on land needs no official permit, except research on heat-loving microorganisms, but Rannis issues a research declaration you can show at customs.",
+   "who": "Icelandic Centre for Research (Rannis)",
+   "lead": "Preferably three months before the work starts.",
+   "url": "https://en.rannis.is/funding/research/research-declaration/",
+   "quote": "official research permits are not required to conduct scientific research work on Icelandic dry land, with the exception of research on thermophilic microorganism",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Norway",
+   "area": "Svalbard",
+   "need": "Most field activities need permission from the Governor, and every research project must be registered or applied for in the Research in Svalbard portal.",
+   "who": "Governor of Svalbard (Sysselmesteren)",
+   "lead": "Four fixed deadlines a year: 15 January, 1 March, 1 July and 1 October.",
+   "url": "https://www.sysselmesteren.no/en/research-and-educational-activity/",
+   "quote": "Generally, most field activities will require permission from the Governor.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Australia",
+   "need": "You need a permit to access native biological resources in Commonwealth areas, which include Kakadu, Uluru-Kata Tjuta and Commonwealth waters.",
+   "who": "Department of Climate Change, Energy, the Environment and Water (DCCEEW)",
+   "url": "https://www.dcceew.gov.au/science-research/australias-biological-resources/access-biological-resources-commonwealth",
+   "quote": "A permit is needed to access biological resources.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "New Zealand",
+   "need": "You must have permission from the Department of Conservation to collect samples or do research on public conservation land.",
+   "who": "Department of Conservation (DOC)",
+   "lead": "Complex applications can take a number of months.",
+   "samples": "Taking material out of New Zealand makes the application complex, except when it is only for identifying species.",
+   "url": "https://www.doc.govt.nz/get-involved/apply-for-permits/research-and-collection/",
+   "quote": "You must have permission from DOC if you want to collect samples or undertake research on public conservation land",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Peru",
+   "need": "Outside protected areas, Serfor or the regional forest office authorises wildlife and plant research, and foreign researchers must attach an agreement between the foreign and Peruvian institutions.",
+   "who": "National Forest and Wildlife Service (Serfor)",
+   "lead": "15 working days without collecting, 30 working days with collecting.",
+   "url": "https://www.gob.pe/85797-autorizacion-para-investigar-flora-o-fauna-silvestre-fuera-de-areas-naturales-protegidas",
+   "quote": "investigador extranjero, también debe adjuntar el documento que acredite el acuerdo entre las instituciones que respaldan a los investigadores nacionales y extranjeros",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Peru",
+   "need": "Research inside a national protected area needs an authorisation from Sernanp: ask the head of that area, or the Lima office if your work covers two or more areas.",
+   "who": "National Service of Protected Natural Areas (Sernanp)",
+   "url": "https://investigacionesanp.sernanp.gob.pe/?page_id=84",
+   "quote": "Si tu investigación abarca sólo un ANP, solicita tu autorización a la jefatura de dicha ANP.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Ecuador",
+   "area": "Galápagos",
+   "need": "For the Galapagos protected areas, any scientist must send a research proposal to the national park and be given a research permit, valid for up to one year.",
+   "who": "Galapagos National Park Directorate",
+   "lead": "At least six months before the planned start.",
+   "samples": "All samples, or what is left of them, have to be returned to the national park.",
+   "url": "https://galapagos.gob.ec/permisos-de-investigacion/",
+   "quote": "deberá ser presentada a la DPNG mínimo seis meses antes de la fecha estimada para empezar el trabajo",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Brazil",
+   "need": "Foreign researchers need Brazilian government authorisation through CNPq before they can get the research visa, as part of a joint project with a Brazilian institution.",
+   "who": "National Council for Scientific and Technological Development (CNPq)",
+   "url": "https://www.gov.br/cnpq/pt-br/acesso-a-informacao/acoes-e-programas/servicos/copy_of_expedicao-cientifica/apresentacao",
+   "quote": "Para ingressar no país, os pesquisadores estrangeiros necessitam de autorização do Governo Brasileiro.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Colombia",
+   "need": "Foreign scientists collecting specimens must be linked to a Colombian research institution that holds a collecting permit, or have a cooperation agreement with one.",
+   "who": "National Environmental Licensing Authority (ANLA)",
+   "samples": "Specimens must be deposited in a registered Colombian collection.",
+   "url": "https://www.anla.gov.co/01_anla/256-tramites-y-servicios/tramites/permisos-y-autorizaciones/recoleccion-especimenes-investigacion-cientifica",
+   "quote": "deberán estar vinculados a una institución nacional de investigación que cuente con un Permiso Marco de Recolección",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Costa Rica",
+   "need": "Research on wildlife needs an authorisation from SINAC; if it touches genetic or biochemical resources you need an access permit from CONAGEBIO instead.",
+   "who": "National System of Conservation Areas (SINAC) and CONAGEBIO",
+   "url": "https://www.sinac.go.cr/es/tramitesconsultas/permisoinvestigacion/paginas/default.aspx",
+   "quote": "Para desarrollar este último tipo de proyectos es necesario contar con una autorización otorgada por el SINAC.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Philippines",
+   "need": "A foreign person or institution collecting wildlife for research needs a wildlife gratuitous permit and an agreement approved by the bureau's director.",
+   "who": "Biodiversity Management Bureau (BMB)",
+   "url": "https://bmb.gov.ph/wp-content/uploads/2024/03/cc_wrd_gp.pdf",
+   "quote": "Foreign entity/institution/individual or a Filipino citizen affiliated with a foreign institution",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Malaysia",
+   "area": "Sabah",
+   "need": "In Sabah, anyone studying plants, animals or forests needs an access licence, even if they collect nothing, and there is no temporary permission.",
+   "who": "Sabah Biodiversity Centre (SaBC)",
+   "lead": "The committee meets four times a year; only fix travel dates after you have the result.",
+   "url": "https://sabc.sabah.gov.my/content/access-licence-faq",
+   "quote": "The Visit Pass is only for social visit purpose (i.e tourism) in Malaysia, it does not give you the provision to conduct research.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Malaysia",
+   "area": "Sarawak",
+   "need": "In Sarawak, researchers apply online through SORAS for a research permit from the Sarawak Biodiversity Council.",
+   "who": "Sarawak Biodiversity Centre (SBC)",
+   "samples": "If work on the samples can only be done outside Sarawak, you must also apply for an export permit.",
+   "url": "https://www.sbc.org.my/programmes/biodiversity-governance/sarawak-online-research-application-system-soras",
+   "quote": "Upon approval by the Sarawak Biodiversity Council, a Permit for R&D will be issued.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "South Africa",
+   "need": "Research that is not bioprospecting may still need a collection or research permit from the province or agency in charge of the place, and foreigners applying for a bioprospecting permit must apply together with a South African partner.",
+   "who": "Department of Forestry, Fisheries and the Environment (DFFE)",
+   "samples": "You need an export permit to take native plant, animal or genetic material out of South Africa for research.",
+   "url": "https://www.dffe.gov.za/bc_projectsprogrammes_babs",
+   "quote": "No bioprospecting permit required but may require a collection and / or research permit from the relevant authority",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Mexico",
+   "need": "Collecting wild plants or animals for science needs a scientific collection licence from Semarnat, including inside protected areas.",
+   "who": "Ministry of Environment and Natural Resources (Semarnat), wildlife directorate",
+   "lead": "The office has up to 20 working days to decide.",
+   "url": "https://www.gob.mx/semarnat/documentos/tramite-semarnat-08-049-a",
+   "quote": "El plazo máximo de resolución del trámite son 20 días hábiles",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Madagascar",
+   "need": "A research authorisation is requested through a Malagasy public research institution, with the approval of the site manager and the regional office.",
+   "who": "Ministry of Environment and Sustainable Development",
+   "lead": "The ministry lists two weeks to process a file.",
+   "url": "https://www.environnement.mg/",
+   "quote": "Demande d’autorisation de recherche émanant d’une Institution Publique de Recherche de Tutelle",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Tanzania",
+   "need": "Foreign researchers need a research permit from COSTECH and must be linked to a recognised Tanzanian institution first.",
+   "who": "Tanzania Commission for Science and Technology (COSTECH)",
+   "lead": "Two months before the research starts, according to the Tanzanian embassy in Washington.",
+   "samples": "To take soil, rock, mineral, plant, animal or human material out, you must submit a signed material transfer agreement between your institution and the Tanzanian one.",
+   "url": "https://www.tawiri.or.tz/wp-content/uploads/2023/08/Research-registration-and-clearance-guideline-2018.pdf",
+   "quote": "All foreign researchers are required to identify and get affiliated to a local recognized institution",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Uganda",
+   "need": "You need ethical approval from a local committee first, then clearance from the national science council, with a letter from the Ugandan organisation you are linked to.",
+   "who": "Uganda National Council for Science and Technology (UNCST)",
+   "samples": "Exporting plant or animal specimens for further study needs an export permit from the same council.",
+   "url": "https://www.uncst.go.ug/files/downloads/THE%20NATIONAL%20RESEARCH%20CLEARANCE%20PROCESS.pdf",
+   "quote": "Letter of introduction/recommendation from the organization of affiliation in Uganda (for foreign investigators only).",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "India",
+   "old": 2020,
+   "need": "Foreign scientific expeditions need a research visa that is referred to the Ministry of Home Affairs, and may have to take an Indian liaison officer with them.",
+   "who": "Ministry of Home Affairs (MHA)",
+   "lead": "At least four months in advance.",
+   "samples": "Taking specimens out of India needs approval from the government agency in charge.",
+   "url": "https://www.mha.gov.in/files/documents/AnnexIIIDetailsofVisas20082020.pdf",
+   "quote": "shall be referred to the Ministry of Home Affairs at least four months in advance",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "India",
+   "need": "Foreign people and institutions that want to use India's plants, animals or microbes for research must ask the National Biodiversity Authority, unless the work is an approved joint project.",
+   "who": "National Biodiversity Authority (NBA)",
+   "url": "https://megbiodiversity.nic.in/sites/default/files/faq-biodiversity-act.pdf",
+   "quote": "All matters relating to requests by foreign individuals, companies or institutions",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Greenland",
+   "need": "Scientific expeditions to the ice sheet, the national park and much of the east and north need an expedition permit, and staying at a research station does not mean you are covered.",
+   "who": "Government of Greenland, Expedition Office",
+   "lead": "At least 12 weeks before the start for the first two parts of the application.",
+   "url": "https://expeditionsgreenland.gl/en/apply-for-an-expedition-permit/before-you-apply",
+   "quote": "Being affiliated with or staying at a research station does not automatically mean that your activities are covered by the station's permit.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Greenland",
+   "need": "Collecting biological material for its genetic resources, anywhere in Greenland, needs its own permission on top of any expedition permit.",
+   "who": "Government of Greenland",
+   "samples": "The rule covers collecting, storing, transferring and receiving genetic resources within and from Greenland.",
+   "url": "https://expeditionsgreenland.gl/en/additional-permits-required/genetic-resources-biological-material",
+   "quote": "Anyone wishing to exploit genetic resources in Greenland shall apply for permission to do so.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Ecuador",
+   "need": "On the mainland, collecting plant or animal specimens for non-commercial research needs an authorisation from the environment ministry, which you apply for online.",
+   "who": "Ministry of Environment and Energy (MAE)",
+   "url": "https://www.gob.ec/mae/tramites/emision-autorizacion-recoleccion-especimenes-especies-diversidad-biologica-fines-comerciales-estudiante-0",
+   "quote": "permitirá autorizar la recolección de especies de la diversidad biológica en todo el territorio continental",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Vietnam",
+   "old": 2017,
+   "need": "Foreign researchers need a permit before collecting or using Vietnamese genetic resources, and an agreement with a Vietnamese science institution to apply.",
+   "who": "The permitting authority named in Decree 59/2017",
+   "samples": "The permit also lets you take the material abroad, except for resources that are banned or restricted for export.",
+   "url": "http://faolex.fao.org/docs/pdf/vie214589_eng.pdf",
+   "quote": "The foreign User is only entitled to engage in access to genetic resources after being permitted by a permitting authority.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Nepal",
+   "old": 1974,
+   "need": "Anyone who wants to catch wildlife, or collect insects, fish, microbes or other natural material for research, must apply to the national parks department for a licence.",
+   "who": "Department of National Parks and Wildlife Conservation",
+   "url": "https://faolex.fao.org/docs/pdf/NEP187233_1974.pdf",
+   "quote": "bacteria, fish or any natural products for the scientific research shall submit an application before the Chief.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Bolivia",
+   "need": "Anyone entering a national protected area to do research needs an entry authorisation, with a research project already approved by the competent authority.",
+   "who": "National Service of Protected Areas (SERNAP)",
+   "lead": "15 working days before you enter.",
+   "samples": "If you will take samples, you must already hold the permits the law asks for.",
+   "url": "https://www.sernap.gob.bo/index.php/autorizacion-de-ingreso-a-las-areas-protegidas/",
+   "quote": "deberán cumplir obligatoriamente los siguientes requisitos con 15 días hábiles de anticipación al ingreso",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Antarctica",
+   "need": "Scientific work and wildlife monitoring usually need a separate specialist permit from your own country's authority; this one is for British expeditions.",
+   "who": "Polar Regions Department, UK Foreign, Commonwealth & Development Office",
+   "lead": "At least 4 months for a new or unusual application.",
+   "url": "https://www.gov.uk/guidance/visits-to-antarctica-how-to-apply-for-a-permit",
+   "quote": "(such as wildlife monitoring or scientific research), it is likely you will need a separate permit.",
+   "checked": "2026-12-28"
+  }
+ ],
+ "climb": [
+  {
+   "land": "Antarctica",
+   "place": "The whole continent",
+   "need": "Every trip, climbs included, must be approved in advance or meet the rules of an Antarctic Treaty country's national authority.",
+   "url": "https://documents.ats.aq/recatt/att707_e.pdf",
+   "quote": "must have prior approval/permission or meet all the requirements of the relevant National Competent Authority",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Argentina",
+   "place": "Aconcagua",
+   "need": "Everyone climbing or doing the long trek needs a permit and insurance or a service that pays for search, rescue and evacuation.",
+   "url": "https://boe.mendoza.gov.ar/publico/pdf_pedido/8a91a03494e4475255c9b6c8d04ae9526b7d07fa35",
+   "quote": "deberán contar con un seguro o servicio de evacuación y asistencia médica",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "China",
+   "old": 1991,
+   "place": "Tibet peaks above 5,000 m, and peaks above 3,500 m in other provinces",
+   "need": "Foreigners must apply in writing to the national sports authority, which has 60 days to answer, and must climb with a Chinese liaison officer.",
+   "url": "http://xzfg.moj.gov.cn/front/law/detail?LawID=327",
+   "quote": "外国人来华登山，应当向国家体委提出书面申请。",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "China",
+   "old": 1991,
+   "place": "Research or surveying during a climb",
+   "need": "You may not take samples, fossils or measurements on a climb unless a separate science plan was approved with your climbing application.",
+   "url": "http://xzfg.moj.gov.cn/front/law/detail?LawID=327",
+   "quote": "科学考察和测绘计划未经批准",
+   "checked": "2026-12-28",
+   "only": "science"
+  },
+  {
+   "land": "Georgia",
+   "place": "High Caucasus routes within 5 km of the border",
+   "need": "Land within 5 km of the state border is a border zone with entry permit rules, so ask the Border Police about your route before you go.",
+   "url": "https://bpg.gov.ge/en/page/border-police/land-force-protection",
+   "quote": "outlines the procedures for granting the entry permit, temporary stay and movement of persons in the Border Line and Border Zone",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Greenland",
+   "place": "Ice sheet crossings",
+   "need": "You may cross the ice sheet only between 1 April and 15 September, and need an expedition permit.",
+   "url": "https://expeditionsgreenland.gl/en/apply-for-an-expedition-permit/before-you-apply",
+   "quote": "The expedition must begin no earlier than 1 April and complete the crossing no later than 15 September.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Greenland",
+   "place": "Ice sheet, national park, and regulated land in the east and north",
+   "need": "Permit holders must have insurance or other security that covers search and rescue for the group and evacuation for each person.",
+   "url": "https://expeditionsgreenland.gl/en/apply-for-an-expedition-permit/application-process/part-3-safety-documentation-and-consultation/insurance-and-bank-guarantee",
+   "quote": "to cover public expenses in connection with any rescue operations",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "India",
+   "place": "All peaks open to foreign teams",
+   "need": "Apply to the Indian Mountaineering Foundation at least 90 days ahead (the Home Ministry's visa rules say four months) and take an Indian liaison officer.",
+   "url": "https://www.indmount.org/IMF/expeapp",
+   "quote": "Every foreign expedition will be required to be accompanied by an Indian LO appointed by the IMF.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "India",
+   "old": 2020,
+   "place": "Protected and restricted border areas",
+   "need": "You cannot climb a peak, or walk in to one, inside a protected or restricted area without extra permission first.",
+   "url": "https://www.mha.gov.in/files/documents/AnnexIIIDetailsofVisas20082020.pdf",
+   "quote": "Mountaineering expeditions will not be permitted if the peak to be climbed and/or the approach area lies within the restricted/protected areas",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Indonesia",
+   "place": "Lorentz National Park, including Carstensz Pyramid (Puncak Jaya)",
+   "need": "You need a conservation area entry permit, called SIMAKSI, from the Lorentz park office; ask the office whether climbing is open before you book.",
+   "url": "https://tnlorentz.ksdae.kehutanan.go.id/?page_id=536",
+   "quote": "Balai Taman Nasional Lorentz menerbitkan Surat Izin Masuk Kawasan Konservasi (SIMAKSI)",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Nepal",
+   "place": "Everest and other expedition peaks",
+   "need": "Foreign climbers pay a set royalty per person for each peak and season, and the team must leave a deposit for its rubbish; the current rates apply from 1 September 2025.",
+   "url": "https://tourismdepartment.gov.np/pages/mountaineering-fee/",
+   "quote": "The Mountaineering expedition team shall deposit the following amount as for the garbage management",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Nepal",
+   "old": 1981,
+   "place": "Smaller peaks run by the Nepal Mountaineering Association",
+   "need": "Every person or team needs a climbing permit from the association and must go with a guide registered with it.",
+   "url": "https://nepalmountaineering.org/rules-and-guidelines",
+   "quote": "Every individual or party granted a climbing permit shall be accompanied by a Sirdar/Guide, who must be registered with NMA.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Pakistan",
+   "place": "Peaks of 6,500 m and higher, and any peak in a restricted area",
+   "need": "You need a mountaineering visa and a permit arranged by a licensed Pakistani tour operator; plan on at least 45 days.",
+   "url": "https://tourism.gov.pk/advertisements/Mountaineering%20and%20Trekking%20in%20Pakistan%20PTDC.pdf",
+   "quote": "the minimum processing time for a mountaineering permit is 30 days but it is advised to submit an application at least 45 days in advance",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Pakistan",
+   "place": "Restricted areas",
+   "need": "Each climbing expedition in a restricted area must travel with a defence liaison officer.",
+   "url": "https://tourism.gov.pk/advertisements/Mountaineering%20and%20Trekking%20in%20Pakistan%20PTDC.pdf",
+   "quote": "A defense liaison officer shall be detailed with each mountaineering expedition in the restricted areas.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Peru",
+   "place": "Huascarán National Park (Cordillera Blanca)",
+   "need": "You must visit with a tour operator authorised by the national parks service.",
+   "url": "https://visitaareasnaturales.sernanp.gob.pe/anps/parque-nacional-huascaran/",
+   "quote": "es obligatorio usar operadores turísticos autorizados por el SERNANP",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Norway",
+   "area": "Svalbard",
+   "place": "Large parts of Svalbard",
+   "need": "You must apply to or notify the Governor before many trips; organised camps need permission and a polar bear guard, and must apply four weeks ahead.",
+   "url": "https://www.sysselmesteren.no/en/travel-in-svalbard/",
+   "quote": "To travel across large parts of Svalbard, you must apply to or notify the Governor.",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Norway",
+   "area": "Svalbard",
+   "place": "Trips outside the central travel area",
+   "need": "Visitors must carry insurance that covers rescue costs; organised trips must use approved Svalbard guides from 1 July 2027.",
+   "url": "https://www.sysselmesteren.no/en/news/2025/11/new-regulations-on-field-safety-in-svalbard-from-1-january/",
+   "quote": "For research and education activities and visitors, insurance is mandatory when traveling outside the travel area",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "Tanzania",
+   "old": 2003,
+   "place": "Kilimanjaro and other mountain national parks",
+   "need": "Every climbing group must have a guide or armed ranger, sign in at the gate, and book through a licensed tour operator.",
+   "url": "https://www.tanzaniaparks.go.tz/uploads/publications/en-1567153052-National_Parks_Mountain_Regulations.pdf",
+   "quote": "Guide(s) and or an armed park ranger shall guide every climbing group",
+   "checked": "2026-12-28"
+  },
+  {
+   "land": "United States",
+   "place": "Denali (Mount McKinley) and Mount Foraker, Alaska",
+   "need": "Each climber needs a special use permit, must register at least 60 days before the start, and must attend an orientation in Talkeetna.",
+   "url": "https://www.nps.gov/dena/planyourvisit/mountaineering.htm",
+   "quote": "Climbers attempting Mount McKinley or Mount Foraker must register at least 60 days prior to their start date.",
+   "checked": "2026-12-28"
+  }
+ ],
+ "general": [
+  {
+   "id": "nagoya",
+   "for": "science",
+   "say": "Before you collect plants, animals or microbes for research abroad, check that country's rules on the Access and Benefit-sharing Clearing-House website (absch.cbd.int).",
+   "url": "https://www.gov.uk/guidance/abs",
+   "quote": "Users of genetic resources should use this information source as part of their due diligence process."
+  },
+  {
+   "id": "nagoya",
+   "for": "science",
+   "say": "You may need two things in writing: the country's consent before you collect, and agreed terms for how benefits will be shared.",
+   "url": "https://www.gov.uk/guidance/abs",
+   "quote": "the user may need to demonstrate prior informed consent (PIC) to access the genetic resource"
+  },
+  {
+   "id": "cites",
+   "for": "science",
+   "say": "Samples from protected species, even small parts, need a CITES export permit from the country you collect in, and the most threatened species need an import permit too.",
+   "url": "https://www.fws.gov/sites/default/files/documents/2024-05/factsheet-cites-permits-and-certificates-2024.pdf",
+   "quote": "listed species and hybrids, including parts and products, through a system of permits and certificates"
+  },
+  {
+   "id": "cites",
+   "for": "science",
+   "say": "If your museum or university and the one abroad are both registered under CITES, catalogued specimens can move between them on loan or exchange with a label instead of a permit.",
+   "url": "https://cites.org/sites/default/files/eng/prog/exemptions/E_SimplifiedProcedures_endorsed_SC73.pdf",
+   "quote": "No CITES permits or certificate is required for such an exchange, although the specimen must carry a label"
+  },
+  {
+   "id": "carnet",
+   "for": "both",
+   "say": "If you are carrying science, film or sound equipment, ask your chamber of commerce about an ATA Carnet, a customs document that avoids import charges when you bring the kit home again.",
+   "url": "https://www.gov.uk/guidance/apply-for-an-ata-carnet",
+   "quote": "An ATA Carnet is a document that works like a passport for goods."
+  },
+  {
+   "id": "drone",
+   "for": "both",
+   "say": "A drone registration from home does not count abroad, so check with the aviation authority of the country you are visiting before you pack one.",
+   "url": "https://www.caa.co.uk/drones/open-category/moving-on-to-more-advanced-flying/flying-drones-abroad/",
+   "quote": "You must always meet the national requirements of the country you're travelling to."
+  },
+  {
+   "id": "drone",
+   "for": "both",
+   "say": "Do not bring a drone into Egypt without permission from its Ministry of Defence: the penalty can be up to 7 years in prison.",
+   "url": "https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security",
+   "quote": "Anyone who uses or imports drones without permission could get a prison sentence of up to 7 years",
+   "land": "Egypt"
+  },
+  {
+   "id": "drone",
+   "for": "both",
+   "say": "Do not bring a drone into Morocco without government approval: it will be taken from you.",
+   "url": "https://travel.state.gov/en/international-travel/travel-advisories/morocco.html",
+   "quote": "Do not import, possess, or use drones without prior authorization from the local government.",
+   "land": "Morocco"
+  },
+  {
+   "id": "satphone",
+   "for": "both",
+   "say": "Do not bring a satellite phone or GPS device to India without a licence, even in transit: people have been arrested for it.",
+   "url": "https://www.gov.uk/foreign-travel-advice/india/safety-and-security",
+   "quote": "It is illegal to possess and operate satellite phones and GPS devices in India without a licence, even if you are only transiting",
+   "land": "India"
+  },
+  {
+   "id": "satphone",
+   "for": "both",
+   "say": "Do not bring a satellite phone or two-way radio into Jordan: it can be taken from you and you may be fined, and drones need approval before you arrive.",
+   "url": "https://travel.state.gov/en/international-travel/travel-advisories/jordan.html",
+   "quote": "Drones and satellite phones and radios are illegal and may not be brought into Jordan.",
+   "land": "Jordan"
+  },
+  {
+   "id": "satphone",
+   "for": "both",
+   "say": "Do not take a satellite phone to Chad: you risk arrest and losing the phone.",
+   "url": "https://travel.state.gov/en/international-travel/travel-advisories/chad.html",
+   "quote": "Satellite phones are illegal in Chad.",
+   "land": "Chad"
+  },
+  {
+   "id": "satphone",
+   "for": "both",
+   "say": "Leave satellite phones at home if you are going to Cuba, where they are forbidden.",
+   "url": "https://travel.gc.ca/destinations/cuba",
+   "quote": "Satellite telephones are forbidden.",
+   "land": "Cuba"
+  },
+  {
+   "id": "satphone",
+   "for": "both",
+   "say": "Get government approval before you bring a satellite phone into Morocco.",
+   "url": "https://travel.state.gov/en/international-travel/travel-advisories/morocco.html",
+   "quote": "You must get prior authorization from the government to import or use satellite phones.",
+   "land": "Morocco"
+  },
+  {
+   "id": "altitude",
+   "for": "both",
+   "say": "Above 3,000 m, sleep no more than 500 m higher each night, and add an extra rest day for every 1,000 m you gain.",
+   "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+   "quote": "Once above 3,000 m (9,850 ft), move sleeping altitude by no more than 500 m (1,600 ft) per day"
+  },
+  {
+   "id": "altitude",
+   "for": "both",
+   "say": "Being fit does not protect you from altitude illness, so plan the same slow climb for everyone in the group.",
+   "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+   "quote": "Training and physical fitness do not affect risk."
+  },
+  {
+   "id": "evac",
+   "for": "both",
+   "say": "Buy medical evacuation insurance if you are going somewhere remote; without it, one evacuation can cost more than 100,000 US dollars.",
+   "url": "https://wwwnc.cdc.gov/travel/page/insurance",
+   "quote": "covers emergency transportation from a remote area to a high-quality hospital, which could otherwise cost more than $100,000"
+  },
+  {
+   "id": "evac",
+   "for": "both",
+   "say": "Check that your insurance covers wilderness rescue, diving, climbing and skiing, because many policies leave them out.",
+   "url": "https://www.cdc.gov/yellow-book/hcp/travel-for-work-other/adventure-travel.html",
+   "quote": "might exclude coverage for wilderness rescue and adventure sports like diving, mountaineering, and skiing"
+  },
+  {
+   "id": "ethics",
+   "for": "science",
+   "say": "If your research involves people, get ethics approval at home and check whether the host country needs its own approval too.",
+   "url": "https://www.citystgeorges.ac.uk/research/support/integrity-and-ethics/guidance-and-resources/abroad",
+   "quote": "Many countries require local ethical approval or registration of research projects, and some require specific research visas."
+  },
+  {
+   "id": "ethics",
+   "for": "science",
+   "say": "For research in another country's waters, the coastal country must agree first, and it must be told at least six months before you start.",
+   "url": "https://www.un.org/depts/los/convention_agreements/texts/unclos/part13.htm",
+   "quote": "shall, not less than six months in advance of the expected starting date of the marine scientific research project, provide that State"
+  },
+  {
+   "id": "biosecurity",
+   "for": "both",
+   "say": "Clean and dry your boots, tent and kit fully before you go and again before you come home, so you do not carry seeds, soil or disease.",
+   "url": "https://www.nonnativespecies.org/what-can-i-do/check-clean-dry",
+   "quote": "Make sure everything has been cleaned and dried thoroughly before using it again at home."
+  },
+  {
+   "id": "biosecurity",
+   "for": "both",
+   "say": "New Zealand makes you declare used boots, tents and outdoor gear on arrival, so arrive with them free of soil and seeds.",
+   "url": "https://www.mpi.govt.nz/bring-send-to-nz/bringing-and-posting-items-to-nz/how-to-declare-items-when-arriving-in-nz",
+   "quote": "which should be cleaned prior to arrival and be free of soil and seeds",
+   "land": "New Zealand"
+  },
+  {
+   "id": "biosecurity",
+   "for": "science",
+   "say": "Do not post or carry foreign soil samples to the United States without a permit: bringing in soil is banned unless it is authorised.",
+   "url": "https://www.aphis.usda.gov/organism-soil-imports/soil",
+   "quote": "Importing soil into the United States from foreign sources is prohibited.",
+   "skip": 1
+  },
+  {
+   "id": "antarctica",
+   "for": "both",
+   "say": "You need a permit from an Antarctic Treaty country to go to Antarctica, whether as a tourist, a climber or a scientist; ask your tour operator if theirs covers you.",
+   "url": "https://www.gov.uk/guidance/visits-to-antarctica-how-to-apply-for-a-permit",
+   "quote": "they do require an appropriate permit from a Treaty Party",
+   "land": "Antarctica"
+  },
+  {
+   "id": "antarctica",
+   "for": "both",
+   "say": "Wash your boots and clean all your clothes, bags, tents and walking poles before you take them to Antarctica.",
+   "url": "https://documents.ats.aq/recatt/att707_e.pdf",
+   "quote": "carefully wash boots and clean all equipment including clothes, bags, tripods, tents and walking sticks before bringing them to Antarctica",
+   "land": "Antarctica"
+  },
+  {
+   "id": "risk",
+   "for": "science",
+   "say": "Write a risk assessment before any university fieldwork, and get it approved before you apply for travel insurance.",
+   "url": "https://www.isca.ox.ac.uk/safety-fieldwork-and-ethics",
+   "quote": "All fieldwork, whether conducted overseas or in the UK, requires a risk assessment."
+  },
+  {
+   "id": "risk",
+   "for": "science",
+   "say": "If your government advises against travel to a place, check with your university before you book, because its insurance may not cover you there.",
+   "url": "https://www.ucl.ac.uk/safety-services/policies/2023/nov/fieldwork",
+   "quote": "If you decide to disregard this advice UCL's Insurance provider may not provide cover."
+  }
+ ],
+ "help": [
+  {
+   "land": "India",
+   "what": "Women's helpline: 181. Free, 24 hours, across the country.",
+   "url": "https://wcd.gov.in/offerings/women--helpline--scheme"
+  },
+  {
+   "land": "India",
+   "what": "Tourist helpline: 1363 or 1800-11-1363. Free, 24 hours, in Hindi, English and ten other languages.",
+   "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2083793&reg=48&lang=2"
+  },
+  {
+   "land": "Sri Lanka",
+   "what": "Sri Lanka Tourism: 1912. It gives travel information and can connect you to the tourist police.",
+   "url": "https://sltda.gov.lk/en/dial-1912"
+  },
+  {
+   "land": "Nepal",
+   "what": "Tourist police: 1144. Free to call.",
+   "url": "https://ntb.gov.np/plan-your-trip/before-you-come/tourist-police"
+  },
+  {
+   "land": "Thailand",
+   "what": "Tourist police: 1155.",
+   "url": "https://www.tourismthailand.org/Articles/1155"
+  },
+  {
+   "land": "Vietnam",
+   "what": "Ho Chi Minh City tourist hotline: 1087. Free, 24 hours. Police anywhere: 113.",
+   "url": "https://hello.hochiminhcity.gov.vn/helpdesk/help-center/article/n1g4gglbu6"
+  },
+  {
+   "land": "Indonesia",
+   "what": "Helpline for violence against women and children (SAPA 129): 021-129, or WhatsApp 08111-129-129.",
+   "url": "https://setkab.go.id/en/minister-urges-public-to-report-violence-against-women-children-via-sapa-129/"
+  },
+  {
+   "land": "Malaysia",
+   "what": "Talian Kasih, a helpline for women and others in trouble: 15999, or WhatsApp 019-261 5999. 24 hours.",
+   "url": "https://www.malaysia.gov.my/en/topics/talian-kasih-15999"
+  },
+  {
+   "land": "Singapore",
+   "what": "National helpline for violence and sexual harassment: 1800-777-0000.",
+   "url": "https://www.msf.gov.sg/what-we-do/break-the-silence/resources/useful-contacts"
+  },
+  {
+   "land": "Japan",
+   "what": "Visitor hotline: 050-3816-2787. 24 hours, in English, Chinese and Korean, also for accidents and emergencies.",
+   "url": "https://www.japan.travel/en/plan/hotline/"
+  },
+  {
+   "land": "South Korea",
+   "what": "Travel helpline: 1330, or +82-2-1330 from abroad. By phone or chat, in several languages.",
+   "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140632"
+  },
+  {
+   "land": "Egypt",
+   "what": "Tourist police: 126. Police: 122.",
+   "url": "https://eg.usembassy.gov/services/emergency-contact-information-for-u-s-citizens/"
+  },
+  {
+   "land": "Morocco",
+   "what": "Police: 190, or 19 from a landline. Outside towns, the Gendarmerie Royale: 177.",
+   "url": "https://travel.state.gov/en/international-travel/travel-advisories/morocco.html"
+  },
+  {
+   "land": "Turkey",
+   "what": "Family and women's support line: ALO 183. Free, 24 hours. In an emergency call 112.",
+   "url": "https://evicisiddet.adalet.gov.tr/en/Ne_Yapabilirim.html"
+  },
+  {
+   "land": "Peru",
+   "what": "iPeru visitor help: WhatsApp +51 944 492 314. Free advice, also when a tour or hotel does not give you what you paid for.",
+   "url": "https://www.peru.travel/useful-data/iperu"
+  },
+  {
+   "land": "Mexico",
+   "what": "Green Angels roadside help for travellers: 078. Free.",
+   "url": "https://visitmexico.com/en/pagina/angeles-verdes"
+  },
+  {
+   "land": "Kenya",
+   "what": "National helpline for gender-based violence: 1195. Free.",
+   "url": "https://africa.unwomen.org/en/stories/news/2024/10/kenyas-national-toll-free-helpline-1195-a-lifeline-for-gender-based-violence-survivors"
+  },
+  {
+   "land": "South Africa",
+   "what": "Gender-Based Violence Command Centre: 0800 428 428, or dial *120*7867# to be called back. 24 hours.",
+   "url": "https://www.justice.gov.za/vg/GBV.html"
+  },
+  {
+   "land": "Italy",
+   "what": "Helpline for violence and stalking: 1522. Free, 24 hours, also by chat at 1522.eu.",
+   "url": "https://www.pariopportunita.gov.it/it/numeri-utili/1522-numero-antiviolenza-e-antistalking/"
+  },
+  {
+   "land": "Spain",
+   "what": "Helpline for violence against women: 016, or WhatsApp 600 000 016. Free, 24 hours, in 53 languages.",
+   "url": "https://www.gov.uk/government/publications/spain-guidance-for-uk-nationals-affected-by-domestic-violence/spain-guidance-for-uk-nationals-affected-by-gender-violence"
+  },
+  {
+   "land": "France",
+   "what": "Helpline for women facing violence: 3919. Free, 24 hours, in several languages, with a chat.",
+   "url": "https://www.service-public.gouv.fr/particuliers/actualites/A16929?lang=en"
+  },
+  {
+   "land": "Greece",
+   "what": "Police line for visitors: 1571, in Greek, English, French and German. In an emergency call 100.",
+   "url": "https://www.astynomia.gr/citizens-guide/direct-lines/?lang=en"
+  },
+  {
+   "land": "Portugal",
+   "what": "Tourist police stations: Lisbon +351 219 021 950, Porto +351 222 461 190.",
+   "url": "https://www.visitportugal.com/en/content/psp-tourism-police-stations"
+  },
+  {
+   "land": "Germany",
+   "what": "Violence against Women Helpline: 116 016. Free, 24 hours, in 19 languages.",
+   "url": "https://www.hilfetelefon.de/en/counselling-for-women/"
+  },
+  {
+   "land": "United Kingdom",
+   "what": "On a train or in a station, text British Transport Police on 61016. In an emergency call 999.",
+   "url": "https://www.btp.police.uk/police-forces/british-transport-police/areas/campaigns/61016-text-service/"
+  },
+  {
+   "land": "Ireland",
+   "what": "Tourist SOS, free help for visitors after a crime: +353 1 661 0562. Every day, in the daytime.",
+   "url": "https://www.touristsos.ie/"
+  },
+  {
+   "land": "Australia",
+   "what": "1800RESPECT, for sexual and family violence: 1800 737 732, or text 0458 737 732.",
+   "url": "https://1800respect.org.au/"
+  }
+ ],
+ "group": [
+  {
+   "land": "India",
+   "what": "Students on an educational tour can get half off second class and sleeper class fares, so check this before you buy full price tickets.",
+   "url": "https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp?StaticPage=conc_Rules.html&locale=en"
+  },
+  {
+   "land": "India",
+   "what": "Foreign students at Indian universities can get half off second and sleeper class for trips to historical places in the holidays.",
+   "url": "https://www.indianrail.gov.in/enquiry/StaticPages/StaticEnquiry.jsp?StaticPage=conc_Rules.html&locale=en"
+  },
+  {
+   "land": "India",
+   "what": "In the South Western Railway zone, bulk bookings open at 9 am, one hour after normal booking opens, so popular trains may already be filling.",
+   "url": "https://indianexpress.com/article/india/indian-railways-bulk-ticket-booking-rules-group-reservations-berth-cap-10969825/"
+  },
+  {
+   "land": "Japan",
+   "what": "Eight students travelling by JR train with one member of staff get half off the basic fare, and the staff member gets 30% off. The university has to stamp the form.",
+   "url": "https://www.utcoop.or.jp/en/service/travel/jr/",
+   "min": 9
+  },
+  {
+   "land": "Japan",
+   "what": "The National Museum of Nature and Science in Tokyo treats 20 or more people as a group, with its own page of rules to read first.",
+   "url": "https://www.kahaku.go.jp/english/riyou/nyukan-annai/",
+   "min": 20
+  },
+  {
+   "land": "South Korea",
+   "what": "Ten or more adults pay 2,400 won each at Gyeongbokgung Palace in Seoul, not 3,000 won.",
+   "url": "https://royal.khs.go.kr/ENG/contents/E702000000.do",
+   "min": 10
+  },
+  {
+   "land": "South Korea",
+   "what": "A group of ten or more must book ahead for the free guided tour at Gyeongbokgung Palace, and each tour takes 30 people at most.",
+   "url": "https://royal.khs.go.kr/ENG/contents/E702000000.do",
+   "min": 10
+  },
+  {
+   "land": "Singapore",
+   "what": "The National Museum of Singapore needs a booking for more than ten people, at least a week ahead, and asks bigger groups to split into 15 or fewer.",
+   "url": "https://www.nationalmuseum.nhb.gov.sg/plan-your-visit/group-visits/for-groups",
+   "min": 11
+  },
+  {
+   "land": "Australia",
+   "what": "On V/Line trains in Victoria, 20 or more people must apply at least 21 days ahead, and a group can be no bigger than 45.",
+   "url": "https://www.vline.com.au/Fares-general-info/Group-Travel",
+   "min": 20
+  },
+  {
+   "land": "Australia",
+   "what": "V/Line groups usually cannot travel on weekday peak trains, so plan to leave later in the morning.",
+   "url": "https://www.vline.com.au/Fares-general-info/Group-Travel",
+   "min": 20
+  },
+  {
+   "land": "United Kingdom",
+   "what": "Three to nine adults who travel together off-peak by train can get a third off with GroupSave.",
+   "url": "https://www.nationalrail.co.uk/tickets-railcards-and-offers/ticket-types/promotions/group-save/",
+   "min": 3
+  },
+  {
+   "land": "United Kingdom",
+   "what": "The British Museum asks groups of ten or more to book at least seven days ahead.",
+   "url": "https://www.britishmuseum.org/visit/group-visits",
+   "min": 10
+  },
+  {
+   "land": "United Kingdom",
+   "what": "Tour groups cannot go into some British Museum rooms or any of its exhibitions, so let people see those on their own.",
+   "url": "https://www.britishmuseum.org/visit/group-visits",
+   "min": 10
+  },
+  {
+   "land": "many",
+   "what": "Eurostar shows group fares for ten or more people. Up to 20 can book online, and bigger groups need a quote first.",
+   "url": "https://www.eurostar.com/us-en/travel-info/travel-planning/group-travel",
+   "min": 10
+  },
+  {
+   "land": "France",
+   "what": "French railways sell group fares for 10 to 90 people, with up to 30% off for people aged 12 to 27.",
+   "url": "https://www.sncf-voyageurs.com/en/travel-with-us/plan-your-trip/travel-in-a-group/10-to-90-people/",
+   "min": 10
+  },
+  {
+   "land": "France",
+   "what": "The Louvre does not let a group in without a booking. A group of 7 to 20 pays a 90 euro booking fee on top of the tickets.",
+   "url": "https://www.louvre.fr/en/visit/visit-as-a-group/leisure-groups",
+   "min": 7
+  },
+  {
+   "land": "France",
+   "what": "Tickets bought on the Louvre site for individuals do not work for a group visit, so do not buy them one by one.",
+   "url": "https://www.louvre.fr/en/visit/visit-as-a-group/leisure-groups",
+   "min": 7
+  },
+  {
+   "land": "France",
+   "what": "Since 29 September 2026, more than nine people, guide included, cannot buy Eiffel Tower tickets at the ticket office and must buy online.",
+   "url": "https://www.toureiffel.paris/en/news/visit/29-september-2026-groups-prohibited-ticket-office",
+   "min": 10
+  },
+  {
+   "land": "France",
+   "what": "A group with a speaker at Versailles must reserve audio headsets once there are more than two listeners.",
+   "url": "https://en.chateauversailles.fr/plan-your-visit-group",
+   "min": 3
+  },
+  {
+   "land": "Germany",
+   "what": "German railways count six people as a group and have their own group fares.",
+   "url": "https://int.bahn.de/en/offers/group-travel",
+   "min": 6
+  },
+  {
+   "land": "Switzerland",
+   "what": "Two to four people under 25 can share one day pass for all of Switzerland, for 80 francs in second class.",
+   "url": "https://www.sbb.ch/en/offers/friends-day-pass-youth",
+   "min": 2
+  },
+  {
+   "land": "Italy",
+   "what": "Ten or more people get 30% off the full base fare on Frecce and Intercity trains, and one extra person goes free for every 12 who pay.",
+   "url": "https://www.trenitalia.com/en/offers/travelling-in-groups.html",
+   "min": 10
+  },
+  {
+   "land": "Italy",
+   "what": "On regional trains in Italy, a group gets 10% off where the offer applies.",
+   "url": "https://www.trenitalia.com/en/offers/travelling-in-groups.html",
+   "min": 10
+  },
+  {
+   "land": "Italy",
+   "what": "The Uffizi in Florence charges a group of 11 or more, guide included, an extra 70 euros.",
+   "url": "https://www.uffizi.it/en/notices/extra-fee-groups",
+   "min": 11
+  },
+  {
+   "land": "Italy",
+   "what": "The Uffizi takes 16 people at most in one group, so split a bigger group before you book.",
+   "url": "https://www.uffizi.it/en/pages/rules-to-visit-the-uffizi-galleries",
+   "min": 17
+  },
+  {
+   "land": "Vatican City",
+   "what": "Guided groups of 11 or more must hire radio headsets inside the Vatican Museums.",
+   "url": "https://www.museivaticani.va/content/museivaticani/en/organizza-visita/consigli-utili.html",
+   "min": 11
+  },
+  {
+   "land": "Vatican City",
+   "what": "One booking at St Peter's Basilica covers 15 people at most, and you cannot change the names later.",
+   "url": "https://www.basilicasanpietro.va/en/help/groups",
+   "min": 16
+  },
+  {
+   "land": "Poland",
+   "what": "Groups at the Auschwitz memorial must have one of its own guides, and more than ten people must hire headphones.",
+   "url": "https://www.auschwitz.org/en/visiting/basic-information/",
+   "min": 11
+  },
+  {
+   "land": "Canada",
+   "what": "HI Canada hostels give group rates from ten people. They take a 20% deposit and want the rest 28 days before you arrive.",
+   "url": "https://hihostels.ca/en/groups",
+   "min": 10
+  }
+ ],
+ "meet": [
+  {
+   "land": "many",
+   "what": "Ask for a Greeter: a volunteer who lives in the city takes you on a free walk, alone or in a very small group. There are groups in more than 170 places.",
+   "url": "https://internationalgreeter.org/about-greeters"
+  },
+  {
+   "land": "many",
+   "what": "Join a parkrun: a free weekly 5k where you can walk, jog, run or help out. Register once online first.",
+   "url": "https://www.parkrun.com/"
+  },
+  {
+   "land": "many",
+   "what": "Women can join Women Welcome Women World Wide (5W) and meet members for a day or stay in their homes. There is a small yearly fee.",
+   "url": "https://www.womenwelcomewomen.org.uk/"
+  },
+  {
+   "land": "many",
+   "what": "Go to a weekly run or walk with a Front Runners club. They are LGBTQ+ clubs, over a hundred of them, and most eat together afterwards.",
+   "url": "https://www.frontrunners.org/EN/about/index.php"
+  },
+  {
+   "land": "many",
+   "what": "Stay and help on an organic farm through WWOOF, with meals and a bed from the host and no money exchanged.",
+   "url": "https://wwoof.net/"
+  },
+  {
+   "land": "many",
+   "what": "Join a free walking tour run by a local guide on your first day; this site lists independent ones by city.",
+   "url": "https://freetourcommunity.com/"
+  },
+  {
+   "land": "Japan",
+   "what": "Ask a goodwill guide group to show you round. They are volunteers, many speak other languages, and the national tourism site lists them by area.",
+   "url": "https://www.japan.travel/en/plan/list-of-volunteer-guides/"
+  },
+  {
+   "land": "South Korea",
+   "what": "Join a free guided walk in Seoul with a volunteer guide. Book online at least three days before; other visitors may join the same walk.",
+   "url": "https://english.visitseoul.net/walking-tour/General-Information/ENN015020"
+  },
+  {
+   "land": "South Korea",
+   "what": "Turn up for a free guided tour of Gyeongbokgung Palace in Seoul. People on their own do not need to book.",
+   "url": "https://royal.khs.go.kr/ENG/contents/E702000000.do"
+  },
+  {
+   "land": "Singapore",
+   "what": "Join a free museum tour led by the Museum Volunteers, mostly at weekends.",
+   "url": "https://museumvolsingapore.wixsite.com/museumvolunteers/untitled"
+  },
+  {
+   "land": "India",
+   "what": "Sign up for a trek, cycling trip or tour with the Youth Hostels Association of India, which runs them as groups you can join.",
+   "url": "https://www.yhai.in/programs/"
+  },
+  {
+   "land": "India",
+   "what": "Volunteer at Sadhana Forest near Auroville, which plants trees. Residents give at least 35 hours a week; people staying nearby can join when they like.",
+   "url": "https://sadhanaforest.org/volunteer/"
+  },
+  {
+   "land": "Australia",
+   "what": "Take the free Melbourne Greeter walk with a volunteer. It leaves daily at 10am and you must book.",
+   "url": "https://whatson.melbourne.vic.gov.au/things-to-do/melbourne-greeter-service"
+  },
+  {
+   "land": "Australia",
+   "what": "Book a free walk with the Adelaide Greeters, shaped around what you like.",
+   "url": "https://southaustralia.com/products/adelaide/tour/adelaide-greeters"
+  },
+  {
+   "land": "United States",
+   "what": "Ask Big Apple Greeter for a volunteer who lives in New York to show you a neighbourhood, for free.",
+   "url": "https://bigapplegreeter.org/"
+  },
+  {
+   "land": "United States",
+   "what": "Stay at an HI USA hostel and join its free walks, welcome evenings and events.",
+   "url": "https://www.hiusa.org/hostel-activities-by-location"
+  },
+  {
+   "land": "United Kingdom",
+   "what": "Join a Ramblers group walk with a walk leader. There are over 500 groups across Britain.",
+   "url": "https://www.ramblers.org.uk/go-walking/group-walks"
+  },
+  {
+   "land": "Denmark",
+   "what": "Have dinner at home with a Danish family through Meet the Danes.",
+   "url": "https://www.meetthedanes.com/"
+  }
+ ],
+ "notes": [
+  {
+   "id": "send-plan-home",
+   "for": "solo",
+   "when": "always",
+   "say": "Send your day-by-day plan to one person at home and agree when you will check in.",
+   "why": "They will know where you should be, and a missed message means something.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "book-first-night",
+   "for": "solo",
+   "when": "first_day",
+   "say": "Book your first night before you leave home, and keep that evening easy.",
+   "why": "You will be tired and the streets will be new to you.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "save-the-address",
+   "for": "solo",
+   "when": "arrive_late",
+   "say": "Save the address of your room on your phone and on paper before you land.",
+   "why": "You can still get there by yourself if the host or driver does not turn up.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "ride-before-landing",
+   "for": "solo",
+   "when": "arrive_late",
+   "say": "Book your ride from the airport with a licensed company before you fly.",
+   "why": "You will not have to choose a driver when you are tired.",
+   "url": "https://travel.state.gov/en/international-travel/planning/personal-needs/women.html"
+  },
+  {
+   "id": "second-place-to-stay",
+   "for": "solo",
+   "when": "first_day",
+   "say": "Write down one other place nearby that has rooms.",
+   "why": "You can move the same day if the first place is not what you expected.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "two-ways-to-pay",
+   "for": "solo",
+   "when": "always",
+   "say": "Set up a way to get money quickly before you go, and test it at home.",
+   "why": "There is nobody next to you to lend you cash if a card stops working.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "look-at-the-room",
+   "for": "solo",
+   "when": "first_day",
+   "say": "Ask to see the room before you say yes to it.",
+   "why": "It is easier to change rooms before you have unpacked.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "initial-only",
+   "for": "solo",
+   "when": "always",
+   "say": "Use only your first initial and surname when you book and check in.",
+   "why": "It does not show that you are a woman staying alone.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "keep-room-number",
+   "for": "solo",
+   "when": "always",
+   "say": "Keep your room number and the name of your hotel to yourself when you meet new people.",
+   "why": "Only the people you choose will know where you sleep.",
+   "url": "https://travel.gc.ca/travelling/health-safety/women-travellers"
+  },
+  {
+   "id": "door-wedge",
+   "for": "solo",
+   "when": "night",
+   "say": "Pack a small rubber door wedge and push it under your door at night.",
+   "why": "It weighs very little and works on almost any door.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "post-later",
+   "for": "solo",
+   "when": "always",
+   "say": "Post your photos after you have left a place, not while you are there.",
+   "why": "A post can show strangers where you are right now.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "numbers-in-phone",
+   "for": "solo",
+   "when": "first_day",
+   "say": "Save the local emergency numbers and your embassy in your phone on the first day.",
+   "why": "You will not have to search for them when you are under stress.",
+   "url": "https://travel.gc.ca/travelling/health-safety/women-travellers"
+  },
+  {
+   "id": "know-nearest-help",
+   "for": "solo",
+   "when": "remote",
+   "say": "Look up the nearest police station and hospital before you go somewhere quiet.",
+   "why": "You will know which way to go if you need help.",
+   "url": "https://travel.state.gov/en/international-travel/planning/personal-needs/women.html"
+  },
+  {
+   "id": "share-the-ride",
+   "for": "solo",
+   "when": "night",
+   "say": "At night, order a car in an app and share the trip with a friend.",
+   "why": "The app keeps a record of the car, and your friend can follow it.",
+   "url": "https://travel.state.gov/en/international-travel/planning/personal-needs/women.html"
+  },
+  {
+   "id": "lit-way-back",
+   "for": "solo",
+   "when": "night",
+   "say": "Plan the walk back along busy, well lit streets, even if it takes longer.",
+   "why": "Official advice for people walking alone is to avoid dark areas.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "own-way-home",
+   "for": "solo",
+   "when": "night",
+   "say": "When you go out with people you have just met, keep your own way of getting back.",
+   "why": "You can leave when you want to.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "watch-your-drink",
+   "for": "solo",
+   "when": "night",
+   "say": "Keep your drink in your hand and say no to drinks from people you do not know.",
+   "why": "This is standard advice from the UK, US and Canadian governments.",
+   "url": "https://www.gov.uk/guidance/advice-for-women-travelling-abroad"
+  },
+  {
+   "id": "tell-staff-fast",
+   "for": "solo",
+   "when": "night",
+   "say": "If you feel strange after a small drink, tell staff or someone you trust straight away.",
+   "why": "Getting help early matters.",
+   "url": "https://www.gov.uk/guidance/advice-for-women-travelling-abroad"
+  },
+  {
+   "id": "meeting-someone-new",
+   "for": "solo",
+   "when": "city",
+   "say": "Before you meet someone new, tell a friend who it is, where and when.",
+   "why": "Someone will notice if the plan changes.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "women-only-carriage",
+   "for": "solo",
+   "when": "rail",
+   "say": "Look for the women-only carriage or bus where there is one.",
+   "why": "The Canadian government suggests it to women who travel.",
+   "url": "https://travel.gc.ca/travelling/health-safety/women-travellers"
+  },
+  {
+   "id": "busy-carriage",
+   "for": "solo",
+   "when": "rail",
+   "say": "Choose a carriage that already has people in it.",
+   "why": "You are not the only one there between stops.",
+   "url": "https://www.gov.uk/guidance/solo-and-independent-travel"
+  },
+  {
+   "id": "nightjet-ladies",
+   "for": "solo",
+   "when": "rail",
+   "say": "On a Nightjet night train, tick the ladies only compartment when you book.",
+   "why": "You share the compartment only with other women.",
+   "url": "https://www.nightjet.com/en/komfortkategorien/spezialabteile/damenabteil"
+  },
+  {
+   "id": "india-ladies-berths",
+   "for": "solo",
+   "when": "rail",
+   "say": "On long-distance trains in India, look for the ladies quota when you book a berth.",
+   "why": "Six sleeper berths on these trains are kept for women, also for a woman travelling alone.",
+   "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1782695"
+  },
+  {
+   "id": "dress-like-locals",
+   "for": "solo",
+   "when": "city",
+   "say": "Look at what local women are wearing and dress in a similar way if you are not sure.",
+   "why": "It helps you fit in and follow local customs.",
+   "url": "https://www.smartraveller.gov.au/planning-trip/advice-different-types-traveller/travel-safety-women"
+  },
+  {
+   "id": "lgbt-look-at-the-town",
+   "for": "solo",
+   "when": "always",
+   "say": "If you are LGBTQ+, read about each town on your route, not only the country.",
+   "why": "Laws and attitudes can change from one place to the next.",
+   "url": "https://www.gov.uk/guidance/lesbian-gay-bisexual-and-transgender-foreign-travel-advice"
+  },
+  {
+   "id": "lgbt-medicine",
+   "for": "solo",
+   "when": "always",
+   "say": "If you take PrEP or hormones, check the rules of every country you pass through.",
+   "why": "Some medicines need papers, or are not allowed in.",
+   "url": "https://www.gov.uk/guidance/lesbian-gay-bisexual-and-transgender-foreign-travel-advice"
+  },
+  {
+   "id": "hike-trip-plan",
+   "for": "solo",
+   "when": "hike",
+   "say": "Before a walk, leave your route and return time with someone who is not going.",
+   "why": "They can call for help if you are not back.",
+   "url": "https://www.nps.gov/articles/hiking-safety.htm"
+  },
+  {
+   "id": "hike-double-uphill",
+   "for": "solo",
+   "when": "hike",
+   "say": "Allow twice as long to walk back up as it took you to walk down.",
+   "why": "You will know when to turn round and still have time to spare.",
+   "url": "https://www.nps.gov/articles/hiking-safety.htm"
+  },
+  {
+   "id": "no-signal",
+   "for": "solo",
+   "when": "remote",
+   "say": "Do not count on your phone in remote places, and ask about carrying a locator beacon.",
+   "why": "There may be no signal where you walk.",
+   "url": "https://www.nps.gov/articles/hiking-safety.htm"
+  },
+  {
+   "id": "eat-at-the-counter",
+   "for": "solo",
+   "when": "city",
+   "say": "In Japan, look for counter seats or single booths when you eat alone.",
+   "why": "Eating alone is common there and many places are set up for it.",
+   "url": "https://www.japan.travel/en/sg/story/japanese-custom-solo-dining-quiet-way-savour-your-meal/"
+  },
+  {
+   "id": "single-rider",
+   "for": "solo",
+   "when": "theme",
+   "say": "At Disneyland Paris, use the single rider line on the rides that have one.",
+   "why": "The park says it cuts the waiting time.",
+   "url": "https://www.disneylandparis.com/en-usd/guest-services/single-rider-service"
+  },
+  {
+   "id": "agree-a-meeting-point",
+   "for": "friends",
+   "when": "city",
+   "say": "Pick one place to meet if you lose each other, and pick it before you go out.",
+   "why": "Phones run out and signals drop.",
+   "url": "https://travelaware.campaign.gov.uk/stick-with-your-mates-travel-aware/"
+  },
+  {
+   "id": "leave-together",
+   "for": "friends",
+   "when": "night",
+   "say": "Agree before you go out that you will all go home together.",
+   "why": "Nobody is left to find the way back alone.",
+   "url": "https://travelaware.campaign.gov.uk/stick-with-your-mates-travel-aware/"
+  },
+  {
+   "id": "group-chat-location",
+   "for": "friends",
+   "when": "first_day",
+   "say": "Set up one group chat on the first day and share your location in it.",
+   "why": "You can find each other without ringing round.",
+   "url": "https://travelaware.campaign.gov.uk/stick-with-your-mates-travel-aware/"
+  },
+  {
+   "id": "screenshot-the-hotel",
+   "for": "friends",
+   "when": "arrive_late",
+   "say": "Have everyone save a picture of the hotel address before you leave the airport.",
+   "why": "Any one of you can show it to a driver, even with no signal.",
+   "url": "https://travelaware.campaign.gov.uk/stick-with-your-mates-travel-aware/"
+  },
+  {
+   "id": "budget-first",
+   "for": "friends",
+   "when": "always",
+   "say": "Agree the most each person can spend before anyone books anything.",
+   "why": "Few groups do this, and different budgets are the hardest money problem friends name.",
+   "url": "https://www.experian.com/blogs/ask-experian/survey-financial-stress-of-traveling-with-friends/"
+  },
+  {
+   "id": "lgbt-couple-room",
+   "for": "friends",
+   "when": "always",
+   "say": "If two people of the same sex will share a bed, check with the hotel before you pay.",
+   "why": "Some hotels refuse these bookings, and it is better to know early.",
+   "url": "https://www.gov.uk/guidance/lesbian-gay-bisexual-and-transgender-foreign-travel-advice"
+  },
+  {
+   "id": "sell-before-you-book",
+   "for": "uni",
+   "when": "big_group",
+   "say": "Take payment from your members before you pay for coaches, beds or flights.",
+   "why": "The group then never owes money it does not have.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "ask-your-union-early",
+   "for": "uni",
+   "when": "always",
+   "say": "Ask your students' union how much notice it needs before you fix a date.",
+   "why": "One UK union asks for one month for trips at home and two months for trips abroad.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "count-heads",
+   "for": "uni",
+   "when": "rail",
+   "say": "Count everyone at each change: on the platform, on board and at the door of the hostel.",
+   "why": "It is much easier to wait for one person than to go back for them.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "leader-stays-sober",
+   "for": "uni",
+   "when": "night",
+   "say": "Choose one trip leader each night who does not drink.",
+   "why": "Everyone knows who to call if there is a problem.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "list-on-paper",
+   "for": "uni",
+   "when": "big_group",
+   "say": "Carry a list of everyone's names and numbers with you at all times.",
+   "why": "You will need it if a phone runs out or someone is missing.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "visa-for-each-person",
+   "for": "uni",
+   "when": "always",
+   "say": "Check the visa rules for each passport in the group, not just the most common one.",
+   "why": "International students may need a visa when others do not.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  },
+  {
+   "id": "leave-free-time",
+   "for": "uni",
+   "when": "city",
+   "say": "Say in the plan which hours are organised and which are free.",
+   "why": "People can rest, save money or see what they came for.",
+   "url": "https://csgsu.co.uk/committee-hub/trips-and-tours"
+  }
+ ],
+ "single": [
+  {
+   "what": "Rooms and tours are often priced for two people sharing. Ask what one person pays, and whether a tour runs with only one booking, before you count on it. In one 2025 study, 78% of women called this extra charge the biggest barrier to going alone.",
+   "url": "https://journeywoman.com/type-of-travel/solo-travel-for-women-50/why-the-outdated-practice-of-no-single-supplement-is-slowing-down-solo-travel-and-what-women-can-do-about-it/"
+  }
+ ]
+}
