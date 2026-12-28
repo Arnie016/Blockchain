@@ -63,7 +63,7 @@ Everything optional is switched on by adding a value in the Vercel project setti
 | `GUIDE_EFFORT` | How hard it thinks: `low`, `medium` (default) or `high` |
 | `BROWSER_USE_API_KEY` | The booking agent |
 | `GOOGLE_PLACES_KEY` | Google reviews on `/reviews` |
-| `AGENTMAIL_API_KEY` | Trip reminders by email, and labels on every email that arrives. A key made for one inbox is best: the site asks it which inbox that is |
+| `AGENTMAIL_API_KEY` | Trip reminders by email, and labels on every email that arrives. A key made for one inbox is best: the site asks it which inbox that is. `/api/mail` shows what is on: `site_labels` are the site's own rules in `lib/tag.js`, and `smart_labels` are AgentMail's AI labels. Those need [AgentMail Labs](https://docs.agentmail.to/smart-labels), which an admin of the account joins in its console; `smart_labels_need` says what is missing, and the site switches them on by itself afterwards |
 | `QWEN_API_KEY` | A backup for the guide on Alibaba Model Studio. `QWEN_BASE_URL` is the Anthropic-compatible address shown there, `QWEN_MODEL` the model |
 | `SARVAM_API_KEY` | Listening and a natural voice in ten Indian languages |
 | `DEEPGRAM_API_KEY` | Deepgram listening in many languages and a natural voice |

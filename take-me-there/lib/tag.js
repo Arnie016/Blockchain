@@ -34,11 +34,13 @@ const MAIL = [
   ['partner', /\b(?:partnerships?|collaborat\w+|commission|affiliate|work with you|our (?:agency|company|tours?)|list our)\b/i],
   ['bug', /\b(?:bugs?|broken|does(?: not|n't) (?:work|load)|not working|crash\w*|errors?|glitch\w*)\b/i],
   ['news', /\b(?:newsletters?|unsubscribe|weekly digest|product update|press release)\b/i],
+  ['traveller', /\b(?:(?:my|our) (?:\w+ )?(?:trip|holiday|honeymoon|vacation|itinerary)|(?:planning|plan|booked) (?:a|my|our) (?:\w+ )?(?:trip|holiday|honeymoon|vacation)|(?:i|we)(?:['’](?:m|re)| am| are| will be)? (?:travell?ing|flying|going|visiting) (?:to|in|around|with))\b/i],
+  ['complaint', /\b(?:complain\w*|unhappy|disappoint\w*|dissatisfied|unacceptable|ripped off|cheated|waste of (?:money|time)|(?:terrible|awful|poor|horrible|bad) (?:service|experience|guide|tour)|never (?:showed|turned) up|did(?: not|n['’]t) show up)\b/i],
   ['reminder', /\b(?:turn on reminders|trip to .{2,40} starts)\b/i]
 ];
 const URGENT = /\b(?:urgent\w*|asap|immediately|emergency|today only|right away|final notice|overdue)\b/i;
 const mail = m => {
-  const t = [m.subject, m.extracted_text || m.text || m.preview, ...(m.attachments || []).flatMap(a => [a.filename, a.content_type])].filter(Boolean).join('\n').slice(0, 8000), K = MAIL.filter(([, r]) => r.test(t)).map(([k]) => k).slice(0, 4), L = lands(t).slice(0, 5);
+  const t = [m.subject, m.extracted_text || m.text || m.preview, ...(m.attachments || []).flatMap(a => [a.filename, a.content_type])].filter(Boolean).join('\n').slice(0, 8000), K = MAIL.filter(([, r]) => r.test(t)).map(([k]) => k).slice(0, 6), L = lands(t).slice(0, 5);
   return ['sorted', ...(K.length ? K : ['general']), ...(URGENT.test(t) ? ['urgent'] : []), ...L.map(l => 'country-' + slug(l))];
 };
 module.exports = { ask, mail, lands };
