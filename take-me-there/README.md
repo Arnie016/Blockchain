@@ -71,3 +71,13 @@ Everything optional is switched on by adding a value in the Vercel project setti
 Traces are written by `lib/trace.js` after an answer is finished. Family and health details, anything that would show a shared position, and photographs are taken out before a trace is made.
 
 Without any of them the guide still works: plain search answers, and the browser's own listening and voice are used.
+
+## Costs, esoteric mode, videos and the connector
+
+- `lib/cost.js` estimates a day, a week and a trip from `data/rates.json` (US State Department hotel and meal rates, public domain, read December 2026 from allowancesapi.com while allowances.state.gov was down).
+- `lib/odd.js` picks strange and daring places with precautions. `HELD` lists the countries where it suggests nothing.
+- `lib/clip.js` reads a TikTok or YouTube link through each site's oEmbed address. It never opens the link itself.
+- `/mcp` has every tool. `/mcp/plan`, `/places`, `/money`, `/calendar`, `/rules`, `/wild` and `/connect` each have a few. `public/skill.md` is the skill file.
+- `public/changelog.md` is the changelog, shown at `/changelog`. Add a line there with every release.
+- `AGENTMAIL_INBOX` is only needed when the mail plan has no free inbox. Otherwise reminders make `takemethere@agentmail.to` themselves.
+

@@ -273,4 +273,6 @@ const detail = (c, id) => { const o = land(c), p = o?.L.find(p => p.id == id); i
 // A country's page: the sights its own guide keeps coming back to, from many towns, before the long tail.
 const top = (c, kind) => { const o = land(c); if (!o) return []; const n = {}, first = o.t && Object.fromEntries(Object.entries(o.t).map(([t, v]) => [t, (v.star?.[c] || 0) * 2.2 + Math.max(0, ...Object.values(v.star || {})) + Math.min(1.6, (v.told?.[c] || 0) * .16) + Math.log2(1 + (v.w || 0)) * .28]));
   return o.L.filter(p => p.k == kind).map(p => [p.s + (first[p.p] || 0) + (p.star ? 1.5 : 0), p]).sort((a, b) => b[0] - a[0]).map(([v, p]) => [v - 1.7 * (n[p.p] = (n[p.p] || 0) + 1), p]).sort((a, b) => b[0] - a[0]).map(x => x[1].id); };
-module.exports = { top, make, fill, check, read, merge, useful, tell, heat, detail, shut, sun, MONTHS, lands: () => Object.keys(SLUG) };
+// Every place of a country, or of one region or town in it.
+const within = (c, area) => { const O = land(c); if (!O) return null; if (!area) return O.L; const L = O.L.filter(p => p.p == area || O.t[p.p]?.r?.includes(area)); return L.length > 5 ? L : O.L; };
+module.exports = { within, plain: norm, top, make, fill, check, read, merge, useful, tell, heat, detail, shut, sun, MONTHS, lands: () => Object.keys(SLUG) };
