@@ -2,7 +2,7 @@
 ## 28 December 2026
 - Costs: every trip shows what a day, a week and the whole trip cost, for three ways of travelling. Ask "What does a week in Bali cost?" and the guide answers.
 - Esoteric mode: strange and daring places in a country, each with how to stay safe. Dangerous ones stay out when children are coming.
-- Paste a TikTok or YouTube link and the guide plans from its caption, finds the places it names and links to the creator.
+- Paste a YouTube link and the guide plans from its title. Paste a TikTok link with its caption and it does the same, with a link to the creator and to the comments.
 - The connector for Claude, ChatGPT and other assistants has 11 tools instead of 6. It also comes as seven small servers, and as a skill file.
 - Notices with an icon when a question touches the law, visas, health, danger, wildlife or a crisis, with the official place to go.
 - Reminder emails before a trip are built. They start when the mailbox is ready.

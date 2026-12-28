@@ -21,7 +21,7 @@ Any other client that takes a remote MCP server over HTTP uses the same address 
 - `compare_trip_options`: up to four versions of that trip
 - `trip_cost`: a day, a week and the whole trip in US dollars, without flights
 - `find_places`: 174,179 places by what someone wants to do
-- `places_in_video`: the country and places in the caption of a TikTok or YouTube video
+- `places_in_video`: the country and places in the title of a YouTube video. TikTok does not pass on captions, so ask for the caption or the place
 - `festivals_on_dates`: national holidays and festivals
 - `wild_ideas`: strange and daring places with precautions
 - `expedition_and_research_rules`: permits, with the official page
