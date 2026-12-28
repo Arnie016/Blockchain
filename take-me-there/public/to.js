@@ -2,7 +2,7 @@
 import { stipple } from '/stipple.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let tt; const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
-const box = $('.th .stp'); if (box) stipple(box, { pal: ['#170B22', '#4A2A86', '#FFB37A'], at: innerWidth > innerHeight ? [.72, .46] : [.6, .4], focus: [.5, .5], r: innerWidth > innerHeight ? .5 : .46, still: calm });
+const box = $('.th .lpic'); if (box) stipple(box, { pal: ['#170B22', '#4A2A86', '#FFB37A'], at: innerWidth > innerHeight ? [.72, .46] : [.6, .4], focus: [.5, .5], r: innerWidth > innerHeight ? .5 : .46, still: calm });
 $('[data-copy]')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($$('.tq li').map(l => l.textContent).join('\n')); toast('Copied'); } catch { toast('Your browser would not copy. Select the text instead.'); } });
 
 const form = $('form[data-page]'), KEY = 'tmt-asks', kept = () => { try { return JSON.parse(localStorage[KEY] || '{}'); } catch { return {}; } }, keep = o => { try { localStorage[KEY] = JSON.stringify(o); } catch { } };

@@ -48,7 +48,7 @@ const one = (x, i) => {
   const G = []; for (const f of x.facts) { const g = G.find(g => g.k == f.k); g ? g.L.push(f) : G.push({ k: f.k, L: [f] }); }
   const body = `
 <header class="th${ph ? '' : ' np' + (DARK.includes(i % 5) ? ' dk' : '')}" style="--c:${TINT[i % 5]}">
-  ${ph ? `<div class="stp"><img src="${ph.src}" srcset="${ph.small} 960w, ${ph.src} 1920w" sizes="100vw" alt="${esc(ph.alt)}" fetchpriority="high"></div>` : ''}
+  ${ph ? `<div class="lpic"><img src="${ph.src}" srcset="${ph.small} 960w, ${ph.src} 1920w" sizes="100vw" alt="${esc(ph.alt)}" fetchpriority="high"></div>` : ''}
   <div><p class="mono">${esc(x.place)}</p><h1>${esc(x.title)}</h1></div>${ph ? `<p class="lcr">${ph.cap}</p>` : ''}
 </header>
 <section class="ta"><div class="tcard"><h2 class="mono">The short answer</h2><p class="big">${esc(x.answer)}</p>
