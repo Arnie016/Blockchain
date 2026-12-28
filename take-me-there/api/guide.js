@@ -104,7 +104,7 @@ module.exports = async (req, res) => {
   // Sentences go out one at a time so the page can show and speak them as they come. Cards wait for the first words.
   let wordsFirst = false; // plain search already has its cards before it has its sentence; the sentence still goes out first
   const speak = s => { s = s.trim(); if (!s) return; if (!first) first = Date.now() - t0; if (!wordsFirst) stage.splice(0).forEach(write); said += (said ? ' ' : '') + s; write({ t: 'say', v: s }); };
-  const feed = d => { buf += d; let m; while ((m = buf.match(/^[\s\S]*?(?:[.!?…]+["')\]]*(?=\s)|[。！？]+)/))) { speak(m[0]); buf = buf.slice(m[0].length); } };
+  const feed = d => { buf += d; let m; while ((m = buf.match(/^[\s\S]*?(?:[.!?…]+["')\]]*(?=\s)|[。！？।॥]+)/))) { speak(m[0]); buf = buf.slice(m[0].length); } };
   const flush = () => { speak(buf); buf = ''; stage.splice(0).forEach(write); };
   const reset = () => { said = ''; buf = ''; first = 0; places = 0; stage.length = used.length = shown.length = 0; };
   const show = L => { if (L.length) { places += L.length; stage.push({ t: 'places', v: L }); } };
@@ -227,7 +227,7 @@ module.exports = async (req, res) => {
   // The record keeper also says whether this visitor may still use the AI today. Nothing is sent to the AI until it says yes,
   // and no answer counts as a no, so the daily limit is a real ceiling on what the site can spend.
   const g = await tell({ do: 'gate', sid: b.sid, who: b.who, mode: op ? 'ask' : mode, lang, land: String(req.headers['x-vercel-ip-country'] || '').toUpperCase(), op: op?.id, voice: b.voice === true, q });
-  sign = !!(dg && g?.id && voices()[lang.slice(0, 2).toLowerCase()]);
+  sign = !!(dg && g?.id && (voices()[lang.slice(0, 2).toLowerCase()] || require('../lib/sarvam.js').on(lang)));
   const ok = g?.ai === true && tries.length ? await ai().catch(() => false) : false;
   if (!ok) { reset(); via = 'rules'; wordsFirst = true; try { await plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });

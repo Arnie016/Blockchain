@@ -3,7 +3,7 @@
 // When the server cannot hand out a pass it does the listening itself: the sentence is recorded here and sent when the person stops.
 // Without either, the browser's own listening and voice are used.
 import { canListen, listen } from '/extras.js';
-export const LANGS = [['en-US', 'English'], ['fi-FI', 'Suomi'], ['sv-SE', 'Svenska'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-PT', 'Português'], ['nl-NL', 'Nederlands'], ['ja-JP', '日本語'], ['ko-KR', '한국어'], ['zh-CN', '中文'], ['hi-IN', 'हिन्दी'], ['id-ID', 'Bahasa Indonesia'], ['th-TH', 'ไทย'], ['vi-VN', 'Tiếng Việt'], ['ar-SA', 'العربية']];
+export const LANGS = [['en-US', 'English'], ['fi-FI', 'Suomi'], ['sv-SE', 'Svenska'], ['de-DE', 'Deutsch'], ['fr-FR', 'Français'], ['es-ES', 'Español'], ['it-IT', 'Italiano'], ['pt-PT', 'Português'], ['nl-NL', 'Nederlands'], ['ja-JP', '日本語'], ['ko-KR', '한국어'], ['zh-CN', '中文'], ['hi-IN', 'हिन्दी'], ['ta-IN', 'தமிழ்'], ['te-IN', 'తెలుగు'], ['ml-IN', 'മലയാളം'], ['kn-IN', 'ಕನ್ನಡ'], ['bn-IN', 'বাংলা'], ['mr-IN', 'मराठी'], ['gu-IN', 'ગુજરાતી'], ['pa-IN', 'ਪੰਜਾਬੀ'], ['or-IN', 'ଓଡ଼ିଆ'], ['id-ID', 'Bahasa Indonesia'], ['th-TH', 'ไทย'], ['vi-VN', 'Tiếng Việt'], ['ar-SA', 'العربية']];
 const MULTI = ['en', 'es', 'fr', 'de', 'hi', 'ru', 'pt', 'ja', 'it', 'nl']; // languages Deepgram can tell apart on its own
 export const mem = (k, v) => { try { if (v === undefined) return localStorage[k]; localStorage[k] = v; } catch { } };
 export const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
@@ -55,7 +55,7 @@ export function ear({ el, box, live, done, toast }) {
   }
   async function start() {
     hush(); put(''); on(true); stop = rest;
-    let cap = null; try { cap = await (await fetch('/api/voice', { method: 'POST' })).json(); } catch { }
+    let cap = null; try { cap = await (await fetch('/api/voice?l=' + V.lang.slice(0, 2), { method: 'POST' })).json(); } catch { }
     if (!live() || el()?.getAttribute('aria-pressed') != 'true') return;
     if (cap?.pass && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) try { stop = await paid(cap.pass); return; } catch (e) { if (e?.name == 'NotAllowedError') { rest(); return failed('blocked'); } }
     if (cap?.ears == 'record' && navigator.mediaDevices?.getUserMedia && window.MediaRecorder) try { stop = await taped(); return; } catch (e) { if (e?.name == 'NotAllowedError') { rest(); return failed('blocked'); } }
