@@ -268,7 +268,7 @@ module.exports = async (req, res) => {
   if (!ok) { reset(); via = 'rules'; wordsFirst = true; try { await plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });
   const ms = Date.now() - t0, a = prose(said);
-  await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
+  await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a, via: via == 'qwen' ? 'gateway' : via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
     trace({ id: g?.id || randomUUID(), sid: b.sid, who: UUID.test(b.who) ? b.who : undefined, mode: op ? 'ask' : mode, lang, voice: b.voice === true, q, a, via, ms, first, err, steps, t0, tags: TAG.ask({ q, mode: op ? 'ask' : mode, lang, voice: b.voice === true, via, used, notice: [...noted1][0], land: now?.land, err: ok ? err : 'rules' }) })]), new Promise(r => setTimeout(r, 3000))]);
   res.end();
 };

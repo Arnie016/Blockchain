@@ -1,4 +1,8 @@
 # What is new
+## Next release
+- Share a video as well as a photo. Pick the 30 seconds you like, and it goes on the wall after the same check, without sound and without the exact spot.
+- Add a link to your own YouTube, TikTok or Instagram post, or to your review on Google Maps or Tripadvisor.
+- Videos have their own tab on the photos page.
 ## 28 December 2026
 - Every email that reaches this site is sorted by kind, such as booking, payment, meeting or bug, and by country. A person still reads and answers them.
 - The guide answers unusual questions fully, with a notice beside the answer where care is needed.

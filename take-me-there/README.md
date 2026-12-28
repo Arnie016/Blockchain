@@ -10,6 +10,7 @@ Search the world by what you want to do, plan the trip, and keep what you learne
 - `public/people.js` is sign-in, the photo wall and the upload form.
 - `public/extras.js` is voice search and the "Other departures" board. Edit the list at the top of that file to change which projects it shows.
 - `api/review.js` checks each new photo: it reads the real size, turns away a picture that is already on the wall (even resized or saved again), then shows it to an AI model, which keeps or declines it. The model is set in `PHOTO_CHECK_MODEL`. It uses the key in `ANTHROPIC_API_KEY` if that is set in Vercel, and Vercel AI Gateway otherwise.
+- `lib/film.js` turns an uploaded video (50 MB at most) into 30 silent seconds at 720p with ffmpeg, and takes the frames the checker looks at. A video is a row in `photos` with `kind = 'video'`; its cover is `kept/<person>/<id>.jpg` and the video is beside it as `.mp4`. Originals wait in the private `clips` bucket. `supabase/moments.sql` is the change for a database made before this. Put it in first, then the `verdict` and `account` functions, then the site.
 - `api/photo.js` serves `/photo/<id>`, the link people share, with the photograph in the page header so it shows up in chats.
 - `supabase/schema.sql` is the whole database: people, photos, likes, comments, shares, points, fingerprints and the nightly tidy-up.
 - `supabase/` holds the database rules and two functions: `account` (join, reset, leave) and `verdict` (records the decision, and only listens to this project on Vercel).
