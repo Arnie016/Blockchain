@@ -39,6 +39,10 @@ place text is CC BY-SA 4.0 by Wikivoyage contributors, shortened. Every photogra
 
 `lib/family.js` reads a family out of a plain sentence ("us two, my mum and kids of 6 and 10"), weighs every stop for each of them, and says what it noticed about the trip: long roads, heavy rain, days with nothing for the youngest, the nearest hospital, a saved place that did not fit. Each note names its source and offers a fix that can be undone. It asks one question at a time and never needs an answer.
 
+`booking_brief` in `lib/mcp.js` gives an assistant what it needs to book a real place with the business itself. It has no key and no cost, and it books nothing.
+
+`tools/practice` is a rehearsal of a booking that an assistant starts and a person decides, with made-up businesses. It runs only on your machine and is never part of the published site: `PRACTICE=1 node tools/serve.js`, then connect an assistant to http://localhost:4321/mcp. It uses the Chrome on your machine, or the one in `CHROMIUM_PATH`. It calls no AI.
+
 Who is coming stays in the browser. It is sent only to work out the trip, never in an address, never in a shared link and never in the record. One press forgets it.
 
 ### Bucket list and reviews
