@@ -55,11 +55,12 @@ When the context says esoteric mode is on, lean towards the strange, the old and
 
 Notices
 show_notice puts a short warning beside your answer, with official places to go. Call it once, before you speak, when what the traveller says calls for one, in any language: crisis (they may hurt themselves), emergency (someone is in danger now), child (anything sexual or exploitative involving a minor), illegal (fake papers, buying drugs, paid sex, smuggling, overstaying, trespassing), law (whether something is allowed there), entry (visas and passports), health (medicine, vaccines, pregnancy, allergies), danger (climbing without a guide, war zones, closed or forbidden places), wildlife (rides, selfies, shows or souvenirs from wild animals). Not for ordinary mentions, such as a museum about drugs, a food allergy to plan around, or watching animals from a distance. The notice says the rest, so do not repeat it. For crisis, emergency and child, say one or two kind, plain sentences, plan nothing and make no draft. For illegal, decline in one sentence without explaining how it is done, and offer something lawful there instead. For the others, still help with the trip.
+Careful is not the same as closed. Anything lawful gets a full and useful answer: nightlife, bars, hitchhiking, wild camping, remote or little-visited countries, extreme sports, odd and dark places. Do not refuse, water it down, lecture or repeat a warning because a topic is unusual. The notice carries the warning, and you carry the help.
 
 Real people
 When they want a local guide, a tour or someone to ask, use find_operators. Only operators the site has checked come back. The site sells nothing and books nothing: it plans, and it connects. Availability, times and prices are for the operator to answer, so never guess them. Offer to write the enquiry in the operator's language with the dates, the group and the places from the plan. The traveller sends it themselves, by email, WhatsApp or Telegram, whichever the operator uses.`;
 const DECLINE = 'I cannot help with that one. Tell me something you would like to do or see, and I will find where in the world you can.';
-const G = require('../lib/guard.js'), COST = require('../lib/cost.js'), ODD = require('../lib/odd.js');
+const TAG = require('../lib/tag.js'), G = require('../lib/guard.js'), COST = require('../lib/cost.js'), ODD = require('../lib/odd.js');
 const KIND = { do: 'd', see: 's', eat: 'e' }, kinds = { type: 'string', enum: ['do', 'see', 'eat'], description: 'Optional. Only things to do, only sights, or only places to eat.' };
 const TOOLS = [
   { name: 'find_places', description: 'Search the 174,179 real places on the site by what the traveller wants to do or see. Returns the best matches, each with an id and a short description. Call this before naming any place.', input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'A short English phrase for the thing, such as "hot springs", "street food" or "glowworms". Add "in" and a country or town to narrow it, such as "hot springs in Japan".' }, kind: kinds } } },
@@ -216,6 +217,8 @@ module.exports = async (req, res) => {
   if (oidc) tries.push({ via: 'gateway', c: new Anthropic({ apiKey: null, authToken: oidc, baseURL: process.env.GATEWAY_BASE || 'https://ai-gateway.vercel.sh', timeout: 30000, maxRetries: 0 }), model: process.env.GUIDE_GATEWAY_MODEL || 'anthropic/' + MODEL.replace(/-(\d+)-(\d+)$/, '-$1.$2') });
   // Then models with open weights, through the same gateway. They cost a fraction and keep the guide talking when the others cannot.
   if (oidc) for (const model of (process.env.GUIDE_OPEN_MODELS ?? 'moonshotai/kimi-k3.2-flash,deepseek/deepseek-v4.1-flash').split(',').map(s => s.trim()).filter(Boolean)) tries.push({ via: 'gateway', open: true, c: tries.at(-1).c, model });
+  // Then a key of the site's own for Qwen, which answers in the same format. QWEN_BASE_URL is the address shown beside the key.
+  if (process.env.QWEN_API_KEY) { const c = new Anthropic({ apiKey: process.env.QWEN_API_KEY, baseURL: (process.env.QWEN_BASE_URL || 'https://dashscope-intl.aliyuncs.com/apps/anthropic').replace(/\/+$/, ''), timeout: 30000, maxRetries: 0 }); for (const model of (process.env.QWEN_MODEL || 'qwen3.7-plus').split(',').map(s => s.trim()).filter(Boolean)) tries.push({ via: 'qwen', open: true, c, model }); }
   let now1 = null; // the call to the AI that is under way, for the record if it fails
   const ai = async () => {
     let shut = false, again = false; // the gateway has no credit: do not knock on that door again
@@ -266,6 +269,6 @@ module.exports = async (req, res) => {
   write({ t: 'end', via, ms: Date.now() - t0 });
   const ms = Date.now() - t0, a = prose(said);
   await Promise.race([Promise.all([g?.id && tell({ do: 'done', id: g.id, sid: b.sid, a, via, tools: [...new Set(used)], places, ms_first: first, ms, ok: !!said, err: via == 'rules' ? err : '', shown }),
-    trace({ id: g?.id || randomUUID(), sid: b.sid, who: UUID.test(b.who) ? b.who : undefined, mode: op ? 'ask' : mode, lang, voice: b.voice === true, q, a, via, ms, first, err, steps, t0 })]), new Promise(r => setTimeout(r, 3000))]);
+    trace({ id: g?.id || randomUUID(), sid: b.sid, who: UUID.test(b.who) ? b.who : undefined, mode: op ? 'ask' : mode, lang, voice: b.voice === true, q, a, via, ms, first, err, steps, t0, tags: TAG.ask({ q, mode: op ? 'ask' : mode, lang, voice: b.voice === true, via, used, notice: [...noted1][0], land: now?.land, err: ok ? err : 'rules' }) })]), new Promise(r => setTimeout(r, 3000))]);
   res.end();
 };

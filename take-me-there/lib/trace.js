@@ -43,7 +43,7 @@ const call = (name, s) => ({
 // One turn of the guide.
 module.exports = t => send(
   { name: 'answer-traveller', as: 'agent', t0: t.t0, t1: t.t0 + (t.ms || 0), data: { input: t.q, output: t.a, metadata: { turn_id: t.id, ms_to_first_words: t.first || undefined }, ...(t.err && { level: 'WARNING', statusMessage: t.err }) } },
-  { sessionId: t.sid, userId: t.who, metadata: { mode: t.mode, answered_by: t.via, language: t.lang, voice: t.voice ? 'yes' : 'no' } },
+  { sessionId: t.sid, userId: t.who, metadata: { mode: t.mode, answered_by: t.via, language: t.lang, voice: t.voice ? 'yes' : 'no' }, tags: t.tags },
   (t.steps || []).map(s => s.k == 'model' ? call('generate-answer', s) : { name: s.name, as: LOOKUP.test(s.name) ? 'retriever' : 'tool', t0: s.t0, t1: s.t1, data: { input: s.in, output: s.out, ...(s.out?.error && { level: 'WARNING', statusMessage: s.out.error }) } }));
 
 // One check of a visitor's photograph: the words beside it and the verdict. Never the picture, never who sent it.

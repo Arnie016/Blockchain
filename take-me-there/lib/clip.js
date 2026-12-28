@@ -5,7 +5,9 @@ const HOSTS = [[/^(?:www\.|m\.|vm\.|vt\.)?tiktok\.com$/, 'TikTok', 'https://www.
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), web = u => /^https:\/\/(?:www\.)?(?:tiktok|youtube|reddit|vimeo)\.com\//.test(u || '') ? String(u).slice(0, 200) : '';
 module.exports = async link => {
   let u; try { u = new URL(String(link).trim()); } catch { return { error: 'link' }; } const h = u.protocol == 'https:' && HOSTS.find(x => x[0].test(u.hostname)); if (!h) return { error: 'site' };
-  const r = await fetch(h[2] + encodeURIComponent(u.href.slice(0, 500)), { signal: AbortSignal.timeout(7000), headers: { Accept: 'application/json' } }).catch(() => null); if (!r?.ok) return { error: r && r.status < 500 ? 'gone' : 'later' };
+  const get = () => fetch(h[2] + encodeURIComponent(u.href.slice(0, 500)), { signal: AbortSignal.timeout(6000), headers: { Accept: 'application/json' } }).catch(() => null);
+  let r = await get(); if (!r || r.status >= 500) r = await get(); // these sites stumble now and then: ask once more
+  if (!r?.ok) return { error: r && r.status < 500 ? 'gone' : 'later' };
   const j = await r.json().catch(() => null), title = String(j?.title || '').replace(/\s+/g, ' ').trim().slice(0, 600); if (!j) return { error: 'later' };
   // TikTok now hands over its player without the caption or the name. The creator is still in the link, so say what is known and ask for the rest.
   if (!title && !j.author_name) { const who = h[1] == 'TikTok' && (u.pathname.match(/^\/(@[\w.]{2,24})\/video\/\d+/) || [])[1]; return { site: h[1], url: u.origin + u.pathname, title: '', bare: true, by: who || '', byUrl: who ? 'https://www.tiktok.com/' + who : '', contact: [], land: '', area: '', places: [] }; }

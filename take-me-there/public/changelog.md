@@ -1,5 +1,7 @@
 # What is new
 ## 28 December 2026
+- Every email that reaches this site is sorted by kind, such as booking, payment, meeting or bug, and by country. A person still reads and answers them.
+- The guide answers unusual questions fully, with a notice beside the answer where care is needed.
 - Trips through several countries. Say "10 days in Vietnam and Cambodia" and each country gets its own tab, with the dates, flights and buses in between.
 - Costs in your own money. The site starts with the currency of the country you are in, and you can pick any of 160.
 - Hindi, Tamil, Telugu, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi and Odia now have a real Indian voice, and are understood when you speak.
