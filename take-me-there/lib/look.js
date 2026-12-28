@@ -60,9 +60,12 @@ How you work
 - Stay on this business's site and the booking page it links to.`;
 
 // Opens a browser: the one packed for the server, or the one on this machine when the tests say where it is.
+let unpacked = null;
 async function browser() {
   const { chromium } = require('playwright-core'); if (process.env.CHROMIUM_PATH) return chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true, args: ['--no-sandbox'] });
-  const pack = (await import('@sparticuz/chromium')).default; return chromium.launch({ args: pack.args, executablePath: await pack.executablePath(), headless: true });
+  // Two people can start at the same moment. The browser is unpacked once and shared, and a start that hits the file while it is still being written is tried again.
+  const pack = (await import('@sparticuz/chromium')).default, file = await (unpacked ||= pack.executablePath().catch(e => { unpacked = null; throw e; }));
+  for (let n = 0; ; n++) try { return await chromium.launch({ args: pack.args, executablePath: file, headless: true }); } catch (e) { if (n > 5 || !/ETXTBSY/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 400 * (n + 1))); }
 }
 
 async function look({ url, name, town, date, people, ai, model, effort, emit, steps: most = 12, time = 120000 }) {
