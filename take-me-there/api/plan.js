@@ -12,11 +12,12 @@ module.exports = async (req, res) => {
   }
   if (req.method != 'POST') return out(405, { error: 'post' });
   const b = req.body && typeof req.body == 'object' ? req.body : {}, a = b.ask && typeof b.ask == 'object' ? b.ask : {};
+  if (!b.family && typeof b.people == 'string' && b.people) b.family = F.people(b.people.slice(0, 200)).who; // who is going, in words
   if (typeof b.read == 'string') { // a sentence, while it is still being typed: what was understood, and where on Earth it is
     const { who, rest } = F.people(b.read.slice(0, 300)), said = P.read(rest); return out(200, { said, people: who ? [F.said(who), ...who.food.map(f => F.DIET[f])].filter(Boolean).join(', ') : '', ...(said.want?.length || said.part ? P.heat(said.want, said.part) : { n: 0, by: [], dots: [] }) });
   }
   if (b.show && typeof b.show == 'object') { // the trip as a short show. Its sentences come from here, so they may be signed for the paid voice, a few shows a day for each visitor
-    const r = require('../lib/show.js')(b.show); if (!r) return out(404, { error: 'This trip could not be opened.' });
+    const r = require('../lib/show.js')({ ...b.show, who: b.family }); if (!r) return out(404, { error: 'This trip could not be opened.' });
     const key = process.env.DEEPGRAM_API_KEY, oidc = req.headers['x-vercel-oidc-token'];
     if (b.voice === true && key && oidc && voices().en) try { const g = await fetch(GATE, { method: 'POST', headers: { Authorization: 'Bearer ' + oidc, 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'show', ip: String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() }), signal: AbortSignal.timeout(4000) }).then(r => r.ok ? r.json() : null); if (g?.ok) for (const x of r.scenes) x.k = createHmac('sha256', key).update('say|en-US|' + x.say).digest('hex').slice(0, 32); } catch { }
     return out(200, r);

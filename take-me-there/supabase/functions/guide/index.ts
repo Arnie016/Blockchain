@@ -74,7 +74,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.do == "show") { // may this visitor hear another trip read by the paid voice? After that the browser's own voice reads it
-      if (await count("show", ip, 24) >= 12 || await count("show", null, 24) >= 150) return say({ ok: false });
+      if (await count("show", ip, 24) >= 12 || await count("show", null, 24) >= 100) return say({ ok: false });
       await db.from("attempts").insert({ kind: "show", who: ip });
       return say({ ok: true });
     }

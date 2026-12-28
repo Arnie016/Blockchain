@@ -57,6 +57,9 @@ const mapSvg = async (cls, click, label, inner = '') => `<svg class="map" viewBo
 
 /* ---------- moving around ---------- */
 // A trip travels inside its own link.
+// #go=Peru&days=8&month=6&who=… : a trip as wishes, short enough for a person or an assistant to copy.
+export const asked = hash => { if (!hash.startsWith('#go=')) return null; const u = new URLSearchParams(hash.slice(1)), g = k => (u.get(k) || '').trim(), L = k => g(k).split(',').map(s => s.trim()).filter(Boolean), date = /^20\d\d-\d\d-\d\d$/.test(g('from')) ? g('from') : ''; return { ask: { land: g('go'), area: g('area'), days: +g('days') || 7, month: date ? +date.slice(5, 7) : +g('month') || 0, date, pace: +g('pace') || 2, want: L('want'), not: L('not'), stay: L('stay'), skip: L('skip'), quiet: g('quiet') ? 1 : 0, moves: +g('moves') || 0 }, people: g('who').slice(0, 200) }; };
+export const bundle = t => { const a = t.ask; return { land: a.land, area: a.area, month: a.month, date: a.date, pace: a.pace, want: a.want, bases: t.bases.map(b => [b.t, b.n]), days: t.days.map(d => [d.b, d.slots.map(s => s.id)]) }; };
 export const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), unpack = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
 export const go = (u, rep) => { history[rep ? 'replaceState' : 'pushState'](0, '', u); route(); };
 document.addEventListener('click', e => {
