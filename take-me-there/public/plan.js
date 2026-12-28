@@ -1,4 +1,5 @@
 // The planner. Left: the agent, with the steps it really took. Middle: the map. Right: the trip, which you can take apart with your hands.
+import { did } from '/count.js';
 import { $, $$, esc, main, pic, onLeave, toast, go, km, place, plan as kept, calm, many, landPhoto, airports, airportField, nearAir, gflights, advice, toggleTrip, day as dayName, plus, pack, unpack, asked, bundle } from '/app.js';
 import { LANGS, V, mem, uuid, who, say, hush, silent, ear } from '/voice.js';
 import { makeMap } from '/map.js';
@@ -244,7 +245,7 @@ export async function planner(live) {
       else if (m.t == 'think') later(() => { t.steps.push({ v: m.v, think: 1 }); redo(); });
       else if (m.t == 'say') { if (V.aloud) say(m); later(() => { t.says.push(m.v); redo(); }); }
       else if (m.t == 'who') { X.fam = m.v; X.people = count(m.v); X.hush = X.hush.filter(k => !['who', 'ages'].includes(k)); save(); }
-      else if (m.t == 'plan') later(() => { t.made = 1; set(m.v, true); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
+      else if (m.t == 'plan') later(() => { t.made = 1; did('trip_planned', m.v?.ask?.land); set(m.v, true); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
       else if (m.t == 'choose') later(() => { choose = m.v; map?.glow(m.v); });
       else if (m.t == 'places') later(() => { t.places.push(...m.v); redo(); map?.show(t.places.filter(p => p.la).map(p => pinned({ ...p, id: p.n + '|' + p.p }))); });
       else if (m.t == 'ops') later(() => { t.ops.push(...m.v); redo(); });

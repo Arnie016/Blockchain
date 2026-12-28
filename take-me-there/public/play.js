@@ -1,6 +1,7 @@
 // Play my trip. The whole plan as a full-screen show: one photograph and one or two spoken sentences at a time.
 // The sentences come from the site's own engine. The photographs are real ones from Wikimedia Commons, and each opens as
 // a craft from the region before it clears. A place without a photograph gets a plain colour instead of a made-up picture.
+import { did } from '/count.js';
 import { $, esc, pic, calm, go, km, toggleTrip, inTrip, pack, unpack, asked, bundle, onLeave, main } from '/app.js';
 import { crafts, PAL } from '/crafts.js';
 import { findPhoto } from '/pics.js';
@@ -31,7 +32,7 @@ export async function play(b, { at = null, tap = false, have = () => null, done 
   let sound = mem('tmt-snd') != 'off', T; const voice = new Audio(); voice.preload = 'auto'; if (sound && !tap) { voice.src = '/quiet.wav'; voice.play().catch(() => { }); } // phones only let a page speak from the moment of the press
   const D = document.createElement('dialog'); D.className = 'pz'; D.setAttribute('aria-label', 'Your trip, played'); D.innerHTML = '<p class="pzw">Getting your trip ready</p>'; document.body.append(D); D.showModal();
   let over = false; const shut = () => { if (D.open) D.close(); }; let quit = () => { }; D.addEventListener('close', () => { if (over) return; over = true; quit(); D.remove(); done(); }); onLeave(shut);
-  try { const r = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ show: b, voice: sound, family: who }) }); if (!r.ok) throw 0; T = await r.json(); } catch { if (!over) { D.innerHTML = '<div class="pzw"><p>The show did not load. Check your connection and try again.</p><button class="pill">Close</button></div>'; $('.pill', D).onclick = shut; } return; }
+  try { const r = await fetch('/api/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ show: b, voice: sound, family: who }) }); if (!r.ok) throw 0; T = await r.json(); did('show_played', b.land); } catch { if (!over) { D.innerHTML = '<div class="pzw"><p>The show did not load. Check your connection and try again.</p><button class="pill">Close</button></div>'; $('.pill', D).onclick = shut; } return; }
   if (over) return; const S = T.scenes, k0 = RING.indexOf(first(T.land)), kind = n => RING[(k0 + n) % RING.length], colour = s => BLOCK[s.kind == 'open' ? 0 : ((s.day ?? T.days) + 1) % BLOCK.length];
   D.innerHTML = `<div class="pzs"><img crossorigin="anonymous" alt=""></div><div class="pzp"></div>
     <div class="pzc"><div class="pzt">${thread(T.bases)}</div><div class="pzx"></div></div><div class="pzg"></div>

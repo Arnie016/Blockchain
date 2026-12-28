@@ -1,5 +1,6 @@
 // The small working parts of an answer page: the photograph as grain, copying the questions, and the request to local hosts.
 import { stipple } from '/stipple.js';
+import { seen, ask, did } from '/count.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let tt; const toast = s => { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
 const box = $('.th .lpic'); if (box) stipple(box, { pal: ['#170B22', '#4A2A86', '#FFB37A'], at: innerWidth > innerHeight ? [.72, .46] : [.6, .4], focus: [.5, .5], r: innerWidth > innerHeight ? .5 : .46, still: calm });
@@ -22,7 +23,7 @@ if (form) {
     if (!f.agreed.checked) { say('Tick the box to let us pass your request on.'); return f.agreed.focus(); }
     const b = $('button', form); b.disabled = true;
     try { const r = await post({ page, name: v('name'), email: v('email'), when: v('when'), people: +v('people') || null, note: v('note'), site: v('site'), agreed: true }), o = await r.json().catch(() => ({}));
-      if (r.ok) { if (o.id) keep({ ...kept(), [page]: o.id }); const email = v('email'); form.reset(); $('h3', sent(page, email)).focus(); }
+      if (r.ok) { did('request_sent'); if (o.id) keep({ ...kept(), [page]: o.id }); const email = v('email'); form.reset(); $('h3', sent(page, email)).focus(); }
       else say(r.status == 429 ? 'That is a lot of requests for one day. Try again tomorrow.' : r.status == 400 ? 'Something in the form is not right. Check your name and email.' : 'Your request did not go through. Try again in a minute, or write to the names above.');
     } catch { say('Your request did not go through. Check your connection and try again.'); } b.disabled = false;
   };
@@ -30,3 +31,4 @@ if (form) {
 
 // Page counts only, the same as on the rest of the site.
 if (location.hostname != 'localhost') { window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; window.va('beforeSend', e => ({ ...e, url: e.url.split(/[?#]/)[0] })); const s = document.createElement('script'); s.src = '/_vercel/insights/script.js'; s.defer = true; document.head.append(s); }
+seen(); ask();

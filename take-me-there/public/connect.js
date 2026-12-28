@@ -1,4 +1,5 @@
 // The page about using this inside Claude, ChatGPT and other assistants. The box on it is not a demo film: it calls the same /mcp address they call.
+import { did } from '/count.js';
 import { $, $$, esc, main, toast, onLeave } from '/app.js';
 const URL_ = location.hostname == 'localhost' ? 'https://take-me-there-tau.vercel.app/mcp' : location.origin + '/mcp', V = '2026-07-28', K = 'io.modelcontextprotocol/';
 const TRY = [
@@ -53,7 +54,7 @@ export function page(live) {
   }
   $('.cxt').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; const [, t, a, s] = TRY[+b.dataset.try]; $$('[data-try]').forEach(x => x.setAttribute('aria-pressed', String(x == b))); run(t, a, s); });
   $('.cxf').onsubmit = e => { e.preventDefault(); const q = $('#cxq'), t = (q.value || q.placeholder).trim(); if (t.length < 3) return q.focus(); $$('[data-try]').forEach(x => x.setAttribute('aria-pressed', 'false')); q.value = ''; run('plan_trip', { request: t }, t); };
-  $('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(URL_); toast('Address copied'); } catch { getSelection().selectAllChildren($('#cxu')); toast('Press copy on your keyboard'); } };
+  $('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(URL_); did('connector_copied'); toast('Address copied'); } catch { getSelection().selectAllChildren($('#cxu')); toast('Press copy on your keyboard'); } };
   const tabs = $('.cxtabs'); tabs.onclick = e => { const b = e.target.closest('[data-how]'); if (b) how(b.dataset.how); }; tabs.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const L = $$('[data-how]', tabs), i = (L.indexOf(document.activeElement) + d + L.length) % L.length; L[i].focus(); how(L[i].dataset.how); }; how('Claude');
   $('[data-try="0"]').click();
 }

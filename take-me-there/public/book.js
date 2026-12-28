@@ -1,6 +1,7 @@
 // Checking and booking, with a person in charge. Nothing starts until the traveller has read what will be done and pressed approve.
 // Two agents can work on a business's own website. Our own only looks: it reads hours, prices and room for the day and shows every
 // step (api/look.js). The other one fills in the form and stops before paying; then the same browser is theirs (api/book.js).
+import { did } from '/count.js';
 import { $, $$, esc, toast } from '/app.js';
 const post = o => fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }, long = d => new Date(d + 'T12:00Z').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -42,7 +43,7 @@ export async function book({ X, P, save, done, setDate }) {
     d.onclick = async e => { const b = e.target.closest('[data-x],[data-back],[data-again],[data-vote]'); if (!b) return; const h = b.dataset; if ('x' in h) return d.close(); if (h.vote) { b.closest('.vote').innerHTML = 'Thank you. That is how it gets better.'; return void fetch('/api/look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'verdict', id, v: h.vote }) }).catch(() => { }); } quit?.abort(); 'again' in h ? see(x) : (d.classList.remove('wide'), first()); };
     const fail = (v, again) => { now.textContent = v; acts.innerHTML = `<a class="btn" href="${esc(x.p.u)}" target="_blank" rel="noopener">Open their site</a>${again ? '<button class="btn alt" data-again>Try again</button>' : ''}<button class="link" data-back>Back to the list</button>`; };
     try {
-      const r = await fetch('/api/look', { method: 'POST', signal: quit.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, c: X.plan.ask.land, id: x.p.id, date: x.date, people: X.people, family: X.fam }) });
+      did('site_checked', X.plan.ask.land); const r = await fetch('/api/look', { method: 'POST', signal: quit.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, c: X.plan.ask.land, id: x.p.id, date: x.date, people: X.people, family: X.fam }) });
       if (!r.ok) return fail({ 429: 'You have used today’s five checks. Open their site yourself, or come back tomorrow.', 400: 'The agent needs a day from today on, and a website that is in the guide.', 503: 'The agent is not available right now.' }[r.status] || 'The agent did not start.', r.status >= 500);
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
       for (; ;) { const { value, done: end } = await rd.read(); if (end) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let o; try { o = JSON.parse(l); } catch { continue; }
