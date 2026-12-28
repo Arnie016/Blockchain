@@ -1,0 +1,113 @@
+{
+  "slug": "turtle-watching-rekawa",
+  "query": "turtle watching rekawa",
+  "place": "Rekawa, near Tangalle, Sri Lanka",
+  "title": "Turtle watching in Rekawa: times, price and rules",
+  "answer": "Yes, the community turtle watch at Rekawa runs every night of the year from 8:30 PM, with no booking needed at present. The project lists 2000 LKR for a foreign adult. October to January is the low season, so a turtle is less certain and the wait can be long.",
+  "facts": [
+    {
+      "k": "Season",
+      "v": "Nightly all year. The project expects about 5 to 15 turtles a night from April to July and about 1 to 2 from October to January, counted from sunset to sunrise.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "Low Season (October – January) Expect to see about 1-2 turtles during the same timeframe."
+    },
+    {
+      "k": "Best time of day",
+      "v": "It starts at 8:30 PM and you should arrive by 9:00 PM. In the low season the guide usually ends the watch if no turtle has come by 11:30 PM.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "if no turtle has arrived by 11:30 PM, the guide will usually conclude the watch due to lack of sightings."
+    },
+    {
+      "k": "Price",
+      "v": "The project's own page lists foreign adult 2000 LKR, foreign child 1000 LKR, local adult 500 LKR, local children free. Some other sites print different fees.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "Foreign Adult - 2000.00LKR Children - 1000.00LKR Local Adult - 500.00LKR"
+    },
+    {
+      "k": "Booking",
+      "v": "Advance booking is not currently required.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "The Turtle Watch events occur every day of the year, and advance booking is currently not required."
+    },
+    {
+      "k": "Who runs it",
+      "v": "The local organisation Nature Friends of Rekawa has managed the Turtle Conservation Project day to day since 2012.",
+      "u": "https://www.turtlewatchrekawa.org/",
+      "q": "Since 2012, the Rekawa Turtle Conservation Project has been managed on a daily basis by the local community through the organization Nature Friends of Rekawa"
+    },
+    {
+      "k": "Protected area",
+      "v": "Rekawa Beach was declared a wildlife sanctuary in 2006 by the Department of Wildlife Conservation with partners.",
+      "u": "https://www.turtlewatchrekawa.org/",
+      "q": "In 2006, the Department of Wildlife Conservation, in collaboration with TCP"
+    },
+    {
+      "k": "Light and photos",
+      "v": "No flash and no bright lights. Do not use your own white or yellow torch. Guides use red light near turtles.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "Flash photography or bright lights are NOT ALLOWED AT ALL TIMES."
+    },
+    {
+      "k": "How long",
+      "v": "A turtle's nesting can take one to two hours or more, and you only watch at certain stages.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us",
+      "q": "the waiting time for a turtle can range from one to two hours or more to complete its nesting."
+    }
+  ],
+  "steps": [
+    {
+      "v": "Check the current fee and start time on the project's page before you go.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    },
+    {
+      "v": "Arrange transport to the Turtle Watch Visitors Centre and arrive for 8:30 PM.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    },
+    {
+      "v": "Wear dark clothes and shoes that can get wet. Bring drinking water.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    },
+    {
+      "v": "Wait at the visitor centre until a nest protector spots a turtle, then follow the guide as a group.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    }
+  ],
+  "wrong": [
+    {
+      "v": "People expect a certain sighting. Nature decides, and in the low season the watch can end with no turtle. Keep a spare night if it matters to you.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    },
+    {
+      "v": "People use phone torches or flash. It can stop other turtles coming ashore. Keep lights off and follow the guide.",
+      "u": "https://www.turtlewatchrekawa.org/read-before-visit-us"
+    },
+    {
+      "v": "People ask guides or hotel staff to show them baby turtles. The project says this has become a tipping business that endangers turtles. Do not ask.",
+      "u": "https://www.turtlewatchrekawa.org/"
+    }
+  ],
+  "ask": [
+    "What is the fee tonight, and is anything refunded if no turtle comes?",
+    "Have turtles come ashore in the last few nights?",
+    "Do you take cards, or only cash in rupees?",
+    "How many people are usually in a group around one turtle?",
+    "Will my driver wait, and until what time?"
+  ],
+  "official": {
+    "n": "Department of Wildlife Conservation, Sri Lanka",
+    "u": null
+  },
+  "people": [
+    {
+      "n": "Turtle Watch Rekawa",
+      "u": "https://www.turtlewatchrekawa.org/",
+      "v": "Its site offers nightly turtle watching at the Rekawa visitor centre, plus volunteering and nest adoption."
+    }
+  ],
+  "unknown": [
+    "Whether the fee is refunded when no turtle appears. Third-party pages say so, but the project page read does not.",
+    "Whether the Department of Wildlife Conservation runs its own ticketed watch today. A 2024 news report described a planned DWC programme near the sanctuary.",
+    "The date the listed prices were last updated.",
+    "No official DWC page about the watch or its rules was found."
+  ]
+}

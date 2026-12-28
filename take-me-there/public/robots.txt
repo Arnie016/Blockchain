@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /people/
+
+Sitemap: https://take-me-there-tau.vercel.app/sitemap.xml

@@ -1,0 +1,132 @@
+{
+  "slug": "white-water-rafting-kitulgala",
+  "query": "white water rafting kitulgala",
+  "place": "Kitulgala, Sabaragamuwa Province, Sri Lanka",
+  "title": "White water rafting in Kitulgala: price, grade and safety",
+  "answer": "You can raft the Kelani River at Kitulgala all year, according to a local operator, on grade 3 to 3+ rapids. One operator lists US$ 30 per person for 5 km. Book directly with a rafting company and ask what time the water is released.",
+  "facts": [
+    {
+      "k": "Season",
+      "v": "One operator runs all year. It calls October to April the peak season and May to September calmer.",
+      "u": "https://www.rapidadventures.lk/experiences/white-water-rafting-at-kitulgala",
+      "q": "Season All year round"
+    },
+    {
+      "k": "Grade",
+      "v": "Grade 3 to 3+, changing with the season.",
+      "u": "https://www.rapidadventures.lk/blog/white-water-rafting-kitulgala-guide",
+      "q": "The rapids range from Grade 3 to Grade 3+ depending on the season"
+    },
+    {
+      "k": "Price",
+      "v": "Kitulgala Adventures lists US$ 30 per person for 5 km and US$ 40 for 7 km. The page is not dated.",
+      "u": "https://www.kitulgalaadventures.com/white_water_rafting_kithulgala.php",
+      "q": "05 KM - US$ 30 Per Person"
+    },
+    {
+      "k": "Age and weight",
+      "v": "The tourism authority guideline sets 14 as the minimum age. Operator sites state 5, 6 or 10. Ask before you book with children.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf",
+      "q": "Minimum age limits for participant is 14 years on all sections of the river."
+    },
+    {
+      "k": "Dam release",
+      "v": "Water levels depend on a hydropower station. One operator says rafting is only during release hours and shows 10:00 AM to 4:00 PM.",
+      "u": "https://www.rapidadventures.lk/experiences/white-water-rafting-at-kitulgala",
+      "q": "Water levels are controlled by the Borderlands Hydropower Station. Rafting is safe and enjoyable only during these hours."
+    },
+    {
+      "k": "Water supply",
+      "v": "The Ceylon Electricity Board says it decided to keep a firm release for rafting. Its page is old and gives no daily timetable.",
+      "u": "https://www.ceb.lk/project-detail/18/en",
+      "q": "Ceylon Electricity Board has decided to maintain a firm water release to safeguard White Water Rafting sport in Kithulgala area"
+    },
+    {
+      "k": "Safety",
+      "v": "The tourism authority guideline requires a lifejacket for the whole activity and a helmet for everyone.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf",
+      "q": "No rafting activity should be undertaken without wearing a lifejacket throughout the activity."
+    },
+    {
+      "k": "Getting there",
+      "v": "About 80 km from Colombo, roughly two hours by road. Route 13 buses from Colombo Fort are listed as passing Kithulgala.",
+      "u": "https://www.rapidadventures.lk/blog/white-water-rafting-kitulgala-guide",
+      "q": "Kitulgala sits about 80 kilometers east of Colombo, roughly two hours by road"
+    }
+  ],
+  "steps": [
+    {
+      "v": "Choose a distance and an operator, and confirm the price in writing.",
+      "u": "https://www.kitulgalaadventures.com/white_water_rafting_kithulgala.php"
+    },
+    {
+      "v": "Ask for that day's water release time and book a slot inside it.",
+      "u": "https://www.rapidadventures.lk/experiences/white-water-rafting-at-kitulgala"
+    },
+    {
+      "v": "Travel from Colombo by car, or check the route 13 bus before you rely on it.",
+      "u": "https://routemaster.lk/bus/13/"
+    },
+    {
+      "v": "Fill in the waiver and medical form and declare any health problems.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf"
+    },
+    {
+      "v": "Wear the helmet and lifejacket and listen to the safety briefing.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf"
+    }
+  ],
+  "wrong": [
+    {
+      "v": "Trips can be delayed or cancelled for heavy rain, floods or high river levels. Ask whether you get a refund or a new date.",
+      "u": "https://raftingkitulgala.lk/terms-conditions/"
+    },
+    {
+      "v": "Rafting here has killed people. A 2007 newspaper report describes a boat capsizing and two young people dying. Do not go if the river is high and the guide seems unsure.",
+      "u": "https://www.sundaytimes.lk/070624/Plus/pls1.html"
+    },
+    {
+      "v": "Do not drink before rafting. The guideline bans alcohol and drugs during the activity and for at least six hours before.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf"
+    },
+    {
+      "v": "Age limits disagree between operators and the official guideline of 14. Do not assume your child can go.",
+      "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf"
+    }
+  ],
+  "ask": [
+    "What time is the water released today?",
+    "How far is the run and what is the total price per person?",
+    "What is your minimum age, and how does it fit the 14 year guideline?",
+    "Are you registered with the Sri Lanka Tourism Development Authority?",
+    "Is there a safety kayak on the river with our boat?",
+    "What happens if the trip is cancelled for high water or rain?"
+  ],
+  "official": {
+    "n": "Sri Lanka Tourism Development Authority (rafting guideline)",
+    "u": "https://www.sltda.gov.lk/storage/common_media/1%20Guideline%20for%20Rafting.%20White%20Water%20Rafting.pdf"
+  },
+  "people": [
+    {
+      "n": "Rapid Adventures",
+      "u": "https://www.rapidadventures.lk/experiences/white-water-rafting-at-kitulgala",
+      "v": "Its site offers white water rafting at Kitulgala on grade 3 to 3+ rapids."
+    },
+    {
+      "n": "Kitulgala Adventures",
+      "u": "https://www.kitulgalaadventures.com/white_water_rafting_kithulgala.php",
+      "v": "Its site offers 5 km and 7 km rafting runs at Kitulgala with prices in US dollars."
+    },
+    {
+      "n": "Rafting Kitulgala",
+      "u": "https://raftingkitulgala.lk/",
+      "v": "Its site offers white water rafting at Kitulgala."
+    }
+  ],
+  "unknown": [
+    "Today's release timetable from the dam. The 10:00 to 4:00 hours are one operator's statement.",
+    "Whether the listed operators are registered with the tourism authority.",
+    "Whether the US dollar prices are current.",
+    "Water conditions on any given day."
+  ]
+}

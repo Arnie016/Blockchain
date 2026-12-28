@@ -315,3 +315,35 @@ create table if not exists public.runs (
 alter table public.runs enable row level security;
 revoke all on public.runs from anon, authenticated;
 create index if not exists runs_kind_at on public.runs (kind, at desc);
+
+-- Requests from the answer pages: a traveller asks to be put in touch with local hosts. Only the server writes them and only the
+-- site owner reads them. Everything is deleted after 90 days, or sooner when the traveller takes it back.
+create table if not exists public.leads (
+  id uuid primary key default gen_random_uuid(),
+  at timestamptz not null default now(),
+  page text not null check (page ~ '^[a-z0-9-]{3,60}$'),
+  name text not null check (char_length(name) between 2 and 80),
+  email text not null check (char_length(email) <= 120 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  whenabout text check (char_length(whenabout) <= 80),
+  people smallint check (people between 1 and 60),
+  note text check (char_length(note) <= 600),
+  agreed boolean not null check (agreed),
+  status text not null default 'new' check (status in ('new', 'passed', 'answered', 'closed')),
+  passed_to text[] not null default '{}', passed_at timestamptz
+);
+alter table public.leads enable row level security;
+revoke all on public.leads from anon, authenticated;
+grant all on public.leads, public.runs to service_role;
+create index if not exists leads_at on public.leads (at desc);
+
+create or replace function public.tidy() returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.attempts where at < now() - interval '2 days';
+  delete from public.leads where at < now() - interval '90 days';
+  update public.guide_turns set q = null, a = null where at < now() - interval '30 days' and (q is not null or a is not null);
+  update public.photos f set likes = n.likes, talk = n.talk
+    from (select p.id, (select count(*) from public.likes l where l.photo_id = p.id)::int likes,
+                 (select count(*) from public.comments c where c.photo_id = p.id and not c.hidden)::int talk from public.photos p) n
+    where n.id = f.id and (f.likes, f.talk) is distinct from (n.likes, n.talk);
+end $$;
+revoke execute on function public.tidy() from public, anon, authenticated;

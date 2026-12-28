@@ -1,0 +1,106 @@
+{
+ "slug": "anamudi-peak-trekking",
+ "query": "anamudi peak trekking",
+ "place": "Eravikulam National Park, Munnar, Kerala, India",
+ "title": "Anamudi peak trekking: can visitors climb the summit?",
+ "answer": "No, general visitors cannot trek to the Anamudi summit. You can book a visit to the Rajamala tourist zone of Eravikulam National Park instead, listed at ₹200 for Indian adults and ₹500 for foreigners. The park says it closes from 1 February to 1 April for calving.",
+ "facts": [
+  {
+   "k": "Permits",
+   "v": "The summit trek is not open to general visitors. A Kochi operator says access is limited to forest staff and authorised researchers.",
+   "u": "https://greenearthtrails.com/blog/eravikulam-national-park/",
+   "q": "Trekking to the actual summit is not permitted for general visitors."
+  },
+  {
+   "k": "Permits",
+   "v": "Another guide says any exception needs special authorisation from the Kerala Forest Department. We found no public way to apply.",
+   "u": "https://munnarkerala.com/munnartourism/anamudi-peak/",
+   "q": "Independent trekking to Anamudi Peak is not permitted"
+  },
+  {
+   "k": "Where you can go",
+   "v": "Only the tourist zone is open for seeing Nilgiri tahr. The core and buffer areas are restricted.",
+   "u": "https://www.keralatourism.org/destination/eravikulam-national-park/319/",
+   "q": "but other two areas such as the Core Area and Buffer Area are restricted."
+  },
+  {
+   "k": "Season",
+   "v": "The official booking site says the park closes from 1 February to 1 April for calving. Kerala Tourism says February to March.",
+   "u": "https://eravikulamnationalpark.in/",
+   "q": "Park would be closed from February 1 to April 1 to ensure a safe calving season."
+  },
+  {
+   "k": "Best time of day",
+   "v": "Entry is from 8 am to 2 pm.",
+   "u": "https://eravikulamnationalpark.in/",
+   "q": "Entry time: 8:00 am – 2.00 pm"
+  },
+  {
+   "k": "Safety",
+   "v": "Unauthorised trekking is punishable.",
+   "u": "https://eravikulamnationalpark.in/",
+   "q": "Illegal entry, use of unauthorized space, unauthorized trekking and picnicking is punishable."
+  },
+  {
+   "k": "Last reopening",
+   "v": "After that year's calving closure, the park was due to reopen on 1 April 2026.",
+   "u": "https://www.thehindu.com/news/national/kerala/eravikulam-national-park-opens-for-tourists-on-april-1/article70803701.ece",
+   "q": "is set to reopen to tourists on Wednesday (April 1)."
+  },
+  {
+   "k": "Price",
+   "v": "The official site lists ₹200 for Indian adults and ₹500 for foreign nationals, with extra camera charges.",
+   "u": "https://eravikulamnationalpark.in/",
+   "q": "Indian Adults – 200/-"
+  }
+ ],
+ "steps": [
+  {
+   "v": "Do not plan a summit climb. Book a park visit to Rajamala on the official site.",
+   "u": "https://eravikulamnationalpark.in/"
+  },
+  {
+   "v": "Arrive around 8 am. An operator says queues can reach two hours by 10 am.",
+   "u": "https://greenearthtrails.com/blog/eravikulam-national-park/"
+  },
+  {
+   "v": "Leave your vehicle at the entrance, take the park bus to Rajamala and walk the paved path of about 1 km.",
+   "u": "https://greenearthtrails.com/blog/eravikulam-national-park/"
+  },
+  {
+   "v": "For a high-peak trek instead, book Meesapulimala with KFDC.",
+   "u": "https://kfdcecotourism.com/"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Packages or blogs may suggest you can trek Anamudi. Ask to see written Forest Department permission, and do not go without it.",
+   "u": "https://munnarkerala.com/munnartourism/anamudi-peak/"
+  },
+  {
+   "v": "Visiting in February or March, when the park is shut. Check the reopening date before you travel.",
+   "u": "https://eravikulamnationalpark.in/"
+  },
+  {
+   "v": "Taking a picnic. Food and drink are prohibited inside the park.",
+   "u": "https://eravikulamnationalpark.in/"
+  }
+ ],
+ "ask": [
+  "Does this trip go to the summit, or only to Rajamala?",
+  "If you claim summit access, where is the written permit?",
+  "Is the park open on my date?",
+  "Does the price include entry tickets and the park bus?"
+ ],
+ "official": {
+  "n": "Eravikulam National Park, Kerala Forest Department",
+  "u": "https://eravikulamnationalpark.in/"
+ },
+ "people": [],
+ "unknown": [
+  "Exact 2027 closure and reopening dates. No 2027 order found as of 27 December 2026.",
+  "Whether any permit route exists for researchers or mountaineers.",
+  "Whether Kurinji Trail and Cascade Walk listed by Kerala Tourism are running now.",
+  "Any operator that lawfully offers a summit trek. We found none."
+ ]
+}

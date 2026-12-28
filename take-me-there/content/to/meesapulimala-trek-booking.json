@@ -1,0 +1,114 @@
+{
+ "slug": "meesapulimala-trek-booking",
+ "query": "meesapulimala trek booking",
+ "place": "near Munnar, Kerala, India",
+ "title": "Meesapulimala trek booking: price, season and how to go",
+ "answer": "Book through the Kerala Forest Development Corporation (KFDC) at kfdcecotourism.com; it says only KFDC offers this trek. The official base camp page showed ₹5800 for 29 December 2026. The trek is hard, and weather or fire risk can stop it, so confirm before travelling.",
+ "facts": [
+  {
+   "k": "Booking",
+   "v": "The Kerala Forest Development Corporation (KFDC) runs the trek. Its official booking site is kfdcecotourism.com.",
+   "u": "https://www.kfdcecotourism.com/storage/file//69450a53a7995.pdf",
+   "q": "Meesappulimala trek is only offered by KFDC."
+  },
+  {
+   "k": "Where it starts",
+   "v": "Report to the KFDC Floriculture Centre in Munnar. The stay programme asks for 2 pm arrival, and you hire a jeep both ways.",
+   "u": "https://www.kfdcecotourism.com/storage/file//69450a53a7995.pdf",
+   "q": "Visitors to Meesappulimala must report to the floriculture centre for trek arrangements."
+  },
+  {
+   "k": "Price",
+   "v": "KFDC's base camp tent page showed ₹ 5800 for 29 December 2026 with 1 adult and 1 room selected. Check what GST adds and how many people it covers.",
+   "u": "https://kfdcecotourism.com/details?uuid=4be89adf-92db-40a9-8e8b-c424f3096ab1",
+   "q": "₹ 5800"
+  },
+  {
+   "k": "Price",
+   "v": "Sky Cottage pages disagree: ₹ 8800 is displayed, but the text gives ₹6000 plus GST for weekends and holidays and ₹5400 plus GST on weekdays.",
+   "u": "https://kfdcecotourism.com/details?uuid=573ed35d-7c5e-4861-8fd9-2c52625b56f3",
+   "q": "The weekend [Friday & Saturday Check in] & Public holidays rates :Rs 6000+18% GST - Week days - Rs 5400+18% GST"
+  },
+  {
+   "k": "How long",
+   "v": "The stay programme goes by jeep to Rhodo Valley, then treks 4 km to the peak, about 6 to 9 am. Check-out is 1 pm.",
+   "u": "https://www.kfdcecotourism.com/storage/file//69450a53a7995.pdf",
+   "q": "4 km trekking"
+  },
+  {
+   "k": "Safety",
+   "v": "Kerala Tourism calls it a hard trek that needs preparation.",
+   "u": "https://www.keralatourism.org/ecotourism/trekking-programs/trekking-munnar/36",
+   "q": "This is a hard trekking and needs to do basic preparation."
+  },
+  {
+   "k": "Group size",
+   "v": "Kerala Tourism says up to 40 people can stay in tents at base camp per night.",
+   "u": "https://www.keralatourism.org/ecotourism/trekking-programs/trekking-munnar/36",
+   "q": "Maximum of 40 persons are allowed for a single night tent stay at Base Camp."
+  },
+  {
+   "k": "Season",
+   "v": "A Neelakurinji bloom programme opened on 26 October 2026, with a 750 daily cap and a ₹1,250 per person vehicle fare. The bloom was expected to last until December, so ask if it still runs.",
+   "u": "https://www.thehindu.com/news/national/kerala/meeshapulimala-opens-to-tourists-as-neelakurinji-blooms/article71620134.ece",
+   "q": "authorities have capped the number of daily visitors at 750."
+  }
+ ],
+ "steps": [
+  {
+   "v": "Open kfdcecotourism.com, choose Munnar, then the Meesapulimala package and date. Booking asks for a mobile OTP login.",
+   "u": "https://kfdcecotourism.com/sub-destination/6e5c7ff1-87bc-4155-babf-003b58be5b04"
+  },
+  {
+   "v": "Phone KFDC to confirm the package is running: 8289821408 or 8547765334.",
+   "u": "https://kfdcecotourism.com/details?uuid=4be89adf-92db-40a9-8e8b-c424f3096ab1"
+  },
+  {
+   "v": "Arrange the jeep and report to the Floriculture Centre in Munnar at the time on your booking.",
+   "u": "https://www.kfdcecotourism.com/storage/file//69450a53a7995.pdf"
+  },
+  {
+   "v": "Carry an original government photo ID for every adult.",
+   "u": "https://keralatrekking.in/permit-guidelines-for-meesapulimala-trek/"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "KFDC can cancel or postpone for rain, wind or fire risk, and treks may stop in the June to August monsoon (operator's guide). Confirm before travel.",
+   "u": "https://keralatrekking.in/permit-guidelines-for-meesapulimala-trek/"
+  },
+  {
+   "v": "The room price does not cover your jeep. KFDC's brochure says guests hire it for both directions.",
+   "u": "https://www.kfdcecotourism.com/storage/file//69450a53a7995.pdf"
+  },
+  {
+   "v": "Old prices are still online, including on the Kerala Tourism page. Use the price on the KFDC booking page for your date.",
+   "u": "https://www.keralatourism.org/ecotourism/trekking-programs/trekking-munnar/36"
+  }
+ ],
+ "ask": [
+  "Does the price include GST, food, guide and entry, and for how many people?",
+  "What does the jeep cost and who arranges it?",
+  "Is the trek running on my date, and what is the refund if it is cancelled?",
+  "How far will we walk, and is there a minimum age?",
+  "Are you KFDC or an agent, and what is your fee?"
+ ],
+ "official": {
+  "n": "Kerala Forest Development Corporation (KFDC) Ecotourism",
+  "u": "https://kfdcecotourism.com/"
+ },
+ "people": [
+  {
+   "n": "KeralaTrekking",
+   "u": "https://keralatrekking.in/",
+   "v": "Books KFDC programmes and arranges a jeep, and states that it is not KFDC."
+  }
+ ],
+ "unknown": [
+  "Current official day-trek price.",
+  "Number of people per base camp tent at the listed price.",
+  "Fire-season closure dates for 2027.",
+  "Minimum age.",
+  "Whether the Neelakurinji day package is still on sale."
+ ]
+}

@@ -1,0 +1,118 @@
+{
+  "slug": "whale-watching-trincomalee",
+  "query": "whale watching trincomalee",
+  "place": "Trincomalee, Eastern Province, Sri Lanka",
+  "title": "Whale watching in Trincomalee: months, price and rules",
+  "answer": "Go between March and July for the best-supported season; late December is off season on this coast, so look at Mirissa instead. A local operator lists €35 and the Navy lists US$ 70 for foreigners. Book directly, and remember that no sighting is guaranteed.",
+  "facts": [
+    {
+      "k": "Season",
+      "v": "Sources disagree: the International Whaling Commission says March to July, one operator says March to June, and the Navy says April to October.",
+      "u": "https://wwhandbook.iwc.int/en/country-profiles/sri-lanka",
+      "q": "off the coast of Mrissa between December and March, and off Trincomalee between March and July."
+    },
+    {
+      "k": "Which whales",
+      "v": "Blue whales are the main draw. Sperm and Bryde's whales are seen at times, and one operator also mentions spinner dolphins.",
+      "u": "https://wwhandbook.iwc.int/en/country-profiles/sri-lanka",
+      "q": "Bryde’s whales and sperm whales are sometimes also opportunistically observed"
+    },
+    {
+      "k": "Price",
+      "v": "The Navy lists US$ 70 for a foreign adult and US$ 35 for a foreign child aged 6 to 12, for 5 hours.",
+      "u": "https://whalewatching.navy.lk/index.php?id=3",
+      "q": "Foreign passenger US$ 70"
+    },
+    {
+      "k": "Price (small operator)",
+      "v": "Diving Club shows a usual price of €35, and an early-bird €31.50 for dates from 1 February to 31 October 2027.",
+      "u": "https://divingclub.lk/activities/whale-watching",
+      "q": "Usual price €35"
+    },
+    {
+      "k": "How long",
+      "v": "Diving Club says its trip takes about two hours. The Navy cruise is listed as 5 hours.",
+      "u": "https://divingclub.lk/activities/whale-watching",
+      "q": "The whole trip takes about two hours."
+    },
+    {
+      "k": "Where it starts",
+      "v": "The Navy lists Saturday and Sunday sailings at 7am from the Naval Dockyard. Check that the date is running.",
+      "u": "https://whalewatching.navy.lk/index.php?id=3",
+      "q": "Ship is scheduled to sail on every Saturday and Sunday at 0700hrs from Nicholson cove pier, Naval Dockyard at Trincomalee."
+    },
+    {
+      "k": "Boat rules",
+      "v": "The Commission's summary of the 2012 rules says boats stay at least 100 m from whales, and nobody swims with them without special approval.",
+      "u": "https://wwhandbook.iwc.int/en/country-profiles/sri-lanka",
+      "q": "at no stage should the vessel be closer than 100 meters from the whale"
+    },
+    {
+      "k": "Mirissa or Trincomalee",
+      "v": "November to April: Mirissa, on the south coast. Roughly April to July: Trincomalee. March can work for either.",
+      "u": "https://kumaraandwhales.lk/article/best-time-whale-watching-mirissa",
+      "q": "The best whale watching season in Mirissa runs from November to April"
+    }
+  ],
+  "steps": [
+    {
+      "v": "Pick your month first: Mirissa in winter, Trincomalee from spring to mid-year.",
+      "u": "https://divingclub.lk/blog/blue-whale-watching-trincomalee-guide"
+    },
+    {
+      "v": "Choose the Navy cruise or a smaller private boat.",
+      "u": "https://whalewatching.navy.lk/index.php?id=3"
+    },
+    {
+      "v": "Confirm the sailing date, start time, price and cancellation terms with the operator.",
+      "u": "https://divingclub.lk/activities/whale-watching"
+    },
+    {
+      "v": "Go early and accept that you may not see a whale.",
+      "u": "https://divingclub.lk/activities/whale-watching"
+    }
+  ],
+  "wrong": [
+    {
+      "v": "Coming in December or January and expecting Trincomalee whale trips. Go to Mirissa in those months.",
+      "u": "https://divingclub.lk/blog/blue-whale-watching-trincomalee-guide"
+    },
+    {
+      "v": "Boats may crowd whales, and enforcement has been reported as weak. Ask your skipper to keep 100 m and do not ask to get closer.",
+      "u": "https://wwhandbook.iwc.int/en/country-profiles/sri-lanka"
+    },
+    {
+      "v": "Treating a sighting as guaranteed. These are wild animals, so ask what you get back if you see nothing.",
+      "u": "https://divingclub.lk/activities/whale-watching"
+    }
+  ],
+  "ask": [
+    "Are you running on my date?",
+    "Is there a licensed guide on board?",
+    "How close do you go to whales, and do you ever put people in the water?",
+    "How many people are on the boat, and are lifejackets provided?",
+    "What happens if the sea is rough or we see no whales?"
+  ],
+  "official": {
+    "n": "Sri Lanka Navy Whale Watching",
+    "u": "https://whalewatching.navy.lk/"
+  },
+  "people": [
+    {
+      "n": "Sri Lanka Navy Whale Watching",
+      "u": "https://whalewatching.navy.lk/index.php?id=3",
+      "v": "Its site lists weekend cruises from Trincomalee and private hire."
+    },
+    {
+      "n": "Diving Club",
+      "u": "https://divingclub.lk/activities/whale-watching",
+      "v": "Its site offers a whale watching trip of about two hours in Trincomalee."
+    }
+  ],
+  "unknown": [
+    "Exact season dates. The Navy site itself gives both April to October and May to October.",
+    "Whether the Navy cruises will run in 2027.",
+    "We did not open the text of the 2012 regulations; the distances come from the Commission's summary.",
+    "Current sighting rates."
+  ]
+}

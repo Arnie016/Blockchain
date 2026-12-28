@@ -1,0 +1,114 @@
+{
+ "slug": "paragliding-vagamon",
+ "query": "paragliding vagamon",
+ "place": "Vagamon, Idukki, Kerala, India",
+ "title": "Paragliding in Vagamon: season, price and weight limits",
+ "answer": "Yes, tandem flights with a pilot are offered at Vagamon, best from October to March. Kerala Tourism puts the usual price at ₹3,000 to ₹4,500 for about 10 to 15 minutes in the air. Book with an operator directly and confirm on the day, because wind and rain stop flights.",
+ "facts": [
+  {
+   "k": "Season",
+   "v": "Best from October to March, with December to February most recommended. No flights in heavy rain, strong wind or bad weather.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon",
+   "q": "The best time for a flight is from October to March, and the months from December to February are the most recommended."
+  },
+  {
+   "k": "Price",
+   "v": "Kerala Tourism gives a typical range, not a fixed fare. Photos and video may cost extra.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon",
+   "q": "A tandem paragliding flight typically costs between ₹3,000 and ₹4,500 per person."
+  },
+  {
+   "k": "How long",
+   "v": "About 10 to 15 minutes in the air and 1 to 2 hours in all, usually between 9 am and 4 pm.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon",
+   "q": "The time spent in the air for a tandem is approximately 10–15 minutes"
+  },
+  {
+   "k": "Age and weight",
+   "v": "Kerala Tourism says usually 30 to 90 kg and age 14 and above. One seller says 25 to 100 kg, so give your true weight when booking.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon",
+   "q": "Usually 30-90 kg"
+  },
+  {
+   "k": "Pilot licence",
+   "v": "Kerala's 2019 safety guidelines require tandem pilots to have at least 200 hours of solo flying and certification through Paragliding Association of India affiliated schools.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf",
+   "q": "Should have achieved at least 200 hours of solo flying"
+  },
+  {
+   "k": "Safety",
+   "v": "The same guidelines say passengers should be briefed on the basics and risks, and sign a waiver.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf",
+   "q": "Passenger should be clearly briefed on basics of flight and risks involved."
+  },
+  {
+   "k": "Safety",
+   "v": "At the March 2024 competition here, an adventure sports expert cited 6 landing accidents in 2 days and questioned the site. These were competition flights.",
+   "u": "https://www.thehindu.com/news/national/kerala/as-paragliding-fest-in-wagamon-nears-end-adventure-sports-expert-cites-a-few-safety-concerns/article67958526.ece",
+   "q": "The number of landing accidents (6 in 2 days) reported in Wagamon in this event indicates this."
+  },
+  {
+   "k": "Where it starts",
+   "v": "Flying areas are within about 5 km of Vagamon town, about 60 km from Kottayam.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon",
+   "q": "Vagamon town: main flying areas 0–5 km"
+  }
+ ],
+ "steps": [
+  {
+   "v": "Pick a day between October and March and keep a spare slot for weather.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon"
+  },
+  {
+   "v": "Check the Kerala Tourism list of accredited paragliding providers in Idukki. The list would not open when we checked, so ask the operator to show theirs.",
+   "u": "https://www.keralatourism.org/adventure-tour-operators?a=paragliding&d=idukki"
+  },
+  {
+   "v": "Give your weight and age, and get the price with video in writing.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon"
+  },
+  {
+   "v": "Wear full-length trousers and shoes with grip, and confirm the wind on the day.",
+   "u": "https://www.universaladventures.in/products/paragliding-in-vagamon"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Treating a booking as a fixed time. Flights depend on wind and can be moved or cancelled.",
+   "u": "https://www.universaladventures.in/products/paragliding-in-vagamon"
+  },
+  {
+   "v": "Assuming video is included. Kerala Tourism says photos and video may be charged separately.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon"
+  },
+  {
+   "v": "Flying with a heart, spine or other medical condition, or while pregnant. The state guidelines advise against it.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf"
+  }
+ ],
+ "ask": [
+  "Is your company accredited by Kerala Tourism, and can I see it?",
+  "How many hours has my pilot flown, and are they tandem certified?",
+  "Are a reserve parachute and helmet used?",
+  "Does the price include video, transport and insurance?",
+  "What is the refund if wind stops the flight?"
+ ],
+ "official": {
+  "n": "Kerala Tourism, adventure tourism (Kerala Adventure Tourism Promotion Society)",
+  "u": "https://www.keralatourism.org/adventure-tourism/paragliding/vagamon"
+ },
+ "people": [
+  {
+   "n": "Inside Vagamon",
+   "u": "https://insidevagamon.in/",
+   "v": "A local Vagamon operator that offers tandem paragliding, a zipline, jeep safaris and stays."
+  }
+ ],
+ "unknown": [
+  "Which operators are accredited now.",
+  "Whether flights are running this week.",
+  "Any current ban or recent tourist accident. Our searches found none, which is not proof.",
+  "Exact take-off point for each operator.",
+  "Own websites of other local operators such as Fly Vagamon."
+ ]
+}

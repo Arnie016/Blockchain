@@ -1,0 +1,112 @@
+{
+  "slug": "glow-worm-tunnel-lithgow",
+  "query": "glow worm tunnel lithgow",
+  "place": "Newnes Plateau near Lithgow, New South Wales, Australia",
+  "title": "Glow worm tunnel near Lithgow: road status, walk and rules",
+  "answer": "Yes: on 27 December 2026 NSW National Parks showed the walking track with a park fire ban alert but no track closure. It is a 6 km return walk, the gravel road needs a 4WD when wet, and we found no entry fee or booking requirement. Check the park alerts on the morning you go.",
+  "facts": [
+    {
+      "k": "Track status",
+      "v": "Checked 27 December 2026: the only alert on the track page was a fire ban, running to 31 March 2027.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/local-alerts",
+      "q": "When: Thu 8 Oct 2026, 1:02 PM to Wed 31 Mar 2027, 11:59 PM"
+    },
+    {
+      "k": "Road alerts",
+      "v": "The road runs through Gardens of Stone, which has a permanent dangerous road warning and a partial closure for works, to be reviewed 10 January 2027.",
+      "u": "https://www.nationalparks.nsw.gov.au/visit-a-park/parks/gardens-of-stone-state-conservation-area/local-alerts",
+      "q": "Permanent safety warning - dangerous road conditions"
+    },
+    {
+      "k": "Car needed",
+      "v": "A 2WD can manage in dry weather, but 4WD is highly recommended. In wet weather you must have 4WD. No long vehicles.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info",
+      "q": "While 2WD vehicles can access this route in dry weather, 4WD vehicles are highly recommended. Access is by 4WD only in wet weather."
+    },
+    {
+      "k": "How long",
+      "v": "6 km return, grade 3, with 2 to 3 hours suggested. The tunnel is about 1.5 km from the car park and 387 m long.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track",
+      "q": "Glow Worm Tunnel walking track is a short and easy 6km return walk."
+    },
+    {
+      "k": "Rules inside",
+      "v": "Keep your torch low or use a red light, keep quiet and stay on the path.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track",
+      "q": "Shine your torch on the ground or use one with a red-light option as red-light is the least disruptive for glow worms."
+    },
+    {
+      "k": "Price",
+      "v": "Wollemi National Park is not on the list of parks that charge a vehicle entry fee. Guided tours charge their own price.",
+      "u": "https://www.nationalparks.nsw.gov.au/passes-and-fees/fee-collecting-parks",
+      "q": "Motor vehicle entry fees are charged at 45 of the more than 930 national parks and reserves in NSW."
+    },
+    {
+      "k": "Safety",
+      "v": "There is no mobile reception on the walk and no drinking water. Tell someone your plan and carry water.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track",
+      "q": "there isn’t any mobile reception along the walk"
+    }
+  ],
+  "steps": [
+    {
+      "v": "Check the track and Gardens of Stone alerts that morning.",
+      "u": "https://www.nationalparks.nsw.gov.au/visit-a-park/parks/gardens-of-stone-state-conservation-area/local-alerts"
+    },
+    {
+      "v": "Check the weather. If it is wet, only go in a 4WD.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info"
+    },
+    {
+      "v": "Drive in via Clarence or State Mine Gully Road to the car park on Glowworm Tunnel Road.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info"
+    },
+    {
+      "v": "Walk to the tunnel with a torch, ideally with a red light, and sturdy shoes.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track"
+    }
+  ],
+  "wrong": [
+    {
+      "v": "Trusting that an open track means an easy drive. The road is unsealed and has its own warnings.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info"
+    },
+    {
+      "v": "Using bright white light or talking loudly in the tunnel. It disturbs the glow worms.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track"
+    },
+    {
+      "v": "Bringing a dog, a bike or camping gear. Pets, cycling, camping and smoking are not allowed.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info"
+    },
+    {
+      "v": "Expecting an easy time with prams or weak knees. There are more than 80 steps without handrails.",
+      "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track/visitor-info"
+    }
+  ],
+  "ask": [
+    "Is the price per person or per vehicle?",
+    "Do you drive, or do I follow in my own vehicle?",
+    "Is my vehicle suitable for the road today?",
+    "What happens if rain or fire danger stops the trip?",
+    "What is the minimum age and how fit must we be?"
+  ],
+  "official": {
+    "n": "NSW National Parks and Wildlife Service",
+    "u": "https://www.nationalparks.nsw.gov.au/things-to-do/walking-tracks/glow-worm-tunnel-walking-track"
+  },
+  "people": [
+    {
+      "n": "Red Lantern Tours",
+      "u": "https://www.redlanterntours.com.au/glow-worm-adventure",
+      "v": "Its site offers private Glow Worm Tunnel tours, either with transport from Penrith or following a guide in your own vehicle."
+    }
+  ],
+  "unknown": [
+    "What exactly the Gardens of Stone works closure covers. The alert only says some parts.",
+    "Road condition on the day.",
+    "Whether a total fire ban will affect your date.",
+    "How many glow worms will be visible.",
+    "Red Lantern Tours prices."
+  ]
+}
