@@ -1,5 +1,5 @@
 // The planner. Left: the agent, with the steps it really took. Middle: the map. Right: the trip, which you can take apart with your hands.
-import { $, $$, esc, main, pic, onLeave, toast, go, km, place, plan as kept, calm, many, landPhoto, airports, airportField, nearAir, gflights, advice, toggleTrip, day as dayName, plus } from '/app.js';
+import { $, $$, esc, main, pic, onLeave, toast, go, km, place, plan as kept, calm, many, landPhoto, airports, airportField, nearAir, gflights, advice, toggleTrip, day as dayName, plus, pack, unpack } from '/app.js';
 import { LANGS, V, mem, uuid, who, say, hush, silent, ear } from '/voice.js';
 import { makeMap } from '/map.js';
 import { findPhoto } from '/pics.js';
@@ -97,7 +97,11 @@ function next() {
 }
 const steps = (t, now) => t.steps?.length ? `<details class="stp"${now || t.open !== false ? ' open' : ''}><summary>${now ? 'Working' : `What it did, ${many(t.steps.length, 'step', 'steps')}`}</summary><ol>${t.steps.map(s => `<li${s.think ? ' class="th"' : ''}>${s.think ? esc(s.v) : bold(s.v)}</li>`).join('')}</ol></details>` : '';
 const opcard = (p, a) => `<article class="gop"><h3>${esc(p.name)}</h3><p class="soft">${esc(p.town ? p.town + ', ' : '')}${esc(p.country)}${p.langs ? '. Answers in ' + esc(p.langs) : ''}</p><p>${esc(one(p.about))}</p><div class="acts"><button class="btn" data-w="${a}">Write to them</button><a class="link" href="/guide?op=${esc(p.slug)}">Ask about them</a></div><div class="gwrite form"></div></article>`;
-const turn = (t, i, now) => (shownOnce = new Set(), 0) || `<article class="tn" data-t="${i}"><p class="you">${esc(t.q)}</p><div class="ts">${steps(t, now)}</div><p class="say">${(t.says || []).map(linked).join(' ')}</p><div class="tp">${(t.places || []).length ? `<div class="pkr">${t.places.map((p, j) => card(p, `data-hit="${i},${j}"`, p.km != null ? `${p.p}, ${p.km} km away` : undefined)).join('')}</div>` : ''}${(t.ops || []).map((o, j) => opcard(o, `${i},${j}`)).join('')}</div></article>`;
+// After a trip is drawn: the show, a few of its best stops, and the other ways to do it.
+const HL = ['#FF7A1A', '#12B5A0', '#FF4F92', '#3D5BD9'], PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l12-7z"/></svg>';
+const strip = () => { const t = X.plan, S = t.days.flatMap(d => d.slots.map(s => P(s.id))).filter(p => p.k != 'e' && p.im).sort((a, b) => (b.id == t.best) - (a.id == t.best)).slice(0, 4), im = t.bases[0].m?.[0]?.[0] || '';
+  return `<div class="hls"><button class="full dk" style="--c:#7A52FF" data-play>${PLAY}<span><b>Play the trip</b><small>Day by day, with photographs, read aloud.</small></span></button>${S.map((p, i) => `<button class="${HL[i] == '#3D5BD9' ? 'dk' : ''}" style="--c:${HL[i]}" data-play="${esc(p.id)}"><img src="${esc(pic(p.im, 330))}" alt="" loading="lazy" decoding="async"><span><b>${esc(p.n)}</b><small>${esc(p.d ? one(p.d) : p.p)}</small></span></button>`).join('')}<button class="full" style="--c:#FFC629" data-ways><span><b>Other ways to do it</b><small>Slower, fuller, or off the usual path.</small></span></button></div>`; };
+const turn = (t, i, now) => (shownOnce = new Set(), 0) || `<article class="tn" data-t="${i}"><p class="you">${esc(t.q)}</p><div class="ts">${steps(t, now)}</div><p class="say">${(t.says || []).map(linked).join(' ')}</p><div class="tp">${t.made && X.plan && !now && i == X.turns.findLastIndex(x => x.made) ? strip() : ''}${(t.places || []).length ? `<div class="pkr">${t.places.map((p, j) => card(p, `data-hit="${i},${j}"`, p.km != null ? `${p.p}, ${p.km} km away` : undefined)).join('')}</div>` : ''}${(t.ops || []).map((o, j) => opcard(o, `${i},${j}`)).join('')}</div></article>`;
 const saved = () => { const S = kept().trip.filter(p => !p.done && !(X.plan && where(p.n + '|' + p.p))); if (!S.length) return ''; const by = {}; S.forEach(p => by[p.c] = (by[p.c] || 0) + 1); const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0][0];
   return `<div class="pks sv"><h3>From your bucket list</h3><p class="soft">${X.plan ? 'Drag one onto a day, or press +.' : 'Things you marked while exploring.'}</p><div class="pkr">${S.slice(0, 12).map(p => card(p, `data-saved="${esc(p.n + '|' + p.p)}"`)).join('')}</div>${X.plan ? '' : `<button class="link" data-from="${esc(top)}">Plan ${esc(top)} around ${by[top] == 1 ? 'it' : 'these ' + by[top]}</button>`}${Object.keys(by).length > 1 ? '<a class="link" href="/trip">See the route between countries</a>' : ''}</div>`; };
 const bar = hint => `<form class="pbar"><button type="button" class="mic" data-mic aria-pressed="false" aria-label="Speak">${MIC}</button><textarea id="pq" rows="1" maxlength="600" enterkeyhint="send" aria-label="Your trip in a sentence" placeholder="${esc(hint)}"></textarea><button class="btn">${X.plan || X.turns.length ? 'Ask' : 'Plan it'}</button></form>`;
@@ -139,6 +143,7 @@ function drawTrip(fresh) {
   const { ask, bases: B, days: D } = t, m = ask.month, c0 = B[day == null ? 0 : D[day].b], c = c0.cl, $s = sums(), top = $('.troll', el)?.scrollTop, hi = c && Math.max(...c.map(x => x[1])), lo = c && Math.min(...c.map(x => x[1]));
   const bad = D.flatMap(d => d.slots.filter(s => shut(P(s.id), d.date))).length;
   el.innerHTML = `<div class="troll"><header class="th"><div class="thh"><h2>${esc(ask.area ? bare(ask.area) : ask.land)}</h2><div><button class="link" data-undo${past.length ? '' : ' disabled'}>Undo</button><button class="link" data-share>Share</button><button class="link" data-cal${ask.date ? '' : ' disabled'} title="${ask.date ? '' : 'Pick a first day, and passport, visa, insurance and booking reminders go into your calendar'}">Remind me</button></div></div>
+    <div class="go2"><button data-play>${PLAY}Play the trip</button><button data-ways>Other ways to do it</button></div>
     ${X.diff ? `<p class="dif"><b>${many(X.diff.n.length, 'new stop', 'new stops')}</b>${X.diff.out ? `, ${X.diff.out} taken out` : ''}. They are marked below. <button class="link" data-undo>Undo</button></p>` : ''}
     <div class="fam">${figs()}</div>
     <div class="sets"><div class="stpr" role="group" aria-label="Days"><button data-days="-1" aria-label="One day less"${ask.days < 2 ? ' disabled' : ''}>−</button><span><b>${ask.days}</b> ${ask.days == 1 ? 'day' : 'days'}</span><button data-days="1" aria-label="One day more"${ask.days > 20 ? ' disabled' : ''}>+</button></div><label>First day<input type="date" data-date value="${esc(ask.date)}"></label><label>Pace<select data-pace>${[1, 2, 3].map(i => `<option value="${i}"${i == ask.pace ? ' selected' : ''}>${PACE[i]}</option>`).join('')}</select></label></div>
@@ -199,7 +204,6 @@ function dragging(root) {
 }
 
 /* ---------- a trip in a link, a trip in a calendar ---------- */
-const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), unpack = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
 async function share() {
   const t = X.plan, a = t.ask, u = location.origin + '/plan#t=' + pack(bundle(t));
   if (navigator.share && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({ title: `${a.land}, ${a.days} days`, url: u }); } catch (e) { if (e.name == 'AbortError') return; }
@@ -239,7 +243,7 @@ export async function planner(live) {
       else if (m.t == 'think') later(() => { t.steps.push({ v: m.v, think: 1 }); redo(); });
       else if (m.t == 'say') { if (V.aloud) say(m); later(() => { t.says.push(m.v); redo(); }); }
       else if (m.t == 'who') { X.fam = m.v; X.people = count(m.v); X.hush = X.hush.filter(k => !['who', 'ages'].includes(k)); save(); }
-      else if (m.t == 'plan') later(() => { set(m.v, true); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
+      else if (m.t == 'plan') later(() => { t.made = 1; set(m.v, true); drawTrip(true); drawMap(); redo(); if (innerWidth <= 960) $('.ptabs [data-tab=trip]').classList.add('new'); });
       else if (m.t == 'choose') later(() => { choose = m.v; map?.glow(m.v); });
       else if (m.t == 'places') later(() => { t.places.push(...m.v); redo(); map?.show(t.places.filter(p => p.la).map(p => pinned({ ...p, id: p.n + '|' + p.p }))); });
       else if (m.t == 'ops') later(() => { t.ops.push(...m.v); redo(); });
@@ -297,6 +301,8 @@ export async function planner(live) {
     if (b.classList.contains('dh')) return look(+b.closest('.dy').dataset.d);
     if (h.swap) return swap(open, h.swap); if ('off' in h) return drop(open); if ('info' in h) return sheet(open); if ('undo' in h) return undo(); if ('share' in h) return share(); if ('cal' in h) return calendar();
     if (h.days) return rebuild({ days: X.plan.ask.days + +h.days }); if (h.mon) return rebuild({ month: X.plan.ask.month == +h.mon ? 0 : +h.mon, date: '' });
+    if ('play' in h) { hush(); E.stop(); const { play } = await import('/play.js'); return play(bundle(X.plan), { at: h.play || null, have: P }); }
+    if ('ways' in h) return (await import('/ways.js')).ways({ ask: X.plan.ask, must: X.keep, no: X.no, family: X.fam, pick: w => { X.keep = X.keep.filter(id => where(id) == null || w.id != 'quiet'); rebuild(w.ask).then(() => toast(`${w.name}: ${w.towns.join(', ')}. Undo brings the old one back.`)); } });
     if ('ck' in h) return check(X, P, save); if ('ckcopy' in h) return copyFound(X); if ('inscopy' in h) return copyCover(X.plan, P, X.fam);
     if ('book' in h) return (await import('/book.js')).book({ X, P, save, done: () => { save(); drawTrip(); }, setDate: v => { X.plan.ask.date = v; dated(); save(); drawTrip(); } });
   });

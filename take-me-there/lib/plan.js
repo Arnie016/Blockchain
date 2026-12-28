@@ -124,7 +124,7 @@ const FEST = /\b(?:races?|festivals?|fests?|carnivals?|parades?|marathon|melas?|
 const held = p => { if (p.hd !== undefined) return p.hd; let L = null; if (FEST.test(p.N)) { const X = p.D + ' ' + norm(p.h || ''), M = [...X.matchAll(new RegExp('\\b(?:' + INMON + ')\\b', 'g'))].map(m => MONTHS.findIndex(x => m[0].includes(x)) + 1); if (M.length) { L = [...M]; if (M.length == 2 && /(?:-|–| to | through | until )/.test(X)) for (let i = M[0], g = 0; i != M[1] && g < 12; g++, i = i % 12 + 1) L.push(i); } } return p.hd = L; };
 const outOf = (p, month, la) => { const ev = held(p); if (ev) return !ev.includes(month); if (!month) return false; const X = p.N + ' ' + norm(p.h || '') + ' ' + p.D, hot = la < 0 ? month >= 11 || month <= 3 : month >= 5 && month <= 9; return !hot && /\bsummer (?:restaurant|caf\w*|only|season|theatre|terrace|house)|\b(?:only|open)\b[^.]{0,30}\bsummer|closed (?:in|during|for) (?:the )?winter/.test(X) || hot && /\b(?:only|open)\b[^.]{0,30}\bwinter|closed (?:in|during|for) (?:the )?summer|\bwinter only/.test(X); };
 // Weather for a town, or for the nearest town that has a record.
-const climate = (O, t) => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 120 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
+const climate = (O, t) => { if (t.cl) return t.cl; let b = null; for (const z of Object.values(O.t)) if (z.cl) { const d = Math.abs(z.la - t.la) < 1.2 ? km(t, z) : 999; if (d < 45 && (!b || d < b[0])) b = [d, z.cl]; } return b?.[1] || null; };
 const why = (O, t, reg) => t.why?.[reg] || t.why?.[O.c] || Object.values(t.why || {})[0] || '';
 const based = (O, n, t, nights, month, reg) => ({ t: n, why: why(O, t, reg), la: t.la, lo: t.lo, n: nights, b: t.b ? pic(t.b) : '', m: (t.m || []).filter(x => /\S/.test(x[0])).slice(0, 5).map(x => [pic(x[0]), x[1]]), i: (t.i || [])[0] || '', cl: climate(O, t), a: t.a || [], g: (t.g || []).slice(0, 2), u: t.u || '', y: t.y || '', ...(month ? { sun: sun(t.la, month).day } : {}) });
 // A few apps the guides leave out, each one checked by hand. Anything not confirmed stays off this list.
@@ -158,7 +158,7 @@ function make(q) {
     t.pull = Math.max(0, t.top) ** .55 * (1 + 1.1 * t.known + .16 * (t.told?.[reg || O.c] || 0)); }
   const nights = Math.max(1, days - 1), stay = (Array.isArray(q.stay) ? q.stay : []).map(String).filter(n => O.t[n]).slice(0, 5), moves = clamp(Math.round(+q.moves || 0), 0, 5),
     usual = town ? 1 + Math.floor(Math.max(0, days - 3) / 3) : days <= 3 ? 1 : days <= 6 ? 2 : days <= 9 ? 3 : days <= 13 ? 4 : 5, cap = Math.max(stay.length, moves || (gentle ? Math.min(usual, Math.max(1, Math.floor(nights / 2))) : usual)), reach = days <= 4 ? 200 : days <= 7 ? 480 : days <= 10 ? 700 : 1100;
-  const good = T.filter(t => t.pool.filter(p => p.k != 'e').length >= 3 || t.n == town || stay.includes(t.n)).sort((a, b) => b.top - a.top); if (!good.length) return null;
+  const skip = new Set((Array.isArray(q.skip) ? q.skip : []).map(String).slice(0, 12)); const calmer = q.quiet && T.filter(t => !t.kinds.includes('city') && !skip.has(t.n) && t.pool.filter(p => p.k != 'e').length >= 3).length > 3; const good = T.filter(t => stay.includes(t.n) || t.n == town || !skip.has(t.n) && !(calmer && t.kinds.includes('city'))).filter(t => t.pool.filter(p => p.k != 'e').length >= 3 || t.n == town || stay.includes(t.n)).sort((a, b) => b.top - a.top); if (!good.length) return null;
   const wanted = wants.length || must.size, first = town ? good.find(t => t.n == town) || good[0] : good.reduce((b, t) => { const s = !wanted ? t.pull : t.top + (wanted ? Math.min(6, t.hits) * 5 + t.cov.length * 22 : 0); return !b || s > b[0] ? [s, t] : b; }, null)[1];
   // Regions differ in size: Kerala's best towns are 150 km apart, Rajasthan's 300.
   const listed = good.filter(t => t.known == 1 && t != first), wide = listed.length ? listed.reduce((n, t) => n + km(first, t), 0) / listed.length : 160, span = wanted ? reach : reg ? clamp(wide * (gentle ? 1 : 1.5), 120, 500) : reach * 1.35;
@@ -212,7 +212,7 @@ function make(q) {
   if (month && wants.some(x => /aurora|northern light|southern light/.test(norm(x.w)))) { const s = Math.min(...route.map(t => sun(t.la, month).low)); if (s > -12) notes.push({ t: 'light', m: month }); }
   let best = null; out.forEach(d => d.slots.forEach(s => { const p = O.L.find(x => x.id == s.id), h = V.get(p).h, v = V.get(p).s + p.s + (h ? 20 : 0) - (p.k == 'e' ? h ? 14 : 99 : 0); // what they asked for comes first
     if (!best || v > best[0]) best = [v, s.id]; }));
-  const r = { ask: { want: wants.map(x => x.w), land: q.land, area: q.area && (reg || town) ? q.area : '', days, month, date, pace, not: (q.not || []).slice(0, 6), ...(stay.length ? { stay } : {}), ...(moves ? { moves } : {}) }, bases: B, days: out, P, more, ...facts(O), best: best?.[1] || '', notes, steps, found: wants.map(x => [x.w, x.hits]) };
+  const r = { ask: { want: wants.map(x => x.w), land: q.land, area: q.area && (reg || town) ? q.area : '', days, month, date, pace, not: (q.not || []).slice(0, 6), ...(stay.length ? { stay } : {}), ...(moves ? { moves } : {}), ...(skip.size ? { skip: [...skip] } : {}), ...(q.quiet ? { quiet: 1 } : {}) }, bases: B, days: out, P, more, ...facts(O), best: best?.[1] || '', notes, steps, found: wants.map(x => [x.w, x.hits]) };
   if (who && (who.k.length || who.o)) steps.push(`Weighed every stop for **${F.said(who)}**`);
   if (who?.food.length) steps.push(`Put places to eat that suit **${who.food.map(f => F.DIET[f]).join(' and ')}** first`);
   return Object.assign(r, aware(O, r, who, q.no, q.must));
@@ -240,7 +240,7 @@ const SEASON = { winter: 1, spring: 4, summer: 7, autumn: 10, fall: 10 };
 // Puts what someone just said on top of the trip they already have.
 function merge(ask, said) {
   const a = { want: [], land: '', area: '', days: 0, month: 0, date: '', pace: 2, not: [], ...ask }, moved = said.land && (said.land != a.land || (said.area || '') != a.area);
-  if (said.land) { a.land = said.land; a.area = said.area || ''; } if (moved) { delete a.stay; delete a.moves; }
+  if (said.land) { a.land = said.land; a.area = said.area || ''; } if (moved) { delete a.stay; delete a.moves; delete a.skip; delete a.quiet; }
   if (said.want) a.want = said.add || (ask?.land && !moved && !said.days && !said.month) ? [...new Set([...a.want, ...said.want])].slice(-5) : said.want;
   if (said.not) { a.not = [...new Set([...a.not, ...said.not])].slice(-6); a.want = a.want.filter(w => !said.not.some(n => norm(w).includes(n.replace(/s$/, '')))); }
   if (said.days) a.days = said.days; if (said.more) a.days = (a.days || 5) + said.more; a.days = clamp(a.days || 5, 1, 21);

@@ -73,6 +73,12 @@ Deno.serve(async (req) => {
       return say({ ok: true });
     }
 
+    if (b.do == "show") { // may this visitor hear another trip read by the paid voice? After that the browser's own voice reads it
+      if (await count("show", ip, 24) >= 12 || await count("show", null, 24) >= 150) return say({ ok: false });
+      await db.from("attempts").insert({ kind: "show", who: ip });
+      return say({ ok: true });
+    }
+
     if (b.do == "ran") { // how such a run went: what was asked, the steps, what came out and what it cost. Never who was travelling
       if (b.kind != "desk" && b.kind != "look") return say({ error: "ask" }, 400);
       const small = (v: unknown, n: number) => { const t = JSON.stringify(v ?? null); return t.length <= n ? v ?? null : { cut: t.slice(0, n) }; };
