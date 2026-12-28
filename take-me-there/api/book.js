@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
   const key = process.env.BROWSER_USE_API_KEY, oidc = req.headers['x-vercel-oidc-token'];
   if (req.method != 'POST') return out(200, { on: !!(key && oidc) });
   const b = req.body && typeof req.body == 'object' ? req.body : {}; if (!key || !oidc) return out(503, { error: 'off' });
-  const call = async (method, path, body) => { const r = await fetch(API + path, { method, headers: { 'X-Browser-Use-API-Key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(15000) }); if (!r.ok) { const e = Error('browser ' + r.status); e.status = r.status; throw e; } return r.status == 204 ? {} : r.json(); };
+  const call = async (method, path, body) => { const r = await fetch(API + path, { method, headers: { 'X-Browser-Use-API-Key': key, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(15000) }); if (!r.ok) { const e = Error(`browser ${method} ${r.status} ${(await r.text()).replace(/\S+@\S+/g, '(address)').slice(0, 240)}`); e.status = r.status; throw e; } return r.status == 204 ? {} : r.json(); };
   // A ticket ties a run to the person who started it. Without it nobody can watch, continue or stop someone else's booking.
   const seal = s => s + '.' + createHmac('sha256', key).update('book|' + s).digest('hex').slice(0, 40), unseal = t => { const [run, ses, sig] = String(t || '').split('.'); if (!UUID.test(run) || !UUID.test(ses) || !sig) return null; const want = seal(run + '.' + ses).split('.')[2]; return sig.length == want.length && timingSafeEqual(Buffer.from(sig), Buffer.from(want)) ? { run, ses } : null; };
   try {
