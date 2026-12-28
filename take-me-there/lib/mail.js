@@ -25,7 +25,8 @@ const SMART = [
 // Switches the desk on, once. What is already there is left alone, and labels someone else wrote are never replaced.
 let set = null, at = 0;
 const ready = () => { if (set && Date.now() - at < 6e5) return set; at = Date.now(); return set = (async () => {
-  const id = encodeURIComponent(await inbox()), o = { inbox: true, webhook: false, smart_labels: false, metrics: false, calendar: false }, why = (k, e) => console.error('mail:', k, hide(e.message));
+  const name = await inbox(), id = encodeURIComponent(name), o = { inbox: true, webhook: false, smart_labels: false, metrics: false, calendar: false }, why = (k, e) => console.error('mail:', k, hide(e.message));
+  console.log('mail: the desk is', name); // for the owner, in the server's own log
   await Promise.all([
     (async () => { const L = (await call('GET', `/inboxes/${id}/webhooks?limit=50`)).webhooks || [], have = L.find(w => w.url == HOOK || w.client_id == NAME); if (!have) await call('POST', `/inboxes/${id}/webhooks`, { url: HOOK, event_types: ['message.received'], client_id: NAME, description: 'Sorts new email into labels', headers: { 'X-Desk': word() } }); o.webhook = have ? have.enabled !== false : true; })().catch(e => why('webhook', e)),
     (async () => { const s = await call('GET', `/inboxes/${id}/smart-labels`); if (!s.smart_labels?.length) await call('PUT', `/inboxes/${id}/smart-labels`, { smart_labels: SMART }); o.smart_labels = true; })().catch(e => why('smart labels', e)),
