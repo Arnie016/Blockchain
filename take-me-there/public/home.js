@@ -1,8 +1,22 @@
 // The front page. One sentence starts a trip; everything below shows what the site checks before anyone leaves home.
 import { $, $$, esc, main, calm, go, toast, onLeave, many, EXPS, shot } from '/app.js';
 import { stipple } from '/stipple.js';
+import { crafts, HELLO } from '/crafts.js';
 import { ear } from '/voice.js';
 const TILES = [['sport', '#7A52FF', 'Boys playing football on a square in Egypt'], ['hotspring', '#FF7A1A', 'A snow monkey in a hot spring in Japan'], ['tea', '#FF4F92', 'Two tea pickers in Nuwara Eliya, Sri Lanka']];
+// The big picture. Ten real photographs, each redrawn in a craft from the place it was taken. A new one opens every day and on every visit.
+const ART = [
+  ['festivals', 'powder', 'Drawn in thrown powder, like Holi itself.', ['#170B22', '#8E2C6C', '#FFB37A'], [.62, .5]],
+  ['terraces', 'contour', 'Drawn in contour lines, like a map of the hill.', ['#5B2A16', '#8A4B2A', '#C98A5A', '#7FA36B', '#E3DDB4', '#FBF7EA', '#9CC7DE', '#2B1A12'], [.5, .5]],
+  ['safari', 'beads', 'Drawn in glass beads, like Maasai jewellery.', ['#15101A', '#FBF7EE', '#D7202B', '#F47B20', '#FFC629', '#1F55B5', '#178A4B', '#7CC7E8'], [.66, .5], [[.63, .42], [.7, .5]]],
+  ['blossom', 'wood', 'Cut in wood, like a Japanese print.', ['#1A1B35', '#27497F', '#7E9FB4', '#F2E5CC', '#EFAFA8', '#D8636C', '#5E7A4F', '#C99A4B'], [.6, .5]],
+  ['kayak', 'stitch', 'Sewn in running stitch, like a Bengali kantha quilt.', ['#C02637', '#1F3A6E', '#2F7A4D', '#E3A81C', '#1C1A20', '#DE6A86', '#2E8C93', '#F4EBDD'], [.62, .5], [[.68, .42], [.55, .68]]],
+  ['streetfood', 'words', `Written in hello, in ${HELLO.length} languages.`, ['#170B22'], [.5, .5], [[.6, .66], [.6, .74]]],
+  ['lighthouses', 'knit', 'Knitted, like a Norwegian sweater.', ['#14213D', '#284B7A', '#6F9CC0', '#C9DCE6', '#F5F0E6', '#B3262E', '#D9773B', '#2A2A33'], [.62, .5]],
+  ['ruins', 'weave', 'Woven, like cloth from the Andes.', ['#1A1210', '#B4163A', '#F0598B', '#F58A1F', '#F7C948', '#3C7A3E', '#24336E', '#F1E4CC'], [.6, .5]],
+  ['balloon', 'tile', 'Laid in star and cross tiles, like an old Anatolian palace.', ['#17348C', '#1FA3A8', '#C8352A', '#F7F5EE', '#7FA58A', '#0F1D4A', '#E0A63A', '#8FBFE0'], [.6, .5]],
+  ['rail', 'engrave', 'Engraved, like an old Swiss stamp.', ['#1E3F78', '#234A35', '#8E2430', '#F4ECDB'], [.6, .5], [[.6, .62], [.56, .74]]]];
+const today = () => { let n = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); try { const k = 'tmt-art', v = +localStorage[k] || 0; localStorage[k] = v + 1; n += v; } catch { } return n % ART.length; };
 // Six things the site looks into. Each example is a real answer it gave, with the page it came from.
 const CHECKS = [
   ['on', 'What is on that week', 'A feast can be the best day of a trip, or the day everything is shut.', 'rivercruise', 'Alappuzha’s big snake boat race likely falls on Saturday 14 August.', 'https://alappuzha.nic.in/en/nehru-trophy-boat-race/', 'alappuzha.nic.in'],
@@ -14,17 +28,18 @@ const CHECKS = [
 const TRY = ['Kerala, 7 days from 9 August, with my parents', 'Somewhere quiet in Japan in May', 'Peru for Inti Raymi, 10 days'];
 const BLOCK = ['#7A52FF', '#FF7A1A', '#FF4F92', '#12B5A0', '#3D5BD9'];
 const mic = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', cred = p => p ? `${esc(p.t || '')}${p.t ? '. ' : ''}Photo: ${p.credit}` : '';
+const hold = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M9 6v12M15 6v12"/><path class="off" d="M8 5.5v13l11-6.5z"/></svg>';
 const when = d => new Date(d + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 export async function home(live) {
-  const holi = shot('festivals', 1920), sky = shot('aurora', 1920);
+  const t0 = today(), art = ART.map((_, i) => ART[(t0 + i) % ART.length]).map(([id, kind, line, pal, focus, at]) => ({ id, kind, line, pal, focus, at, p: shot(id, 1920) })).map(a => ({ ...a, src: a.p.src })), sky = shot('aurora', 1920);
   main.innerHTML = `
-  <div class="lh"><div class="stp"><img src="${holi.src}" alt="" fetchpriority="high"></div>
+  <div class="lh"><div class="stp"><img src="${art[0].src}" alt="" fetchpriority="high"></div>
     <div class="lhi"><h1>Land like you’ve been there before</h1>
       <form class="lask"><label for="lq">Where, when and who with?</label><div><textarea id="lq" rows="1" maxlength="500" placeholder="${esc(innerWidth < 600 ? 'Kerala, 7 days' : TRY[0])}" enterkeyhint="go"></textarea><button type="button" class="mic" aria-label="Say it" aria-pressed="false">${mic}</button><button class="pill">Plan it</button></div></form>
       <p class="ltry">${TRY.slice(1).map(t => `<button type="button" data-try="${esc(t)}">${esc(t)}</button>`).join('')}</p></div>
     <div class="ltl">${TILES.map(([k, c, a]) => { const e = EXPS.find(e => e.id == k); return `<a href="/do/${k}" style="background:${c}" aria-label="${esc(e.n)}"><img src="/img/d-${k}.webp" alt="${esc(a)}"><img class="tr" src="/img/t-${k}.webp" alt="" loading="lazy"></a>`; }).join('')}</div>
-    <p class="lcr">${cred(holi)}</p></div>
+    <div class="lart"><p class="lcr"></p><button type="button" data-hold aria-pressed="false" aria-label="Stop changing the picture">${hold}</button><button type="button" data-next aria-label="Show the next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
 
   <section class="lchk" aria-labelledby="l1"><div class="lcard"><h2 id="l1" class="mono">Before you go, it checks</h2><ul>${CHECKS.map(([k, t, d, , ex, u, from], i) => `<li><button data-k="${i}" aria-expanded="${!i}">${esc(t)}</button><div><p>${esc(d)}</p></div></li>`).join('')}</ul><a class="pill" href="/plan">Try it on your trip</a></div>
     <div class="lpan"></div></section>
@@ -46,8 +61,10 @@ export async function home(live) {
   const E = ear({ el: () => $('.lask .mic'), box: () => $('#lq'), live, toast, done: t => t && send(t) }); $('.lask .mic').onclick = E.toggle; onLeave(E.stop);
   if (matchMedia('(pointer:fine)').matches) q.focus({ preventScroll: true });
 
-  /* the photograph as grain */
-  const stops = [stipple($('.lh .stp'), { pal: ['#170B22', '#8E2C6C', '#FFB37A'], at: innerWidth > innerHeight ? [.63, .5] : [.6, .7], focus: [.62, .5], r: innerWidth > innerHeight ? .36 : .34, still: calm })];
+  /* the big picture, changing craft while you look */
+  const tell = i => { const a = art[i]; $('.lart .lcr').innerHTML = `<b>${esc(a.line)}</b> ${cred(a.p)}`; }, wide = innerWidth > innerHeight; tell(0);
+  const show = crafts($('.lh .stp'), art, { at: wide ? [.63, .5] : [.62, .6], r: wide ? .34 : .32, still: calm, on: i => live() && tell(i) }), stops = [show.stop], hb = $('[data-hold]'); hb.setAttribute('aria-pressed', String(!!calm));
+  hb.onclick = () => { const p = show.pause(); hb.setAttribute('aria-pressed', String(p)); hb.setAttribute('aria-label', p ? 'Keep changing the picture' : 'Stop changing the picture'); }; $('[data-next]').onclick = show.next; if (calm) hb.setAttribute('aria-label', 'Keep changing the picture');
   const later = new IntersectionObserver(L => { if (L.some(x => x.isIntersecting)) { later.disconnect(); if (live()) stops.push(stipple($('.lfree .stp'), { pal: ['#0C1236', '#3B49C9', '#7CF2B4'], at: [.5, .16], focus: [.5, .4], r: .3, flat: 1, still: calm })); } }, { rootMargin: '300px' }); later.observe($('.lfree'));
   onLeave(() => { later.disconnect(); stops.forEach(f => f()); });
 

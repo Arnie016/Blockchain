@@ -1,0 +1,113 @@
+{
+ "slug": "kayaking-alleppey",
+ "query": "kayaking alleppey",
+ "place": "Alappuzha, Kerala, India",
+ "title": "Kayaking in Alleppey: prices, timings and safety",
+ "answer": "Yes, local operators offer guided sunrise, sunset and day kayak trips on the Alleppey backwaters. Listed prices run from ₹499 to ₹2,500 per person, with different lengths and inclusions, so confirm the current price and the meeting point before you go.",
+ "facts": [
+  {
+   "k": "Price",
+   "v": "Alleppey Kayaking Club lists sunrise or sunset trips at ₹499 per person, minimum five people, and a day trip at ₹1,499. The page is headed 2025.",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025",
+   "q": "Price: ₹499 per person"
+  },
+  {
+   "k": "Price",
+   "v": "Alleppey Shikara lists ₹1,000 for a 1.5 hour sunrise or sunset trip, ₹1,500 for half a day and ₹2,500 for a full day. Transport to the start is extra.",
+   "u": "https://alleppeyshikara.in/kayaking-alleppey-kerala/",
+   "q": "Price: ₹1000 per person."
+  },
+  {
+   "k": "Best time of day",
+   "v": "Alleppey Kayaking Club's sunrise trip runs 6 to 9 am and includes breakfast. Its sunset trip is 4:30 to 7 pm.",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025",
+   "q": "6:00 AM – 9:00 AM"
+  },
+  {
+   "k": "Routes",
+   "v": "Operators describe narrow canals and village backwaters. Alleppey Shikara's half day trip is 4 hours; ask which canals you will paddle.",
+   "u": "https://alleppeyshikara.in/kayaking-alleppey-kerala/",
+   "q": "Explore the narrow canals and serene backwaters of Alleppey."
+  },
+  {
+   "k": "Safety",
+   "v": "Kerala's safety guidelines say every participant must wear a life jacket while kayaking.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf",
+   "q": "AAP to ensure that all participants must wear lifejacket while doing the activity"
+  },
+  {
+   "k": "Safety",
+   "v": "The same guidelines require a rescue kayak or boat with a guide on stand-by the whole time kayaks are on the water.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf",
+   "q": "There should be a rescue kayak or boat with guide on stand-by throughout the duration"
+  },
+  {
+   "k": "Operators",
+   "v": "Kerala Tourism's accredited list for kayaking in Alappuzha showed one company, Amphitrite Subsea, with a Chengannur address. Ask other operators what registration they hold.",
+   "u": "https://www.keralatourism.org/adventure-tour-operators?a=kayaking-canoeing&d=alappuzha",
+   "q": "House no. VIII/144, Kurumpolil Sree Vilas, Chengannur Taluk"
+  }
+ ],
+ "steps": [
+  {
+   "v": "Choose sunrise, sunset or a longer day trip and compare what each price includes.",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025"
+  },
+  {
+   "v": "Message the operator for the meeting point, minimum group size and total price. Some trips need at least five people.",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025"
+  },
+  {
+   "v": "Ask about life jackets in your size and the rescue boat before paying.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf"
+  },
+  {
+   "v": "Arrange your own transport to the start unless the operator confirms pickup.",
+   "u": "https://alleppeyshikara.in/kayaking-alleppey-kerala/"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Turning up as a couple when the listed price needs five people. Ask for the price for your group size.",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025"
+  },
+  {
+   "v": "Comparing prices without checking length, meals and transport. These differ a lot.",
+   "u": "https://alleppeyshikara.in/kayaking-alleppey-kerala/"
+  },
+  {
+   "v": "Assuming the operator is accredited by Kerala Tourism. The official list for this district is very short.",
+   "u": "https://www.keralatourism.org/adventure-tour-operators?a=kayaking-canoeing&d=alappuzha"
+  }
+ ],
+ "ask": [
+  "What time and where does the trip start?",
+  "How long is spent paddling, and which canals are used?",
+  "Are life jackets provided in all sizes, including children's?",
+  "What is the minimum age and the child price?",
+  "Do you run in monsoon, and what is refunded if a trip is called off?",
+  "Are you registered or accredited, and is there a rescue boat?"
+ ],
+ "official": {
+  "n": "Kerala Tourism, accredited adventure tour operators",
+  "u": "https://www.keralatourism.org/adventure-tour-operators?a=kayaking-canoeing&d=alappuzha"
+ },
+ "people": [
+  {
+   "n": "Alleppey Kayaking Club",
+   "u": "https://www.kayakinginalleppey.com/kayaking-in-alleppey-price-2025",
+   "v": "Its site lists guided sunrise, sunset and day-out kayaking in Alleppey."
+  },
+  {
+   "n": "Alleppey Shikara",
+   "u": "https://alleppeyshikara.in/kayaking-alleppey-kerala/",
+   "v": "Its site lists half-day, sunrise, sunset and full-day kayak packages."
+  }
+ ],
+ "unknown": [
+  "Minimum age and child prices: not stated on the operator pages we opened.",
+  "Whether trips run in the monsoon.",
+  "Exact routes, villages and paddling distances.",
+  "Whether the listed prices are still current."
+ ]
+}

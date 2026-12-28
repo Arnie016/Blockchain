@@ -1,0 +1,111 @@
+{
+ "slug": "scuba-diving-netrani",
+ "query": "scuba diving netrani",
+ "place": "Netrani Island, off Murudeshwar, Karnataka, India",
+ "title": "Scuba diving at Netrani: season, price and permits",
+ "answer": "Yes, you can dive at Netrani by boat from Murudeshwar, outside the monsoon, roughly October or November to April or May. Expect about ₹3,500 to ₹4,500; some non-swimmers can do a supervised first dive, and you should book only with an operator that can show authorisation.",
+ "facts": [
+  {
+   "k": "Season",
+   "v": "Karnataka Tourism says November to May. Dive centres say October to May, and a 2024 news report gave October to April for approved operators.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/",
+   "q": "Plan your trip strictly outside the monsoon season (November to May)"
+  },
+  {
+   "k": "Price",
+   "v": "Karnataka Tourism says diving starts around ₹3,500 to ₹4,500 per person, depending on package and operator.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/",
+   "q": "Starts around ₹3,500 to ₹4,500 per person"
+  },
+  {
+   "k": "Price",
+   "v": "One operator, Scuba Murudeshwar, lists ₹3,499 with boat, gear, instructor and photos, to a maximum depth of about 12 metres.",
+   "u": "https://www.scubamurudeshwar.in/netrani-scuba-diving",
+   "q": "Netrani Island scuba diving costs ₹3,499 per person from Murudeshwar"
+  },
+  {
+   "k": "First-timers",
+   "v": "Scuba Murudeshwar says some non-swimmers can join a supervised try-dive, but acceptance is not automatic.",
+   "u": "https://www.scubamurudeshwar.in/netrani-scuba-diving",
+   "q": "Some non-swimmers can join a supervised recreational try-dive, but acceptance is not automatic."
+  },
+  {
+   "k": "Age and weight",
+   "v": "Karnataka Tourism gives a minimum age of 10. Scuba Murudeshwar covers ages 10 to 60 and up to 100 kg.",
+   "u": "https://www.scubamurudeshwar.in/netrani-scuba-diving",
+   "q": "The scuba package covers ages 10 to 60 and a weight of up to 100 kg."
+  },
+  {
+   "k": "How long",
+   "v": "The official page says the boat ride is about 1.5 hours, while Scuba Murudeshwar says 45 to 60 minutes each way. Keep most of the day free.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/",
+   "q": "Boat rides to Netrani Island depart from Murudeshwar and take around 1.5 hours"
+  },
+  {
+   "k": "Permits",
+   "v": "In December 2024 the district administration gave in-principle approval to six operators. Some earlier operators disputed the selection.",
+   "u": "https://www.deccanherald.com/india/karnataka/6-new-bidders-get-ok-for-netrani-scuba-diving-3298737",
+   "q": "has given an in-principle approval to six tender bidders to operate water sports at Netrani island"
+  },
+  {
+   "k": "Closures",
+   "v": "You cannot land on the island; it is a restricted naval area. The Navy also uses it for target practice.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/",
+   "q": "restricted naval area where public landing is strictly prohibited"
+  }
+ ],
+ "steps": [
+  {
+   "v": "Pick a date inside the season and keep a spare day in case the sea is rough.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/"
+  },
+  {
+   "v": "Ask the centre to show its current district authorisation for Netrani and its PADI or SSI registration.",
+   "u": "https://www.deccanherald.com/india/karnataka/6-new-bidders-get-ok-for-netrani-scuba-diving-3298737"
+  },
+  {
+   "v": "Declare your swimming ability, health conditions, age and weight before paying.",
+   "u": "https://www.scubamurudeshwar.in/netrani-scuba-diving"
+  },
+  {
+   "v": "Confirm the reporting point and time, pay only after written confirmation, and carry photo ID.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Assuming every seller runs its own authorised boat. Approval was limited to selected operators, so ask who actually takes you out.",
+   "u": "https://www.deccanherald.com/india/karnataka/6-new-bidders-get-ok-for-netrani-scuba-diving-3298737"
+  },
+  {
+   "v": "Comparing a snorkelling or boat-only price with a dive price. Check what is included.",
+   "u": "https://www.scubamurudeshwar.in/netrani-scuba-diving"
+  },
+  {
+   "v": "Planning a monsoon visit. Plan outside the monsoon season.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/"
+  },
+  {
+   "v": "Expecting to step onto the island. Public landing is prohibited.",
+   "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/"
+  }
+ ],
+ "ask": [
+  "Are you currently authorised to dive at Netrani, or whose boat will I be on?",
+  "Who is the instructor, and are they PADI or SSI certified?",
+  "Can a non-swimmer join, and what medical checks apply?",
+  "How long are the boat ride and the time underwater?",
+  "What is refunded if the sea is rough or the area is closed?"
+ ],
+ "official": {
+  "n": "Karnataka Tourism",
+  "u": "https://karnatakatourism.org/en/experiences/scuba-diving-at-netrani-island/"
+ },
+ "people": [],
+ "unknown": [
+  "Which operators are authorised today. We did not find an official list, so we name no operator here.",
+  "Whether final work orders followed the 2024 approvals.",
+  "Dates of current Navy exercises or other closures.",
+  "Exact opening and closing dates for 2026 to 2027."
+ ]
+}

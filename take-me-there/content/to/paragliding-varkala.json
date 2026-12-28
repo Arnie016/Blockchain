@@ -1,0 +1,109 @@
+{
+ "slug": "paragliding-varkala",
+ "query": "paragliding varkala",
+ "place": "Varkala, Kerala, India",
+ "title": "Paragliding in Varkala: price, season and safety",
+ "answer": "Operators advertise tandem flights at Varkala, best from October to March, at about ₹4,500. We could not confirm that any flight site has permission today, so ask to see the current permit; a 2023 accident happened on a flight that police said had none.",
+ "facts": [
+  {
+   "k": "Season",
+   "v": "Kerala Tourism gives October to March, with flights 7 to 10:30 am and 4 to 6 pm, and says you must book a slot in advance.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/varkala",
+   "q": "October to March sees calmer climatic conditions ideal for this adventure sport."
+  },
+  {
+   "k": "Price",
+   "v": "Kerala Tourism gives ₹3,500 to ₹5,500 a flight. CanFly Adventure lists ₹4,500 for 10 to 12 minutes, with photos and video extra.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/varkala",
+   "q": "You will have to ideally pay between INR 3,500–INR 5,500 per flight"
+  },
+  {
+   "k": "Age and weight",
+   "v": "Kerala Tourism says ages 12 to 60 and an advisable weight of 30 to 90 kg. Operators may differ.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/varkala",
+   "q": "Usually advisable weight limit is between 30-90 kg"
+  },
+  {
+   "k": "Paragliding or paramotor",
+   "v": "Paragliding here uses no engine. A paramotor is a powered flight: Fly Varkala's site sells that, ₹4,500 for 4 to 5 minutes, ages 8 to 65 and 30 to 100 kg.",
+   "u": "https://www.flyvarkala.com/",
+   "q": "Experience the ultimate adrenaline rush of motorized tandem paramotoring at 800 feet"
+  },
+  {
+   "k": "Operators",
+   "v": "Kerala Tourism's accredited list for paragliding in Thiruvananthapuram showed CanFly Adventure and Fly Varkala Adventure Sports. Accreditation alone does not show permission for a given day or site.",
+   "u": "https://www.keralatourism.org/adventure-tour-operators?a=paragliding&d=thiruvananthapuram",
+   "q": "FLY VARKALA ADVENTURE SPORTS PRIVATE LIMITED"
+  },
+  {
+   "k": "Safety",
+   "v": "In March 2023 a tourist and instructor were stuck on a high mast lamp pole at Papanasam beach and fell 25 feet onto a rescue net. The woman was unhurt and the trainer had a minor hand injury.",
+   "u": "https://www.onmanorama.com/news/kerala/2023/03/08/varakala-paragliding-accident-three-in-custody.html",
+   "q": "finally let go of the pole and fell from a height of 25 feet but landed safely"
+  },
+  {
+   "k": "Permits",
+   "v": "Police found that flight had no required permission. Three people, including the trainer, were taken into custody and charged with criminal negligence.",
+   "u": "https://www.onmanorama.com/news/kerala/2023/03/08/varakala-paragliding-accident-three-in-custody.html",
+   "q": "The police have found that the adventure sport was held in Papanasam without the required permission."
+  },
+  {
+   "k": "Pilot licence",
+   "v": "Kerala's 2019 safety guidelines require tandem pilots to have at least 200 hours of solo flying and Paragliding Association of India certification.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf",
+   "q": "Should have achieved at least 200 hours of solo flying"
+  }
+ ],
+ "steps": [
+  {
+   "v": "Check the accredited list and pick an operator on it.",
+   "u": "https://www.keralatourism.org/adventure-tour-operators?a=paragliding&d=thiruvananthapuram"
+  },
+  {
+   "v": "Ask whether the flight is paragliding or paramotoring, where it takes off and what permits it holds today.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paramotoring/varkala"
+  },
+  {
+   "v": "Book a morning or late afternoon slot between October and March, with a spare day for wind.",
+   "u": "https://www.keralatourism.org/adventure-tourism/paragliding/varkala"
+  },
+  {
+   "v": "Give your true age and weight and any health condition. The state guidelines advise heart and spine patients and pregnant people not to fly.",
+   "u": "https://www.keralaadventure.org/online-registration/uploads/accreditation-adventire-tourism-guidelines.pdf"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Booking a paramotor ride thinking it is paragliding. Ask if there is an engine.",
+   "u": "https://www.flyvarkala.com/"
+  },
+  {
+   "v": "Treating a booking fee as refundable. CanFly says its ₹10 fee is not returned even if weather stops the flight; ask each operator about refunds.",
+   "u": "https://canflyadventure.com/"
+  },
+  {
+   "v": "Flying with a seller who cannot show permission. The 2023 flight had none.",
+   "u": "https://www.onmanorama.com/news/kerala/2023/03/08/varakala-paragliding-accident-three-in-custody.html"
+  }
+ ],
+ "ask": [
+  "Is this paragliding or a motor-powered paramotor flight?",
+  "Can I see your current permit for this take-off site and date?",
+  "How many hours has my pilot flown, and are they tandem certified?",
+  "Is there a reserve parachute and helmet, and is the flight insured?",
+  "What are your age and weight limits, and what is refunded if wind stops flying?"
+ ],
+ "official": {
+  "n": "Kerala Tourism, adventure tourism",
+  "u": "https://www.keralatourism.org/adventure-tourism/paragliding/varkala"
+ },
+ "people": [],
+ "unknown": [
+  "Present legal status: we could not confirm that flying is currently permitted at any Varkala site.",
+  "Outcome of the 2023 police case, and any rule changes after it.",
+  "Whether the company in the 2023 accident still operates.",
+  "Whether flights are running this week.",
+  "The dates and validity of each accreditation.",
+  "We name no operator here, because we could not confirm that flying is permitted today."
+ ]
+}

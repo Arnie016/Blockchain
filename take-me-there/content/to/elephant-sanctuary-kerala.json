@@ -1,0 +1,101 @@
+{
+ "slug": "elephant-sanctuary-kerala",
+ "query": "elephant sanctuary kerala",
+ "place": "Kerala, India",
+ "title": "Elephant sanctuary in Kerala: how to choose",
+ "answer": "Kerala has government elephant centres at Kottur, near Thiruvananthapuram, and Kodanad, in Ernakulam district. They are not necessarily hands-off: Kerala Tourism pages mention a safari at Kottur and feeding and bathing at Kodanad, so ask before you go.",
+ "facts": [
+  {
+   "k": "Government centre",
+   "v": "Kottur's rehabilitation centre at Kappukad keeps old and young elephants. Kerala Tourism also lists a 20 minute elephant safari there, 11 am to 5 pm, at Rs.100 per person; check whether it still runs.",
+   "u": "https://www.keralatourism.org/destination/kottur-kattakkada/421/",
+   "q": "A twenty minute elephant safari can be availed between 11:00 A.M. and 05:00 P.M.."
+  },
+  {
+   "k": "Government centre",
+   "v": "Kerala Tourism calls Kodanad, now at Abhayaranyam in Kaprikkad, mainly a rescue and rehabilitation centre. It began in 1950 to train captured elephants for work.",
+   "u": "https://www.keralatourism.org/destination/kodanad-ernakulam/123/",
+   "q": "Today, Kodanad is primarily a rescue and rehabilitation center"
+  },
+  {
+   "k": "Touching and bathing",
+   "v": "The same Kerala Tourism page says visitors can feed elephants and join bathing at Kodanad. The page was last updated in 2024, so confirm what is allowed now.",
+   "u": "https://www.keralatourism.org/destination/kodanad-ernakulam/123/",
+   "q": "Visitors can interact with the elephants, feed them, and even participate in the bathing process"
+  },
+  {
+   "k": "Animal welfare",
+   "v": "World Animal Protection says bathing and selfies cause as much suffering as riding.",
+   "u": "https://www.worldanimalprotection.org/latest/news/tourists-choosing-elephant-bathing-over-elephant-riding-unaware-cruelty-involved/",
+   "q": "choosing ‘softer’ interactions such as bathing and selfies – but these cause just as much suffering."
+  },
+  {
+   "k": "Animal welfare",
+   "v": "The group also warns that places offering close contact may call themselves sanctuaries or rescue centres. It says bathing puts tourists at risk too.",
+   "u": "https://www.worldanimalprotection.org/latest/news/tourists-choosing-elephant-bathing-over-elephant-riding-unaware-cruelty-involved/",
+   "q": "Venues offering these experiences are also falsely masquerading themselves as 'sanctuaries', 'rescue centres' and as 'ethical'"
+  },
+  {
+   "k": "Private rides",
+   "v": "Elephant Junction in Thekkady, a private business, sells rides, feeding and bathing, from ₹700 per person for a 10 to 15 minute ride. It describes its elephants as rescues.",
+   "u": "https://elephantjunction.in/",
+   "q": "Experience a peaceful ride through the spice-scented forest trails, enjoy with them bathing and showering."
+  },
+  {
+   "k": "Private rides",
+   "v": "Elephant Camp in Thekkady, also private, lists a 10 minute ride at ₹700 per person and a trunk shower at ₹1,000.",
+   "u": "https://elephantcamp.in/",
+   "q": "A majestic ride through lush plantations that feel like a wild forest escape."
+  }
+ ],
+ "steps": [
+  {
+   "v": "Decide first what you will not do, such as riding, bathing or touching. To see elephants without contact, look for them in the wild on a forest or park visit.",
+   "u": null
+  },
+  {
+   "v": "For Kottur, call the Forest Department ecotourism numbers shown on its page, 8547602960 or 8547602969, and ask what the elephant centre allows today.",
+   "u": "https://ecotourism.forest.kerala.gov.in/propertydetail/151"
+  },
+  {
+   "v": "For Kodanad, confirm opening days, hours, fees and whether bathing or feeding happens before you travel.",
+   "u": "https://www.keralatourism.org/destination/kodanad-ernakulam/123/"
+  },
+  {
+   "v": "Do not choose a place by the word sanctuary. Ask the questions below.",
+   "u": "https://www.worldanimalprotection.org/latest/news/tourists-choosing-elephant-bathing-over-elephant-riding-unaware-cruelty-involved/"
+  }
+ ],
+ "wrong": [
+  {
+   "v": "Assuming a government or rehabilitation centre means no rides or bathing. Kerala Tourism's own pages mention both kinds of contact.",
+   "u": "https://www.keralatourism.org/destination/kodanad-ernakulam/123/"
+  },
+  {
+   "v": "Assuming bathing is the gentle choice. World Animal Protection says it is not, and that it can be dangerous for visitors.",
+   "u": "https://www.worldanimalprotection.org/latest/news/tourists-choosing-elephant-bathing-over-elephant-riding-unaware-cruelty-involved/"
+  },
+  {
+   "v": "Relying on fees and timings from old web pages. Confirm them with the centre.",
+   "u": "https://www.keralatourism.org/destination/kottur-kattakkada/421/"
+  }
+ ],
+ "ask": [
+  "Is this run by the Forest Department or a private business?",
+  "Do visitors ride, bathe, feed or touch the elephants?",
+  "Are the elephants chained, and for how long each day?",
+  "Where did the elephants come from, and is there a vet on site?",
+  "What are today's opening days, hours and fees?"
+ ],
+ "official": {
+  "n": "Kerala Forest Department Ecotourism",
+  "u": "https://ecotourism.forest.kerala.gov.in/"
+ },
+ "people": [],
+ "unknown": [
+  "Whether the Kottur safari and Kodanad bathing are offered now.",
+  "Current entry fees, hours and closed days for the elephant centres. The forest page we opened shows a boating fee, not an elephant centre fee.",
+  "Living conditions, chaining hours and licence status at any centre or private camp. We did not inspect or verify them.",
+  "We list no businesses under people because none we opened is a no-contact sanctuary."
+ ]
+}
