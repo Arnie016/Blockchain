@@ -23,5 +23,7 @@ module.exports = async (req, res) => {
   const u = r.usage || {}, P = PRICE[MODEL] || PRICE['claude-opus-5-6'], usd = ((u.in || 0) * P[0] + (u.out || 0) * P[1] + (u.read || 0) * P[2] + (u.write || 0) * P[3]) / 1e6;
   // The record: the task, every step and the outcome, with the number of people and never who they are.
   const run = await post({ do: 'ran', kind: 'look', sid: b.sid, model: MODEL, about: { land, id, site: p.u, date, people: n }, result: { ok: r.ok, why: r.why, err: r.err, answer: r.answer, url: r.url, steps: r.log }, usage: u, usd, ms: Date.now() - t0 });
-  emit(r.ok ? { t: 'answer', v: r.answer, u: r.url, id: run?.id } : { t: 'none', why: r.why, v: WHY[r.why] || WHY.lost }); emit({ t: 'end', ms: Date.now() - t0 }); res.end();
+  // The spoken answer is signed so the paid voice will read it, and nothing else.
+  const say = String(r.answer?.say || '').trim(), lang = /^[a-z]{2}(-[A-Z]{2})?$/.test(b.lang || '') ? b.lang : 'en-US', k = process.env.DEEPGRAM_API_KEY && say && say.length <= 500 ? require('crypto').createHmac('sha256', process.env.DEEPGRAM_API_KEY).update('say|' + lang + '|' + say).digest('hex').slice(0, 32) : undefined;
+  if (r.answer) r.answer.say = say; emit(r.ok ? { t: 'answer', v: r.answer, k, u: r.url, id: run?.id } : { t: 'none', why: r.why, v: WHY[r.why] || WHY.lost }); emit({ t: 'end', ms: Date.now() - t0 }); res.end();
 };

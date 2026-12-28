@@ -3,26 +3,37 @@
 // step (api/look.js). The other one fills in the form and stops before paying; then the same browser is theirs (api/book.js).
 import { did } from '/count.js';
 import { $, $$, esc, toast } from '/app.js';
+import { V, say, hush, silent, ear } from '/voice.js';
+import { which, yes, no } from '/hands.js';
 const post = o => fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } }, long = d => new Date(d + 'T12:00Z').toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const me = { get: () => { try { return JSON.parse(sessionStorage.tmtme || '{}'); } catch { return {}; } }, set: o => { try { sessionStorage.tmtme = JSON.stringify(o); } catch { } } }; // name and email: this tab only, gone when it closes
 // What the agent reports as it goes, in words. Anything it does not recognise is counted as ordinary work.
 const SAY = [[/browser\.(ready|reattached)/, 'Opened a browser'], [/browser\.released/, 'Closed the browser'], [/tool|action|step/, 'Worked on the page'], [/model|llm|message|reason/, 'Read the page and decided what to do'], [/fail|error/, 'Hit a problem and is trying another way']];
 
-export async function book({ X, P, save, done, setDate }) {
+export async function book({ X, P, save, done, setDate, asked = '' }) {
   const d = document.createElement('dialog'); d.className = 'bk'; d.setAttribute('aria-label', 'Check and book'); document.body.append(d);
   let on = false, eyes = false, timer = 0, run = null, over = false, quit = null; await Promise.all([fetch('/api/book').then(r => r.json()).then(o => { on = o.on; }).catch(() => { }), fetch('/api/look').then(r => r.json()).then(o => { eyes = o.on; }).catch(() => { })]);
+  // Hands-free: say which stop, hear what will happen, say yes. A run never starts on anything but a clear yes or a press.
+  let talk = false, hear = null; const was = V.idle, tell = (v, next, k) => { if (!talk) return; hush(); hear = next || null; say({ v, k }); };
+  const E = ear({ el: () => $('[data-talk]', d), box: () => $('.heard', d), live: () => !over, toast, done: t => { const h = $('.heard', d); if (h) h.value = t; hear?.(t); } });
+  V.idle = () => { if (talk && hear && !over && !E.on && document.visibilityState == 'visible') E.start(); };
+  const quiet = () => { talk = false; hear = null; hush(); E.stop(); };
+  const pick = t => { if (no(t)) { quiet(); return toast('Stopped listening'); } const L = list().filter(x => x.p.u), i = which(t, L.map(x => x.p.n)); if (i < 0) return tell('I did not find that on your trip. Say the name of a stop.', pick); if (!L[i].date) return tell('First choose the day your trip starts, on the screen.'); if (!eyes) return tell('The agent is not available right now.'); agree(L[i]); };
+  const mic = () => eyes ? `<div class="talk"><button type="button" class="btn alt" data-talk aria-pressed="false">Say it instead</button><input class="heard" readonly aria-label="What you said" placeholder="Try: check the first museum"></div>` : '';
+  d.addEventListener('click', e => { if (!e.target.closest('[data-talk]')) return; e.stopImmediatePropagation(); if (E.on || !silent()) return quiet(); talk = true; if (!hear) hear = pick; E.start(); }, true);
   const shut = async () => { clearTimeout(timer); if (run && !run.closed) { run.closed = true; post({ do: 'stop', ticket: run.ticket }).catch(() => { }); } };
-  d.addEventListener('close', () => { over = true; quit?.abort(); shut(); d.remove(); done(); });
+  d.addEventListener('close', () => { over = true; quiet(); V.idle = was; quit?.abort(); shut(); d.remove(); done(); });
   addEventListener('pagehide', () => { if (run && !run.closed) navigator.sendBeacon?.('/api/book', new Blob([JSON.stringify({ do: 'stop', ticket: run.ticket })], { type: 'application/json' })); }, { once: true });
   const list = () => X.plan.days.flatMap((x, i) => x.slots.map(s => ({ p: P(s.id), w: s.w, d: i, date: x.date }))).filter(x => x.p.u || x.p.e || x.p.f);
   const letter = x => { const m = me.get(), t = `Hello,\n\nDo you have room for ${X.people} ${X.people == 1 ? 'person' : 'people'}${x.date ? ` on ${long(x.date)}` : ''}${x.w ? `, ${x.w.toLowerCase()}` : ''}? Please tell me the price, the times and how to reserve.\n\nThank you${m.name ? '\n' + m.name : ''}`; return `mailto:${encodeURIComponent(x.p.e).replace(/%40/g, '@')}?subject=${encodeURIComponent('Do you have room' + (x.date ? ' on ' + long(x.date) : '') + '?')}&body=${encodeURIComponent(t)}`; };
   const top = (h, s) => `<header><div><h2>${h}</h2>${s ? `<p class="soft">${s}</p>` : ''}</div><button class="x" data-x aria-label="Close">×</button></header>`;
 
   function first() {
+    hear = pick;
     const t = X.plan, L = list(), days = [...new Set(L.map(x => x.d))];
     d.innerHTML = top('Check and book', on ? 'Pick a stop. The agent opens their own website, looks for your date and fills in the form. You approve before it starts, and you pay yourself.' : eyes ? 'Pick a stop. An agent opens their own website, reads what it says about your day and shows you every step. You book with them yourself, and no fee is added.' : 'Each stop opens the business itself. Nobody sits in between and no fee is added.')
-      + `<div class="bkb">${t.ask.date ? '' : `<label class="need">Which day does the trip start? <input type="date" data-day min="${new Date().toISOString().slice(0, 10)}"></label>`}
+      + `<div class="bkb">${mic()}${t.ask.date ? '' : `<label class="need">Which day does the trip start? <input type="date" data-day min="${new Date().toISOString().slice(0, 10)}"></label>`}
       ${days.map(i => `<section><h3>Day ${i + 1}${L.find(x => x.d == i).date ? ', ' + long(L.find(x => x.d == i).date) : ''}</h3><ul>${L.map((x, n) => x.d != i ? '' : `<li><div><b>${esc(x.p.n)}</b><small>${esc([x.w, x.p.r].filter(Boolean).join(', ')).slice(0, 110)}</small>${X.book[x.p.id] ? `<small class="got">${esc(X.book[x.p.id])}</small>` : ''}</div><span class="acts">${eyes && x.p.u ? `<button class="btn" data-see="${n}"${x.date ? '' : ' disabled'}>Check their site for me</button>` : ''}${on && x.p.u ? `<button class="btn alt" data-go="${n}"${x.date ? '' : ' disabled'}>Fill in their form</button>` : ''}${x.p.u ? `<a class="btn${on || eyes ? ' alt' : ''}" href="${esc(x.p.u)}" target="_blank" rel="noopener">Open their site</a>` : ''}${x.p.e ? `<a class="btn alt" href="${esc(letter(x))}">Write to them</a>` : ''}${x.p.f ? `<a class="link" href="tel:${esc(String(x.p.f).replace(/[^\d+]/g, ''))}">${esc(x.p.f)}</a>` : ''}</span></li>`).join('')}</ul></section>`).join('') || '<p>None of these stops lists a website, email or phone. Open one to search for it.</p>'}
       <p class="soft">Contact details were written down by travellers and can be out of date. Check that a site belongs to the business before you type anything into it.</p></div>`;
     d.onchange = e => { if ('day' in e.target.dataset && e.target.value) { setDate(e.target.value); first(); } };
@@ -32,18 +43,20 @@ export async function book({ X, P, save, done, setDate }) {
   // Our own agent. It only looks, so it needs no name and no email.
   function agree(x) {
     const h = host(x.p.u); d.classList.remove('wide');
-    d.innerHTML = top('Check their site', esc(x.p.n)) + `<div class="bkb"><div class="deal"><p>An agent <b>will</b> open <b>${esc(h)}</b> and look for opening hours, prices and room for <b>${X.people} ${X.people == 1 ? 'person' : 'people'}</b> on <b>${esc(long(x.date))}</b>. It may press buttons and pick your date to see what is free.</p><p>It <b>will not</b> type your name, email or phone, reserve, sign in or pay. It cannot: those buttons and fields are locked for it.</p></div><p class="soft">It takes about half a minute and you see each page it opens. An AI reads the pages and can be wrong, so it shows the words it relies on. You can do this five times a day.</p><div class="acts"><button class="btn" data-start>Start</button><button class="link" data-back>Go back</button></div></div>`;
+    d.innerHTML = top('Check their site', esc(x.p.n)) + `<div class="bkb"><div class="deal"><p>An agent <b>will</b> open <b>${esc(h)}</b> and look for opening hours, prices and room for <b>${X.people} ${X.people == 1 ? 'person' : 'people'}</b> on <b>${esc(long(x.date))}</b>. It may press buttons and pick your date to see what is free.</p><p>It <b>will not</b> type your name, email or phone, reserve, sign in or pay. It cannot: those buttons and fields are locked for it.</p></div><p class="soft">It takes about half a minute and you see each page it opens. An AI reads the pages and can be wrong, so it shows the words it relies on. You can do this five times a day.</p><div class="acts"><button class="btn" data-start>Start</button><button class="link" data-back>Go back</button></div>${mic()}</div>`;
+    const go = t => no(t) ? (first(), tell('All right, I did not start. Which stop shall I check?', pick)) : yes(t) ? see(x) : tell('Say yes to start, or no to go back.', go);
+    hear = go; tell(`I will open the website of ${x.p.n} and look for ${long(x.date)}, for ${X.people} ${X.people == 1 ? 'person' : 'people'}. I only look, and I book nothing. Shall I start?`, go);
     d.onchange = null; d.onclick = e => { const b = e.target.closest('[data-x],[data-back],[data-start]'); if (!b) return; 'x' in b.dataset ? d.close() : 'back' in b.dataset ? first() : see(x); };
   }
   const ROOM = { yes: 'There was room', no: 'No room that day', not_shown: 'Room is not shown online' }, OPEN = { yes: 'Open that day', no: 'Closed that day', unclear: 'The site does not say if it is open' };
   async function see(x) {
-    d.classList.add('wide'); quit = new AbortController();
+    d.classList.add('wide'); quit = new AbortController(); hear = null; E.stop(); tell('Opening their website now.');
     d.innerHTML = top(esc(x.p.n), `${esc(host(x.p.u))}, ${esc(long(x.date))}, ${X.people} ${X.people == 1 ? 'person' : 'people'}`) + `<div class="bkl"><div class="bks"><p class="now" role="status">Starting</p><ol></ol><div class="ans"></div><div class="acts"><button class="btn alt" data-back>Stop</button></div></div><div class="bkv shots"><div class="bw"><p><span>${esc(host(x.p.u))}</span></p><div class="skel">Their page appears here</div></div></div></div>`;
     const ol = $('.bks ol', d), now = $('.now', d), acts = $('.bks .acts', d); let got = null, id = '';
     d.onclick = async e => { const b = e.target.closest('[data-x],[data-back],[data-again],[data-vote]'); if (!b) return; const h = b.dataset; if ('x' in h) return d.close(); if (h.vote) { b.closest('.vote').innerHTML = 'Thank you. That is how it gets better.'; return void fetch('/api/look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ do: 'verdict', id, v: h.vote }) }).catch(() => { }); } quit?.abort(); 'again' in h ? see(x) : (d.classList.remove('wide'), first()); };
-    const fail = (v, again) => { now.textContent = v; acts.innerHTML = `<a class="btn" href="${esc(x.p.u)}" target="_blank" rel="noopener">Open their site</a>${again ? '<button class="btn alt" data-again>Try again</button>' : ''}<button class="link" data-back>Back to the list</button>`; };
+    const fail = (v, again) => { tell(v + ' Which other stop shall I check?', pick); now.textContent = v; acts.innerHTML = `<a class="btn" href="${esc(x.p.u)}" target="_blank" rel="noopener">Open their site</a>${again ? '<button class="btn alt" data-again>Try again</button>' : ''}<button class="link" data-back>Back to the list</button>`; };
     try {
-      did('site_checked', X.plan.ask.land); const r = await fetch('/api/look', { method: 'POST', signal: quit.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, c: X.plan.ask.land, id: x.p.id, date: x.date, people: X.people, family: X.fam }) });
+      did('site_checked', X.plan.ask.land); const r = await fetch('/api/look', { method: 'POST', signal: quit.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: X.sid, lang: V.lang, c: X.plan.ask.land, id: x.p.id, date: x.date, people: X.people, family: X.fam }) });
       if (!r.ok) return fail({ 429: 'You have used today’s five checks. Open their site yourself, or come back tomorrow.', 400: 'The agent needs a day from today on, and a website that is in the guide.', 503: 'The agent is not available right now.' }[r.status] || 'The agent did not start.', r.status >= 500);
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
       for (; ;) { const { value, done: end } = await rd.read(); if (end) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); let o; try { o = JSON.parse(l); } catch { continue; }
@@ -53,9 +66,10 @@ export async function book({ X, P, save, done, setDate }) {
     } catch (e) { if (e.name == 'AbortError') return; return fail('The connection was lost.', true); }
     if (got === 0 || over) return; if (!got) return fail('The agent did not finish.', true); if (now.dataset.v) ol.insertAdjacentHTML('beforeend', `<li>${esc(now.dataset.v)}</li>`);
     const a = got.v, q = k => { const f = (a.proof || []).find(y => y.of == k); return f ? `<q>${esc(f.quote)}</q>` : ''; }, head = a.open == 'no' ? OPEN.no : a.room == 'yes' || a.room == 'no' ? ROOM[a.room] : OPEN[a.open] || OPEN.unclear;
-    now.textContent = head; $('.bks', d).classList.add('done');
-    $('.ans', d).innerHTML = `${a.say ? `<p>${esc(a.say)}</p>` : ''}<dl class="seen">${[['open', 'That day', OPEN[a.open]], ['hours', 'Hours', a.hours], ['price', 'Price', a.price], ['room', 'Room', ROOM[a.room]], ['reserve', 'How to reserve', a.reserve], ['watch', 'Watch out', a.watch]].filter(r => r[2]).map(([k, t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}${q(k)}</dd></div>`).join('')}</dl>${id ? '<p class="vote">Was this right? <button data-vote="right">Yes</button><button data-vote="wrong">No</button></p>' : ''}`;
-    acts.innerHTML = `<a class="btn" href="${esc(/^https?:/.test(got.u || '') ? got.u : x.p.u)}" target="_blank" rel="noopener">Open this page</a><button class="btn alt" data-back>Check another stop</button>`;
+    now.textContent = head; $('.bks', d).classList.add('done'); const words = a.say || [head, a.hours && 'Hours: ' + a.hours, a.price && 'Price: ' + a.price].filter(Boolean).join('. ') + '.';
+    if (talk) { hush(); say({ v: words, k: a.say ? got.k : undefined }); say({ v: 'Say the name of another stop, or say stop.' }); hear = pick; }
+    $('.ans', d).innerHTML = `<p>${esc(words)}</p><dl class="seen">${[['open', 'That day', OPEN[a.open]], ['hours', 'Hours', a.hours], ['price', 'Price', a.price], ['room', 'Room', ROOM[a.room]], ['reserve', 'How to reserve', a.reserve], ['watch', 'Watch out', a.watch]].filter(r => r[2]).map(([k, t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}${q(k)}</dd></div>`).join('')}</dl>${id ? '<p class="vote">Was this right? <button data-vote="right">Yes</button><button data-vote="wrong">No</button></p>' : ''}`;
+    acts.innerHTML = `<a class="btn" href="${esc(/^https?:/.test(got.u || '') ? got.u : x.p.u)}" target="_blank" rel="noopener">Open this page</a><button class="btn alt" data-back>Check another stop</button>${mic()}`;
     X.book[x.p.id] = `Checked ${new Date().toLocaleDateString('en', { day: 'numeric', month: 'short' })}: ${head.toLowerCase()}${a.price ? ', ' + String(a.price).slice(0, 40) : ''}`; save();
   }
 
@@ -98,5 +112,5 @@ export async function book({ X, P, save, done, setDate }) {
     };
     look();
   }
-  first(); d.showModal();
+  first(); d.showModal(); if (asked) { talk = true; pick(asked); }
 }

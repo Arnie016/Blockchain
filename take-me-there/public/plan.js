@@ -1,5 +1,6 @@
 // The planner. Left: the agent, with the steps it really took. Middle: the map. Right: the trip, which you can take apart with your hands.
 import { did } from '/count.js';
+import { command } from '/hands.js';
 import { $, $$, esc, main, pic, onLeave, toast, go, km, place, plan as kept, calm, many, landPhoto, airports, airportField, nearAir, gflights, advice, toggleTrip, day as dayName, plus, pack, unpack, asked, bundle } from '/app.js';
 import { LANGS, V, mem, uuid, who, say, hush, silent, ear } from '/voice.js';
 import { makeMap } from '/map.js';
@@ -234,8 +235,10 @@ export async function planner(live) {
   const show = k => { tab = k; root.dataset.tab = k; $$('.ptabs button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.tab == k)); if (b.dataset.tab == k) b.classList.remove('new'); }); map?.size(); if (X.plan) drawMap(); };
   const look = d => { day = day == d ? null : d; open = null; drawTrip(); drawMap(); };
 
+  const hands = async (asked = '') => (await import('/book.js')).book({ X, P, save, asked, done: () => { save(); drawTrip(); }, setDate: v => { X.plan.ask.date = v; dated(); save(); drawTrip(); } });
   async function ask(text, voice) {
-    text = String(text).trim().slice(0, 600); if (!text || busy) return; hush(); E.stop(); busy = true; choose = null; if (voice) V.aloud = true;
+    text = String(text).trim().slice(0, 600); if (!text || busy) return;
+    if (X.plan && !$('dialog[open]') && command(text, X.plan.days.flatMap(d => d.slots.map(s => P(s.id))).filter(p => p?.u).map(p => p.n))) { E.stop(); hush(); $('#pq').value = ''; return hands(text); } // "check the Louvre for me" goes to the agent that opens websites hush(); E.stop(); busy = true; choose = null; if (voice) V.aloud = true;
     const t = { q: text, steps: [], says: [], places: [], ops: [], via: '' }; X.turns.forEach(x => x.open = false); X.turns.push(t); const i = X.turns.length - 1; if (innerWidth <= 960) show('ask'); drawAsk(true); $('#pq').value = '';
     // Steps are shown one after another so they can be read. Nothing is invented and nothing waits for them.
     let last = 0, line = Promise.resolve(); const later = (f, slow) => { line = line.then(async () => { const w = slow && !calm ? 150 - (performance.now() - last) : 0; if (w > 0) await new Promise(r => setTimeout(r, w)); last = performance.now(); if (live()) f(); }).catch(e => console.error(e)); };
@@ -306,7 +309,7 @@ export async function planner(live) {
     if ('play' in h) { hush(); E.stop(); const { play } = await import('/play.js'); return play(bundle(X.plan), { at: h.play || null, have: P, who: X.fam }); }
     if ('ways' in h) return (await import('/ways.js')).ways({ ask: X.plan.ask, must: X.keep, no: X.no, family: X.fam, pick: w => { X.keep = X.keep.filter(id => where(id) == null || w.id != 'quiet'); rebuild(w.ask).then(() => toast(`${w.name}: ${w.towns.join(', ')}. Undo brings the old one back.`)); } });
     if ('ck' in h) return check(X, P, save); if ('ckcopy' in h) return copyFound(X); if ('inscopy' in h) return copyCover(X.plan, P, X.fam);
-    if ('book' in h) return (await import('/book.js')).book({ X, P, save, done: () => { save(); drawTrip(); }, setDate: v => { X.plan.ask.date = v; dated(); save(); drawTrip(); } });
+    if ('book' in h) return hands();
   });
   const hit = p => place(p, X.plan && p.c == X.plan.ask.land ? { on: () => !!where(p.n + '|' + p.p), flip: () => where(p.n + '|' + p.p) ? drop(p.n + '|' + p.p) : add(p), add: 'Add to this trip', off: 'Take it off this trip' } : null);
   root.addEventListener('pointerover', e => { if (e.pointerType != 'mouse') return; const el = e.target.closest('.sp, .nm[data-id]'); map?.hot(el ? pinned(P(el.dataset.id) || {}) : null); });
