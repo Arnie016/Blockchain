@@ -206,6 +206,7 @@ module.exports = async (req, res) => {
           if (r.stop_reason == 'refusal') { if (!said && !buf.trim()) feed(DECLINE); break; }
           const cut = r.content.findLastIndex(x => x.type == 'fallback'), calls = r.content.filter((x, j) => x.type == 'tool_use' && j > cut);
           if (r.stop_reason != 'tool_use' || !calls.length) break;
+          if (buf.trim()) feed(' '); // what it says before it looks something up is a sentence of its own
           m.push({ role: 'assistant', content: r.content.filter((x, j) => j >= cut || !['thinking', 'redacted_thinking', 'tool_use'].includes(x.type)) });
           const out = []; for (const c of calls) out.push({ type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(await run(c.name, c.input && typeof c.input == 'object' ? c.input : {})) });
           m.push({ role: 'user', content: out });
