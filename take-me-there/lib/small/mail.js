@@ -10,6 +10,6 @@ module.exports = async (req, res) => {
   try {
     const path = `/inboxes/${encodeURIComponent(await M.inbox())}/messages/${encodeURIComponent(id)}`, m = await M.call('GET', path);
     if ((m.labels || []).includes('sorted')) return out(200, { ok: true, again: true });
-    const add_labels = T.mail(m); await M.call('PATCH', path, { add_labels }); console.log('mail: sorted', add_labels.join(' ')); return out(200, { ok: true });
+    const add_labels = T.mail(m); await M.call('PATCH', path, { add_labels }); M.seen(); console.log('mail: sorted', add_labels.join(' ')); return out(200, { ok: true });
   } catch (e) { console.error('mail:', M.hide(e.message)); return out(e.status == 404 ? 200 : 502, { error: 'later' }); } // AgentMail tries again after a 502
 };
