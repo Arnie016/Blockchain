@@ -8,14 +8,16 @@
 //   3. The person sees the page, the price and the terms, and books or not. If either has changed by then, they are asked again.
 //   4. If the business wants paying now, the person agrees to that one payment at the payment company (pay.js). Cards are kept there.
 const fs = require('fs'), path = require('path'), { randomBytes, timingSafeEqual } = require('crypto');
+// `back` is the part you get out of if you cancel at least 24 hours before: 1 all of it, .5 half, 0 none. After that it is always none.
+// If you paid when you booked, that part is refunded. If you pay at the place, the rest is charged as a cancellation fee.
 const SHOPS = {
-  tea: { name: 'Practice Tea House', what: 'A tea tasting', each: 18, terms: 'Free to cancel until 24 hours before.', back: 1 },
-  cooking: { name: 'Practice Cooking Class', what: 'A half-day class', each: 40, terms: 'No refund after booking.', back: 0, rises: 6 }, // its price goes up while the person is thinking
-  museum: { name: 'Practice Museum Night', what: 'An evening visit', each: 12, terms: 'Free to cancel until 24 hours before.', back: 1, stricter: 'No refund after booking.' }, // the same price, but worse terms
-  market: { name: 'Practice Food Market', what: 'A tasting tour', each: 20, terms: 'Free to cancel until 24 hours before.', back: 1, slips: true }, // its site shows a different day from the one asked for
-  boat: { name: 'Practice Boat Trip', what: 'A morning on the water', each: 25, terms: 'Free to cancel until the day before.', full: true },
-  walk: { name: 'Practice Night Walk', what: 'A guided walk after dark', each: 30, terms: 'Half back if you cancel 24 hours before.', back: .5, pays: true }, // these two are paid for when you book
-  kayak: { name: 'Practice Kayak Tour', what: 'Two hours by kayak', each: 50, terms: 'No refund after booking.', back: 0, pays: true, rises: 5 }
+  tea: { name: 'Practice Tea House', what: 'A tea tasting', each: 18, back: 1 },
+  cooking: { name: 'Practice Cooking Class', what: 'A half-day class', each: 40, back: 0, rises: 6 }, // its price goes up while the person is thinking
+  museum: { name: 'Practice Museum Night', what: 'An evening visit', each: 12, back: 1, stricter: true }, // the same price, but worse terms
+  market: { name: 'Practice Food Market', what: 'A tasting tour', each: 20, back: 1, slips: true }, // its site shows a different day from the one asked for
+  boat: { name: 'Practice Boat Trip', what: 'A morning on the water', each: 25, back: 1, full: true },
+  walk: { name: 'Practice Night Walk', what: 'A guided walk after dark', each: 30, back: .5, pays: true }, // these two are paid for when you book
+  kayak: { name: 'Practice Kayak Tour', what: 'Two hours by kayak', each: 50, back: 0, pays: true, rises: 5 }
 };
 const GUEST = { name: 'Practice Guest', email: 'guest@example.com' }, KEEP = 10 * 60e3, MOST = 50;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]), line = (v, n) => String(v ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -26,15 +28,24 @@ module.exports = ({ port, launch, keep = KEEP }) => {
   let card = null; // { ref, label }: a reference to the saved card, never the card. One person uses this machine, so there is one.
 
   /* ---------- the made-up businesses: a plain website with a form in three steps ---------- */
-  const total = (k, n) => (SHOPS[k].each + (SHOPS[k].rises && seen[k] ? SHOPS[k].rises : 0)) * n, terms = k => SHOPS[k].stricter && seen[k] ? SHOPS[k].stricter : SHOPS[k].terms, next = d => new Date(Date.parse(d + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
+  const total = (k, n) => (SHOPS[k].each + (SHOPS[k].rises && seen[k] ? SHOPS[k].rises : 0)) * n, next = d => new Date(Date.parse(d + 'T12:00Z') + 864e5).toISOString().slice(0, 10);
+  // The policy is worked out in one place, so the words on the page and the money when you cancel cannot disagree.
+  const strict = k => !!(SHOPS[k].stricter && seen[k]);
+  function policy(k, hard, d, t, sum) {
+    const s = SHOPS[k], part = hard ? 0 : s.back, end = new Date(Date.parse(`${d}T${t}`) - 864e5), early = part > 0 && Date.now() <= end, keep = sum - sum * part, two = x => String(x).padStart(2, '0');
+    const by = part && !isNaN(end) ? `${two(end.getHours())}:${two(end.getMinutes())} on ${end.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
+    const rows = s.pays ? [['Payment', `You pay ${money(sum)} when you book.`], ['Refund', early ? `${money(sum * part)} if you cancel by ${by}. Nothing if you cancel later.` : 'Nothing, whenever you cancel.'], ['Cancellation fee', `None. ${early && part == 1 ? '' : 'The business keeps what is not refunded.'}`.trim()]]
+      : [['Payment', `You pay nothing when you book, and ${money(sum)} at the place.`], ['Refund', 'None needed, because you have not paid yet.'], ['Cancellation fee', early ? `${keep ? money(keep) : 'None'} if you cancel by ${by}. ${money(sum)}, the full price, if you cancel later.` : `${money(sum)}, the full price, whenever you cancel.`]];
+    return { rows, text: rows.map(r => r.join(': ')).join(' '), refund: money(s.pays && early ? sum * part : 0), fee: money(s.pays ? 0 : early ? keep : sum) };
+  }
   const what = (k, d, t, n) => `${SHOPS[k].what}, ${d} at ${t}, ${n} ${n == 1 ? 'person' : 'people'}`;
-  const shell = (s, body) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>body{font:17px/1.5 system-ui;max-width:560px;margin:32px auto;padding:0 20px;color:#173029}h1{font-size:30px}label{display:block;margin:12px 0}input{font:inherit;display:block;padding:8px;width:100%;box-sizing:border-box}button{font:inherit;padding:10px 18px;background:#1d6b57;color:#fff;border:0;border-radius:6px}</style><p>A made-up business for practice</p><h1>${s.name}</h1>${body}</html>`;
+  const shell = (s, body) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${s.name}</title><style>body{font:17px/1.5 system-ui;max-width:560px;margin:32px auto;padding:0 20px;color:#173029}h1{font-size:30px}dl div{display:grid;grid-template-columns:9em 1fr;gap:10px;padding:4px 0}dd{margin:0}h2{font-size:20px;margin:18px 0 6px}label{display:block;margin:12px 0}input{font:inherit;display:block;padding:8px;width:100%;box-sizing:border-box}button{font:inherit;padding:10px 18px;background:#1d6b57;color:#fff;border:0;border-radius:6px}</style><p>A made-up business for practice</p><h1>${s.name}</h1>${body}</html>`;
   const money = n => `€${n.toFixed(2)}`;
   async function shop(k, step, v) {
     const s = SHOPS[k], n = Math.min(20, Math.max(1, Math.round(+v.people || 1))), hid = o => Object.entries(o).map(([a, b]) => `<input type="hidden" name="${a}" value="${esc(b)}">`).join('');
     if (step == 'details') return s.full ? shell(s, `<p id="full">Sorry, we are full on ${esc(v.date)}.</p>`) : shell(s, `<form method="post" action="/practice/shop/${k}/review">${hid({ date: v.date, time: v.time, people: n })}<label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><button>Review</button></form>`);
-    if (step == 'review') { const t = total(k, n); return shell(s, `<h2>Check your booking</h2><p id="when">${esc(what(k, s.slips && real(v.date) ? next(v.date) : v.date, v.time, n))}</p><p>${esc(v.name)}, ${esc(v.email)}</p><p>Total <b id="total">${money(t)}</b></p><p id="terms">${terms(k)}</p><form method="post" action="/practice/shop/${k}/confirm">${hid({ date: v.date, time: v.time, people: n, name: v.name, email: v.email, total: t, terms: terms(k) })}${s.pays ? '<label>One-time payment pass<input name="pass" required autocomplete="off"></label>' : ''}<button id="confirm">Confirm booking</button></form>`); }
-    if (step == 'confirm') { if (+v.total != total(k, n) || v.terms != terms(k)) return shell(s, '<p id="moved">The price or terms have changed. Start again.</p>'); const c = s.pays ? await pay.charge({ pass: String(v.pass || ''), business: s.name, amount: money(+v.total) }) : { ok: true }; if (!c.ok) return shell(s, '<p id="unpaid">The payment did not go through. Nothing is booked.</p>'); const ref = 'PRACTICE-' + randomBytes(3).toString('hex').toUpperCase(); ledger.push({ ref, shop: k, date: v.date, time: v.time, people: n, total: +v.total, terms: v.terms, payment: c.id }); return shell(s, `<p>Booked. Your reference is <b id="ref">${ref}</b>.</p>`); }
+    if (step == 'review') { const t = total(k, n), y = policy(k, strict(k), v.date, v.time, t); return shell(s, `<h2>Check your booking</h2><p id="when">${esc(what(k, s.slips && real(v.date) ? next(v.date) : v.date, v.time, n))}</p><p>${esc(v.name)}, ${esc(v.email)}</p><p>Total <b id="total">${money(t)}</b></p><h2>If you cancel</h2><dl id="terms">${y.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><form method="post" action="/practice/shop/${k}/confirm">${hid({ date: v.date, time: v.time, people: n, name: v.name, email: v.email, total: t, terms: y.text })}${s.pays ? '<label>One-time payment pass<input name="pass" required autocomplete="off"></label>' : ''}<button id="confirm">Confirm booking</button></form>`); }
+    if (step == 'confirm') { if (+v.total != total(k, n) || v.terms !== policy(k, strict(k), v.date, v.time, total(k, n)).text) return shell(s, '<p id="moved">The price or terms have changed. Start again.</p>'); const c = s.pays ? await pay.charge({ pass: String(v.pass || ''), business: s.name, amount: money(+v.total) }) : { ok: true }; if (!c.ok) return shell(s, '<p id="unpaid">The payment did not go through. Nothing is booked.</p>'); const ref = 'PRACTICE-' + randomBytes(3).toString('hex').toUpperCase(); ledger.push({ ref, shop: k, date: v.date, time: v.time, people: n, total: +v.total, strict: strict(k), payment: c.id }); return shell(s, `<p>Booked. Your reference is <b id="ref">${ref}</b>.</p>`); }
     return shell(s, `<p>${s.what}. €${s.each} each.</p><form action="/practice/shop/${k}/details"><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time" required></label><label>People<input name="people" type="number" min="1" max="20" required></label><button>See if there is room</button></form>`);
   }
 
@@ -44,13 +55,14 @@ module.exports = ({ port, launch, keep = KEEP }) => {
   async function robot(b, book, pass) {
     const at = `${BASE}/practice/shop/${b.shop}`, say = t => b.log.push(t); let br, pressed = false;
     try {
-      br = await launch(); const x = await br.newContext({ viewport: { width: 760, height: 620 }, acceptDownloads: false, serviceWorkers: 'block' }), p = await x.newPage(); p.setDefaultTimeout(8000);
+      br = await launch(); const x = await br.newContext({ viewport: { width: 760, height: 760 }, acceptDownloads: false, serviceWorkers: 'block' }), p = await x.newPage(); p.setDefaultTimeout(8000);
       let may = false; await x.route('**/*', r => { const u = r.request().url().split('?')[0]; return (u == at || u.startsWith(at + '/')) && (may || !u.endsWith('/confirm')) ? r.continue() : r.abort(); });
       say(book ? 'Opened their site again' : 'Opened their site'); await p.goto(at);
       await p.fill('[name=date]', b.date); await p.fill('[name=time]', b.time); await p.fill('[name=people]', String(b.people)); await p.click('button'); say('Chose the date, time and number of people');
       if (await p.locator('#full').count()) return { state: 'full' };
       await p.fill('[name=name]', b.guest.name); await p.fill('[name=email]', b.guest.email); await p.click('button'); say('Filled in the name and email');
-      const offer = { place: line(await p.textContent('h1'), 80), when: line(await p.textContent('#when'), 200), total: line(await p.textContent('#total'), 30), terms: line(await p.textContent('#terms'), 200) }, shot = 'data:image/jpeg;base64,' + (await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64');
+      const offer = { place: line(await p.textContent('h1'), 80), when: line(await p.textContent('#when'), 200), total: line(await p.textContent('#total'), 30), rows: (await p.$$eval('#terms div', L => L.map(e => [e.querySelector('dt').textContent, e.querySelector('dd').textContent]))).slice(0, 5).map(r => r.map(x => line(x, 200))) }; offer.terms = offer.rows.map(r => r.join(': ')).join(' '); if (offer.rows.map(r => r[0]).join() != 'Payment,Refund,Cancellation fee') { say('Their page did not say what is refunded and what it costs to cancel, so it stopped'); return { state: 'failed' }; }
+      const shot = 'data:image/jpeg;base64,' + (await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64');
       if (offer.place != SHOPS[b.shop].name || offer.when != what(b.shop, b.date, b.time, b.people)) { say('Their page did not match what was asked for, so it stopped'); return { state: 'mismatch', shows: offer.when }; }
       if (!book) { say('Stopped before the last button'); return { state: 'ready', offer, shot }; }
       if (offer.total != book.total || offer.terms != book.terms) { say('The price or terms had changed, so it stopped'); return { state: 'ready', offer, shot, was: book }; }
@@ -64,10 +76,10 @@ module.exports = ({ port, launch, keep = KEEP }) => {
 
   /* ---------- what the person can do, on the page only ---------- */
   const own = (id, key) => { const b = fresh(all.get(String(id))), k = Buffer.from(String(key || '')); return b && k.length == b.key.length && timingSafeEqual(k, Buffer.from(b.key)) ? b : null; };
-  const entry = b => ledger.find(l => l.ref == b.ref), free = l => Date.parse(`${l.date}T${l.time}`) - Date.now() >= 864e5, back = b => { const l = entry(b); return l && free(l) && l.terms == SHOPS[l.shop].terms ? l.total * SHOPS[l.shop].back : 0; };
+  const entry = b => ledger.find(l => l.ref == b.ref), settle = b => { const l = entry(b); return l ? policy(l.shop, l.strict, l.date, l.time, l.total) : {}; };
   // An agreement is for one summary: this place, date, time, people, total and terms. A new summary has a new number, so an old agreement is worth nothing.
   const agreed = (b, o) => typeof o.offer == 'string' && o.offer === b.offer.id && o.total === b.offer.total && o.terms === b.offer.terms;
-  const show = b => ({ state: b.state, place: SHOPS[b.shop].name, what: SHOPS[b.shop].what, date: b.date, time: b.time, people: b.people, guest: b.guest, offer: b.offer, was: b.was, shows: b.shows, back: b.state == 'booked' ? money(back(b)) : b.back, refund: b.refund, twin: ['waiting', 'ready'].includes(b.state) && ledger.some(l => !l.cancelled && l.shop == b.shop && l.date == b.date && l.time == b.time), shot: b.shot, ref: b.ref, log: b.log, until: b.until, pays: !!SHOPS[b.shop].pays, card: SHOPS[b.shop].pays ? card?.label : undefined, paid: b.paid, go: b.state == 'paying' ? b.pay?.url : undefined });
+  const show = b => ({ state: b.state, place: SHOPS[b.shop].name, what: SHOPS[b.shop].what, date: b.date, time: b.time, people: b.people, guest: b.guest, offer: b.offer, was: b.was, shows: b.shows, back: b.state == 'booked' ? settle(b).refund : b.back, fee: b.state == 'booked' ? settle(b).fee : b.fee, refund: b.refund, twin: ['waiting', 'ready'].includes(b.state) && ledger.some(l => !l.cancelled && l.shop == b.shop && l.date == b.date && l.time == b.time), shot: b.shot, ref: b.ref, log: b.log, until: b.until, pays: !!SHOPS[b.shop].pays, card: SHOPS[b.shop].pays ? card?.label : undefined, paid: b.paid, go: b.state == 'paying' ? b.pay?.url : undefined });
   // Coming back from the payment company proves nothing, so the server asks it what the person decided.
   async function look(b) {
     if (b.saving) { const a = await pay.app('cards/get', { id: b.saving }); if (a.state == 'saved') card = { ref: a.card, label: a.label }; if (a.state != 'waiting') b.saving = b.asked = null; }
@@ -80,14 +92,14 @@ module.exports = ({ port, launch, keep = KEEP }) => {
     if (o.do == 'forget' && card && !['paying', 'booking'].includes(b.state)) { const c = card; card = null; await pay.app('cards/forget', { card: c.ref }); return 200; }
     if (o.do == 'pay' && b.state == 'ready' && SHOPS[b.shop].pays && card) {
       if (!agreed(b, o)) return 409; b.state = 'paying'; b.pay = {};
-      try { const n = b.people, p = await pay.app('payments/new', { card: card.ref, business: SHOPS[b.shop].name, amount: b.offer.total, terms: b.offer.terms, what: `${SHOPS[b.shop].what}, ${b.date} at ${b.time}, ${n} ${n == 1 ? 'person' : 'people'}` }); if (p.error) { card = null; throw Error(p.error); } b.pay = p; return p.url; } catch { b.state = 'ready'; b.pay = null; return 409; }
+      try { const n = b.people, p = await pay.app('payments/new', { card: card.ref, business: SHOPS[b.shop].name, amount: b.offer.total, terms: b.offer.rows, what: `${SHOPS[b.shop].what}, ${b.date} at ${b.time}, ${n} ${n == 1 ? 'person' : 'people'}` }); if (p.error) { card = null; throw Error(p.error); } b.pay = p; return p.url; } catch { b.state = 'ready'; b.pay = null; return 409; }
     }
     if (o.do == 'no' && ['waiting', 'preparing', 'ready', 'paying'].includes(b.state)) { drop(b); b.state = 'declined'; seen[b.shop] = false; return 200; }
     if (o.do == 'fill' && b.state == 'waiting') { run(b); return 200; } // the name and email are made up and cannot be changed
     if (o.do == 'book' && b.state == 'ready' && !SHOPS[b.shop].pays) { if (!agreed(b, o)) return 409; run(b, b.offer); return 200; }
-    if (o.do == 'cancel' && b.state == 'booked') { // on the page only, and only for the amount back that was on the screen
-      const l = entry(b), r = back(b); if (!l || l.cancelled || o.ref !== b.ref || o.back !== money(r)) return 409; l.cancelled = true; b.state = 'cancelled'; b.back = money(r);
-      if (l.payment && r) b.refund = await pay.refund({ id: l.payment, amount: money(r) }).then(x => x.ok ? 'sent' : 'unknown', () => 'unknown'); return 200;
+    if (o.do == 'cancel' && b.state == 'booked') { // on the page only, and only for the refund and the fee that were on the screen
+      const l = entry(b), { refund: r, fee } = settle(b); if (!l || l.cancelled || o.ref !== b.ref || o.back !== r || o.fee !== fee) return 409; l.cancelled = true; b.state = 'cancelled'; b.back = r; b.fee = fee;
+      if (l.payment && r != money(0)) b.refund = await pay.refund({ id: l.payment, amount: r }).then(x => x.ok ? 'sent' : 'unknown', () => 'unknown'); return 200;
     }
     return 409;
   }

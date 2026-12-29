@@ -6,11 +6,22 @@ Everything here is made up: the businesses, the traveller, the card and the mone
 
 1. An assistant asks for a booking. Nothing opens.
 2. The approval page shows the place, date, time and people, and asks if a robot browser may fill in the form.
-3. The robot stops before the last button. The page shows the place, date, total and cancellation terms.
+3. The robot stops before the last button. The page shows the place, date, total, and what cancelling costs: the payment, the refund with its deadline, and the cancellation fee.
 4. Agreeing counts for that one summary. If the total or the terms change, or the offer runs out, the agreement is worth nothing and the page asks again. If the site shows another place, date, time or number of people, the robot stops.
-5. You can stop until the last button is pressed. After that you can cancel, and you see how much comes back first.
+5. You can stop until the last button is pressed. After that you can cancel, and you see the refund and the fee first.
 
 Pressing a button twice does the thing once.
+
+## The made-up cancellation policies
+
+| Business | Payment | Cancel 24 hours or more before | Cancel later |
+|---|---|---|---|
+| Tea house, food market, museum at first | At the place | No fee | Fee of the full price |
+| Cooking class, museum after it changes | At the place | Fee of the full price | Fee of the full price |
+| Night walk | When you book | Half refunded, no extra fee | Nothing refunded, no extra fee |
+| Kayak tour | When you book | Nothing refunded, no extra fee | Nothing refunded, no extra fee |
+
+"Refund" is used only for money already paid, and "fee" only for money still to pay. One function writes the words and works out the amounts. The deadline uses this computer's time zone.
 
 ## What it does not prove
 
