@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Take me there booking helper",
-  "version": "0.1.0",
-  "description": "Fills in your trip and your name on a booking form when you ask it to. You pay and book yourself.",
+  "name": "Take me there booking rehearsal",
+  "version": "0.2.0",
+  "description": "A rehearsal. Fills in a made-up trip on the practice form on this computer, and works nowhere else.",
   "minimum_chrome_version": "121",
   "permissions": ["activeTab", "scripting", "storage"],
-  "action": { "default_popup": "popup.html", "default_title": "Fill in this booking form" }
+  "action": { "default_popup": "popup.html", "default_title": "Fill in the practice form" }
 }

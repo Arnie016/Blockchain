@@ -1,0 +1,27 @@
+# Booking rehearsal
+
+Everything here is made up: the businesses, the traveller, the card and the money. It runs on this computer only, with `PRACTICE=1 node tools/serve.js`, and is not part of the published site.
+
+## What it does
+
+1. An assistant asks for a booking. Nothing opens.
+2. The approval page shows the place, date, time and people, and asks if a robot browser may fill in the form.
+3. The robot stops before the last button. The page shows the place, date, total and cancellation terms.
+4. Agreeing counts for that one summary. If the total or the terms change, or the offer runs out, the agreement is worth nothing and the page asks again. If the site shows another place, date, time or number of people, the robot stops.
+5. You can stop until the last button is pressed. After that you can cancel, and you see how much comes back first.
+
+Pressing a button twice does the thing once.
+
+## What it does not prove
+
+**It does not prove that a person agreed.** The approval buttons are ordinary buttons. An assistant that controls the browser or the desktop can open the page and press them, and the server cannot tell the difference. So can an assistant that reads the link and can send requests from this computer. The assistant is told not to, but that is an instruction and not a lock.
+
+What the design does do is narrower. The assistant's own tools have no way to agree. Other websites cannot press the buttons. An agreement cannot be used for a different summary.
+
+A real version would need something the assistant cannot operate, such as a fingerprint or passkey check on a separate phone, which shows the place, total and terms on that phone. Even that depends on the person reading it. A passkey on the same computer is weaker if the assistant controls that computer.
+
+Also missing: sign-in, a database (requests are lost when the server stops), real sites, real payment companies and their refunds, and time zones in the 24-hour cancelling rule.
+
+## The Chrome extension
+
+`tools/extension` works only at `http://localhost:4321`, on the practice pages. `/practice/form` is a made-up form with card, password, passport and hidden boxes for it to leave alone. It uses a fixed made-up name, email and phone. It guesses from labels, so a badly labelled box could fool it on a real site.
