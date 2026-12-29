@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), root =
 const api = Object.fromEntries(['search', 'guide', 'plan', 'book', 'review', 'photo', 'voice', 'say', 'reviews', 'health', 'days', 'desk', 'look', 'hear', 'lead', 'remind', 'cost', 'wild', 'clip', 'fx', 'mail', 'mcp'].map(n => [n, require(['health', 'voice', 'hear', 'days', 'lead', 'remind', 'reviews', 'cost', 'wild', 'clip', 'fx', 'mail'].includes(n) ? '../api/small.js' : '../api/' + n + '.js')])), csps = JSON.parse(fs.readFileSync('vercel.json')).headers, csp = csps[0].headers.at(-1).value;
 // PRACTICE=1 adds practice bookings with made-up businesses, on this machine only. See tools/practice.
 const port = +process.argv[2] || 4321, practice = process.env.PRACTICE == '1' ? require('./practice')({ port, launch: () => require('playwright-core').chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }), headless: true }) }) : null;
-if (practice) require('../lib/mcp.js').TOOLS.push(...practice.TOOLS);
+if (practice) { require('../lib/mcp.js').TOOLS.push(...practice.TOOLS); practice.pay.listen(); }
 const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', mp4: 'video/mp4', webmanifest: 'application/manifest+json', webp: 'image/webp', woff2: 'font/woff2', wav: 'audio/wav' };
 http.createServer(async (q, s) => {
   const p = decodeURIComponent(q.url.split('?')[0]); if (practice && p.startsWith('/practice/')) { s.setHeader('Content-Security-Policy', csp); return void await practice.serve(q, s, p); } const m = (/^\/mcp(\/\w+)?$/.test(p) ? '/api/mcp' : p).match(/^\/api\/(\w+)$/);

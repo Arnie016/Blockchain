@@ -43,6 +43,10 @@ place text is CC BY-SA 4.0 by Wikivoyage contributors, shortened. Every photogra
 
 `tools/practice` is a rehearsal of a booking that an assistant starts and a person decides, with made-up businesses. It runs only on your machine and is never part of the published site: `PRACTICE=1 node tools/serve.js`, then connect an assistant to http://localhost:4321/mcp. It uses the Chrome on your machine, or the one in `CHROMIUM_PATH`. It calls no AI.
 
+Two of the practice businesses, `walk` and `kayak`, are paid for when you book. The card is saved at a pretend payment company with its own address (`tools/practice/pay.js`, on the next port up). There is nowhere to type a card number. The person agrees to each payment there, and the pass it gives works once, for that business and that amount.
+
+`tools/extension` is a Chrome extension that fills in a booking form when you click its icon. It leaves card, password and passport boxes alone and never presses the site's button. It is not in the Chrome Web Store. To try it, open chrome://extensions, turn on Developer mode, press Load unpacked and choose the folder.
+
 Who is coming stays in the browser. It is sent only to work out the trip, never in an address, never in a shared link and never in the record. One press forgets it.
 
 ### Bucket list and reviews
