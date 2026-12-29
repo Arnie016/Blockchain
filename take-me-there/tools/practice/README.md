@@ -21,7 +21,11 @@ Pressing a button twice does the thing once.
 | Night walk | When you book | Half refunded, no extra fee | Nothing refunded, no extra fee |
 | Kayak tour | When you book | Nothing refunded, no extra fee | Nothing refunded, no extra fee |
 
-"Refund" is used only for money already paid, and "fee" only for money still to pay. One function writes the words and works out the amounts. The deadline uses this computer's time zone.
+"Refund" is used only for money already paid, and "fee" only for money still to pay. One function, in `terms.js`, writes the words and works out the amounts.
+
+Each business has a town, and its clock is the one that counts. "24 hours before" is 24 real hours, so it is an hour off on the clock when summer time starts or ends in between. The page also gives the same moments on this computer's clock when that differs. A time that has passed there, or that the clocks skip, is refused. Once it has started it can't be cancelled. The robot stops if a page gives two different last moments to cancel.
+
+Tests, with no browser and no network: `node tools/tests/booking-terms.js`
 
 ## What it does not prove
 
@@ -31,7 +35,7 @@ What the design does do is narrower. The assistant's own tools have no way to ag
 
 A real version would need something the assistant cannot operate, such as a fingerprint or passkey check on a separate phone, which shows the place, total and terms on that phone. Even that depends on the person reading it. A passkey on the same computer is weaker if the assistant controls that computer.
 
-Also missing: sign-in, a database (requests are lost when the server stops), real sites, real payment companies and their refunds, and time zones in the 24-hour cancelling rule.
+Also missing: sign-in, a database (requests are lost when the server stops), real sites, and real payment companies and their refunds. A real business would have to say which time zone it means: here it is part of the made-up data.
 
 ## The Chrome extension
 
