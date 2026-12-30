@@ -1,9 +1,6 @@
 # What is new
 ## 29 December 2026
 - Speak to the guide in all 22 official Indian languages. New: Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. Ten languages are also read aloud. The new twelve are shown on the screen, and read aloud only if your phone has a voice for them.
-- Share a video as well as a photo. Pick the 30 seconds you like, and it goes on the wall after the same check, without sound and without the exact spot.
-- Add a link to your own YouTube, TikTok or Instagram post, or to your review on Google Maps or Tripadvisor.
-- Videos have their own tab on the photos page.
 - Ask Claude, ChatGPT or another connected assistant how to book a place. It gets the place’s own website, phone and email, and a message ready to send. You make the booking yourself.
 ## 28 December 2026
 - Every email that reaches this site is sorted by kind, such as booking, payment, meeting or bug, and by country. A person still reads and answers them.

@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
       const { data } = await db.auth.getUser((req.headers.get("authorization") || "").replace(/^Bearer /i, ""));
       if (!data.user) return say({ error: "signin" }, 401);
       const id = data.user.id;
-      for (const bucket of ["unchecked", "clips", "kept"]) for (;;) {
+      for (const bucket of ["unchecked", "kept"]) for (;;) {
         const { data: files, error } = await db.storage.from(bucket).list(id, { limit: 100 }); if (error) throw error;
         if (!files.length) break;
         const r = await db.storage.from(bucket).remove(files.map((f) => `${id}/${f.name}`)); if (r.error) throw r.error;

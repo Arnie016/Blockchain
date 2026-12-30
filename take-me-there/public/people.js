@@ -25,19 +25,14 @@ const account = json => call('/functions/v1/account', { method: 'POST', json, ow
 const signIn = async (handle, password) => { const t = await token({ email: handle.toLowerCase() + '@takemethere.invalid', password }, 'password'); keep({ a: t.access_token, r: t.refresh_token, exp: t.expires_at, id: t.user.id, handle: handle.toLowerCase() }); };
 
 /* ---------- photographs ---------- */
-const COLS = 'id,user_id,place,country,theme,line,w,h,kind,secs,link,status,reason,views,likes,talk,created_at,profiles!photos_user_id_fkey(handle)';
+const COLS = 'id,user_id,place,country,theme,line,w,h,status,reason,views,likes,talk,created_at,profiles!photos_user_id_fkey(handle)';
 const list = (q, own) => call(`/rest/v1/photos?select=${COLS}&order=created_at.desc&${q}`, { own });
 const file = p => `${SB}/storage/v1/object/public/kept/${p.user_id}/${p.id}.jpg`;
-const film = p => p.kind == 'video', clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, noun = p => film(p) ? 'video' : 'photo';
-const badge = p => film(p) ? `<span class="len">${clock(+p.secs || 0)}</span>` : '';
-// The same moment somewhere else. Only these sites, and the address is checked again here before it becomes a link.
-const ELSE = [[/^(www\.|m\.)?youtube\.com$|^youtu\.be$/, 'YouTube'], [/^(www\.|m\.|vm\.|vt\.)?tiktok\.com$/, 'TikTok'], [/^(www\.)?instagram\.com$/, 'Instagram'], [/^(www\.)?vimeo\.com$/, 'Vimeo'], [/^(www\.)?reddit\.com$/, 'Reddit'], [/^maps\.app\.goo\.gl$|^(www\.)?google\.com$/, 'Google Maps'], [/^(www\.)?tripadvisor\.com$/, 'Tripadvisor']];
-const away = s => { try { const u = new URL(s), h = u.protocol == 'https:' && !u.username && !u.port && ELSE.find(x => x[0].test(u.hostname)); return h && u.pathname.length > 1 && (!/google\.com$/.test(u.hostname) || u.pathname.startsWith('/maps/')) && u.href.length <= 300 ? { href: u.href, name: h[1] } : null; } catch { return null; } };
 const kept = q => list('status=eq.kept&' + q);
 const by = p => `<a href="/people/${esc(p.profiles?.handle)}">${esc(p.profiles?.handle)}</a>`;
 const told = p => [p.likes && many(p.likes, 'like', 'likes'), p.talk && many(p.talk, 'comment', 'comments')].filter(Boolean).join(', ');
-const figure = p => `<figure style="--r:${Math.max(.66, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the ${noun(p)} of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" loading="lazy" decoding="async">${badge(p)}</button><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>${film(p) ? 'Video' : 'Photo'}: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></figure>`;
-const lead = p => `<figure class="lead" style="--r:${Math.max(.8, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the ${noun(p)} of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" width="${+p.w}" height="${+p.h}" decoding="async">${badge(p)}</button><div><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>${film(p) ? 'Video' : 'Photo'}: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></div></figure>`;
+const figure = p => `<figure style="--r:${Math.max(.66, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" loading="lazy" decoding="async"></button><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></figure>`;
+const lead = p => `<figure class="lead" style="--r:${Math.max(.8, p.w / p.h).toFixed(2)}"><button class="shot" data-id="${esc(p.id)}" aria-label="Open the photo of ${esc(p.place)}"><img src="${esc(file(p))}" alt="${esc(p.place)}, ${esc(p.country)}" width="${+p.w}" height="${+p.h}" decoding="async"></button><div><blockquote>${esc(p.line)}</blockquote><figcaption>${esc(p.place)}, <a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a><br>Photo: ${by(p)}${told(p) ? `. ${told(p)}` : ''}</figcaption></div></figure>`;
 const listen = (box, L) => box.addEventListener('click', e => { const b = e.target.closest('.shot'), p = b && L().find(x => x.id == b.dataset.id); if (p) open(p); });
 
 // Photographs people shared from this very place or its town, for the panel that opens on a place.
@@ -86,14 +81,13 @@ export async function photo(id, live) {
 }
 function open(p) {
   const d = $('#place'), own = me?.id == p.user_id;
-  d.className = 'photo'; d.addEventListener('close', () => { d.classList.remove('photo'); const v = $('video', d); if (v) { v.pause(); v.removeAttribute('src'); v.load(); } }, { once: true });
-  d.innerHTML = `<div class="sheet"><button class="x" aria-label="Close">×</button>${film(p) ? `<video class="whole" src="${esc(file(p).replace(/jpg$/, 'mp4'))}" poster="${esc(file(p))}" width="${+p.w}" height="${+p.h}" controls muted loop playsinline ${calm ? 'preload="none"' : 'autoplay'} aria-label="Video of ${esc(p.place)}, ${esc(p.country)}. It has no sound."></video>` : `<img class="whole" src="${esc(file(p))}" width="${+p.w}" height="${+p.h}" alt="${esc(p.place)}, ${esc(p.country)}">`}<div class="in">
-  <p class="said">${esc(p.line)}</p><div><h2 style="font-size:24px">${esc(p.place)}</h2><p class="soft"><a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a>. ${film(p) ? 'Video' : 'Photo'} by ${by(p)}, ${new Date(p.created_at).toLocaleDateString('en', { month: 'long', year: 'numeric' })}. Opened ${many(p.views, 'time', 'times')}.</p></div>
+  d.className = 'photo'; d.addEventListener('close', () => d.classList.remove('photo'), { once: true });
+  d.innerHTML = `<div class="sheet"><button class="x" aria-label="Close">×</button><img class="whole" src="${esc(file(p))}" width="${+p.w}" height="${+p.h}" alt="${esc(p.place)}, ${esc(p.country)}"><div class="in">
+  <p class="said">${esc(p.line)}</p><div><h2 style="font-size:24px">${esc(p.place)}</h2><p class="soft"><a href="/country/${encodeURIComponent(p.country)}">${esc(p.country)}</a>. Photo by ${by(p)}, ${new Date(p.created_at).toLocaleDateString('en', { month: 'long', year: 'numeric' })}. Opened ${many(p.views, 'time', 'times')}.</p></div>
   <div class="acts"><a class="btn" href="/find?q=${encodeURIComponent(p.place)}">Take me there</a><a class="btn alt" href="/country/${encodeURIComponent(p.country)}">What to do in ${esc(p.country)}</a></div>
-  ${away(p.link) ? `<p><a href="${esc(away(p.link).href)}" target="_blank" rel="noopener nofollow ugc">More of this on ${away(p.link).name}</a></p>` : ''}
   <div class="acts">${own ? `<p>${many(p.likes, 'like', 'likes')}</p>` : `<button class="btn alt" id="lk" aria-pressed="false">Like${p.likes ? ' ' + p.likes : ''}</button>`}<button class="btn alt" id="ps">Share</button></div>
-  <div><h3>Comments</h3><ul class="talk"></ul>${me ? '<form class="form" id="tk"><label><span class="vis">Say something about this ${noun(p)}</span><textarea name="b" required minlength="2" maxlength="280" placeholder="Been there? What did you notice?"></textarea></label><p class="err" role="alert"></p><button class="btn">Comment</button></form>' : '<p><a href="/share">Sign in</a> to like or comment.</p>'}</div>
-  <p>${own ? '<button class="link" id="rm">Delete this ' + noun(p) + '</button>' : '<button class="link" id="rep">Report this ' + noun(p) + '</button>'}</p><div id="rb"></div></div></div>`;
+  <div><h3>Comments</h3><ul class="talk"></ul>${me ? '<form class="form" id="tk"><label><span class="vis">Say something about this photo</span><textarea name="b" required minlength="2" maxlength="280" placeholder="Been there? What did you notice?"></textarea></label><p class="err" role="alert"></p><button class="btn">Comment</button></form>' : '<p><a href="/share">Sign in</a> to like or comment.</p>'}</div>
+  <p>${own ? '<button class="link" id="rm">Delete this photo</button>' : '<button class="link" id="rep">Report this photo</button>'}</p><div id="rb"></div></div></div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; $('.x', d).onclick = () => d.close(); d.onclick = e => { if (e.target == d) d.close(); };
   if (!own && !seen.has(p.id)) { seen.add(p.id); call('/rest/v1/rpc/photo_opened', { method: 'POST', json: { p: p.id } }).catch(() => { }); }
   $('#rm', d)?.addEventListener('click', async () => { if (await remove(p)) { d.close(); go(location.pathname.startsWith('/photo/') ? '/photos' : location.pathname, true); } });
@@ -114,16 +108,16 @@ function open(p) {
   const tk = $('#tk', d); if (tk) tk.onsubmit = e => { e.preventDefault(); busy(tk, 'Sending', async () => { const body = tk.b.value.trim().replace(/\s+/g, ' '); try { await call('/rest/v1/comments', { method: 'POST', own: true, json: { photo_id: p.id, body }, headers: { Prefer: 'return=minimal' } }); } catch (z) { z.say = z.o?.message == 'daily limit' ? 'That is a lot of comments for one day. Come back tomorrow.' : z.o?.code == '23514' ? 'Comments need a few words and cannot contain links.' : z.code == 'signin' ? 'Sign in again to comment.' : ''; throw z; } tk.reset(); p.talk++; await chat(); }); };
   $('#rep', d)?.addEventListener('click', () => {
     if (!me) { $('#rb').innerHTML = '<p class="warn"><a href="/share">Sign in</a> to report a photo, so nobody can hide other people\'s photos anonymously.</p>'; return; }
-    $('#rb').innerHTML = `<form class="form"><label>What is wrong with it?<select name="w"><option>It is not real</option><option>It is someone else's</option><option>It shows me and I want it gone</option><option>It is offensive or unsafe</option><option>The place is wrong</option></select></label><button class="btn">Send report</button></form>`;
+    $('#rb').innerHTML = `<form class="form"><label>What is wrong with it?<select name="w"><option>It is not a real photo</option><option>It is someone else's photo</option><option>It shows me and I want it gone</option><option>It is offensive or unsafe</option><option>The place is wrong</option></select></label><button class="btn">Send report</button></form>`;
     $('#rb form').onsubmit = async e => { e.preventDefault(); try { await call('/rest/v1/rpc/report_photo', { method: 'POST', own: true, json: { p: p.id, why: e.target.w.value } }); $('#rb').innerHTML = '<p class="warn">Reported. Thank you.</p>'; } catch { toast('The report was not sent. Try again.'); } };
   });
 }
 async function remove(p) {
-  if (!confirm(`Delete this ${noun(p)} for good?`)) return false;
+  if (!confirm('Delete this photo for good?')) return false;
   try {
-    const base = `${p.user_id}/${p.id}`;
-    for (const [b, prefixes] of film(p) ? [['clips', [base]], ['kept', [base + '.mp4', base + '.jpg']]] : [['kept', [base + '.jpg']], ['unchecked', [base + '.jpg']]]) await call('/storage/v1/object/' + b, { method: 'DELETE', own: true, json: { prefixes } });
-    await call('/rest/v1/photos?id=eq.' + p.id, { method: 'DELETE', own: true }); toast(film(p) ? 'Video deleted' : 'Photo deleted'); return true;
+    const path = `${p.user_id}/${p.id}.jpg`;
+    for (const b of ['kept', 'unchecked']) await call('/storage/v1/object/' + b, { method: 'DELETE', own: true, json: { prefixes: [path] } });
+    await call('/rest/v1/photos?id=eq.' + p.id, { method: 'DELETE', own: true }); toast('Photo deleted'); return true;
   } catch (e) { toast(e.code == 'signin' ? 'Sign in again to delete it.' : 'It was not deleted. Try again.'); return false; }
 }
 
@@ -131,17 +125,17 @@ async function remove(p) {
 const wall = L => `<div class="seen">${L.map(figure).join('')}</div>`;
 export async function photos(live) {
   const SIZE = 30, worth = p => p.likes * 5 + p.talk * 3 + p.views; let k = '', L = [], more = false, top = null;
-  main.innerHTML = `<section class="top"><div class="head"><div><h1>What people noticed</h1><p style="font-size:19px;margin-top:12px">Photographs and short videos by people who went, with the one thing that stayed with them.</p><p class="soft" id="ws" style="margin-top:6px"></p></div><a class="btn" href="/share">Share a moment</a></div>
-  <div class="tabs" id="th">${[['', 'Everything'], ['video', 'Videos'], ...Object.entries(MOODS)].map(([a, b]) => `<button data-k="${a}" aria-pressed="${!a}">${b}</button>`).join('')}</div><div id="ph" style="margin-top:26px" aria-live="polite"></div></section>`;
+  main.innerHTML = `<section class="top"><div class="head"><div><h1>What people noticed</h1><p style="font-size:19px;margin-top:12px">Photographs by people who went, with the one thing that stayed with them.</p><p class="soft" id="ws" style="margin-top:6px"></p></div><a class="btn" href="/share">Share a photo</a></div>
+  <div class="tabs" id="th">${[['', 'Everything'], ...Object.entries(MOODS)].map(([a, b]) => `<button data-k="${a}" aria-pressed="${!a}">${b}</button>`).join('')}</div><div id="ph" style="margin-top:26px" aria-live="polite"></div></section>`;
   const box = $('#ph'), draw = async add => {
-    const mine = k, n = await kept(`${k == 'video' ? 'kind=eq.video&' : k ? 'theme=eq.' + k + '&' : ''}limit=${SIZE}&offset=${add ? L.length : 0}`); if (!live() || mine != k) return;
+    const mine = k, n = await kept(`${k ? 'theme=eq.' + k + '&' : ''}limit=${SIZE}&offset=${add ? L.length : 0}`); if (!live() || mine != k) return;
     L = add ? [...L, ...n] : n; more = n.length == SIZE; if (!add) top = n.reduce((a, p) => worth(p) > worth(a) ? p : a, n[0]); // the most looked-at of the newest leads the page
-    box.innerHTML = L.length ? lead(top) + (L.length > 1 ? wall(L.filter(p => p != top)) : '') + (more ? '<button class="btn alt more">Show more photos</button>' : '') : `<div class="blank"><h2>${k ? `${k == 'video' ? 'Nobody has shared a video yet' : `Nobody has shared “${esc(MOODS[k])}” yet`}` : 'The first moment here could be yours'}</h2><p>Pick one from your phone that still makes you feel something. It doesn't need to be perfect, it needs to be real.</p><a class="btn" href="/share">Share a moment</a></div>`;
+    box.innerHTML = L.length ? lead(top) + (L.length > 1 ? wall(L.filter(p => p != top)) : '') + (more ? '<button class="btn alt more">Show more photos</button>' : '') : `<div class="blank"><h2>${k ? `Nobody has shared “${esc(MOODS[k])}” yet` : 'The first photo here could be yours'}</h2><p>Pick one from your phone that still makes you feel something. It doesn't need to be perfect, it needs to be real.</p><a class="btn" href="/share">Share a photo</a></div>`;
     const b = $('.more', box); if (b) b.onclick = () => draw(true).catch(() => toast('No more photos loaded. Try again.'));
   };
   listen(box, () => L); $('#th').onclick = e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.k; $$('#th button').forEach(x => x.setAttribute('aria-pressed', String(x == b))); draw().catch(() => toast('Those photos did not load. Try again.')); };
   await draw();
-  call('/rest/v1/rpc/wall_stats', { method: 'POST', json: {} }).then(([s]) => { const e = $('#ws'); if (e && s?.photos) e.textContent = `${many(s.photos, 'moment', 'moments')} from ${many(s.countries, 'country', 'countries')}, shared by ${many(s.people, 'person', 'people')}.`; }).catch(() => { });
+  call('/rest/v1/rpc/wall_stats', { method: 'POST', json: {} }).then(([s]) => { const e = $('#ws'); if (e && s?.photos) e.textContent = `${many(s.photos, 'photo', 'photos')} from ${many(s.countries, 'country', 'countries')}, shared by ${many(s.people, 'person', 'people')}.`; }).catch(() => { });
 }
 
 /* ---------- /people/<name> ---------- */
@@ -160,7 +154,7 @@ const busy = async (f, label, work) => { const b = $('.btn', f), t = b.textConte
 
 export async function share(live) { me ? await adding(live) : door('join', live); }
 function door(kind, live) {
-  const T = { join: ['Share a photo or video', 'Pick a name first. What you share will be signed with it.', 'Create my name'], in: ['Welcome back', '', 'Sign in'], reset: ['Choose a new password', 'Use the recovery code you saved when you joined.', 'Change password'] }[kind];
+  const T = { join: ['Share a photo', 'Pick a name first. Your photos will be signed with it.', 'Create my name'], in: ['Welcome back', '', 'Sign in'], reset: ['Choose a new password', 'Use the recovery code you saved when you joined.', 'Change password'] }[kind];
   main.innerHTML = `<section class="top"><div class="narrow"><h1>${T[0]}</h1>${T[1] ? `<p style="font-size:19px">${T[1]}</p>` : ''}<form class="form">
   <label>Name${kind == 'join' ? '<small>Letters, numbers or underscores. Everyone can see it, so it doesn\'t have to be your real one.</small>' : ''}<input name="h" required minlength="3" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]+" title="Letters, numbers or underscores"></label>
   ${kind == 'reset' ? '<label>Recovery code<input name="c" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' : ''}
@@ -196,18 +190,17 @@ async function ready(f) {
 const STATE = { kept: 'On the wall', checking: 'Waiting to be checked', declined: 'Not added', hidden: 'Hidden after reports' };
 async function adding(live) {
   let C, L, X; try { [C, L, X] = await Promise.all([countries(), list(`user_id=eq.${me.id}&limit=100`, true), points(me.id)]); } catch (e) { if (e.code == 'signin') return live() && door('in', live); throw e; } if (!live()) return;
-  main.innerHTML = `<section class="top"><div class="pass"><div><h1>Share a photo or video</h1><p style="font-size:19px;margin:14px 0 26px">Real ones only, taken by you. Each is checked before anyone sees it, and only the good ones go up. Videos show up to 30 seconds, without sound.</p>
-  <form class="form" id="add"><label class="drop"><input type="file" name="f" accept="image/*,video/mp4,video/quicktime,video/webm" required><span>Choose a photo or video</span></label><div id="cut" hidden></div>
+  main.innerHTML = `<section class="top"><div class="pass"><div><h1>Share a photo</h1><p style="font-size:19px;margin:14px 0 26px">Real photographs only, taken by you. Each one is checked before anyone sees it, and only the good ones go up.</p>
+  <form class="form" id="add"><label class="drop"><input type="file" name="f" accept="image/*" required><span>Choose a photo</span></label>
   <div class="two"><label>Where was it?<input name="place" required minlength="2" maxlength="80" placeholder="Waitomo Caves"></label><label>Country<select name="country" required><option value="">Choose</option>${C.map(c => c[0]).sort((a, b) => a.localeCompare(b)).map(c => `<option>${esc(c)}</option>`).join('')}</select></label></div>
   <label>What is it about?<select name="theme">${Object.entries(MOODS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
-  <label>What did you notice?<small>One honest line. It appears under your photo or video.</small><textarea name="line" required minlength="8" maxlength="160" placeholder="Nobody spoke for twenty minutes and it was the best part."></textarea></label>
-  <label>Link, if you like<small>Your own YouTube, TikTok or Instagram post, or your review on Google Maps or Tripadvisor.</small><input name="link" type="url" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://"></label>
-  <label class="tick"><input type="checkbox" required><span>I took this myself. AI did not make or change it, and anyone recognisable in it is happy to be here. It stays mine, and this site can show it until I delete it.</span></label>
-  <p class="err" role="alert"></p><button class="btn">Send it</button><progress id="up" max="1" value="0" hidden aria-label="Sending"></progress><p class="soft">An AI looks at what you send and your line to decide if they fit. It can be wrong, so it will tell you why.</p></form><div id="out" role="status"></div></div>
-  <div>${level(X, true)}<h2 style="font-size:30px;margin:34px 0 14px">What you shared</h2><ul class="mine"></ul><p style="margin-top:28px">Signed in as <a href="/people/${esc(me.handle)}">${esc(me.handle)}</a>. <button class="link" id="bye">Sign out</button></p><p><button class="link soft" id="gone">Delete my account and everything I shared</button></p></div></div></section>`;
+  <label>What did you notice?<small>One honest line. It appears under your photo.</small><textarea name="line" required minlength="8" maxlength="160" placeholder="Nobody spoke for twenty minutes and it was the best part."></textarea></label>
+  <label class="tick"><input type="checkbox" required><span>I took this photo. AI did not make or change it, and anyone recognisable in it is happy to be here. It stays mine, and this site can show it until I delete it.</span></label>
+  <p class="err" role="alert"></p><button class="btn">Send my photo</button><p class="soft">An AI looks at your photo and line to decide if they fit. It can be wrong, so it will tell you why.</p></form><div id="out" role="status"></div></div>
+  <div>${level(X, true)}<h2 style="font-size:30px;margin:34px 0 14px">Your photos</h2><ul class="mine"></ul><p style="margin-top:28px">Signed in as <a href="/people/${esc(me.handle)}">${esc(me.handle)}</a>. <button class="link" id="bye">Sign out</button></p><p><button class="link soft" id="gone">Delete my account and all my photos</button></p></div></div></section>`;
   const f = $('#add'), urls = []; onLeave(() => urls.forEach(URL.revokeObjectURL));
   const mine = () => {
-    $('.mine').innerHTML = L.map(p => `<li data-id="${esc(p.id)}">${p.status == 'kept' ? `<button class="shot" data-id="${esc(p.id)}" aria-label="Open"><img src="${esc(file(p))}" alt="" loading="lazy">${badge(p)}</button>` : '<i></i>'}<div><b>${esc(p.place)}, ${esc(p.country)}</b><p>${STATE[p.status]}${p.status == 'kept' ? `, opened ${many(p.views, 'time', 'times')}${told(p) ? ', ' + told(p) : ''}` : ''}</p>${p.reason ? `<p>${esc(p.reason)}</p>` : ''}<p>${p.status == 'checking' ? '<button class="link" data-a="again">Check it now</button> ' : ''}<button class="link" data-a="rm">Delete</button></p></div></li>`).join('') || '<li class="none">Nothing yet. Your first one will show up here.</li>';
+    $('.mine').innerHTML = L.map(p => `<li data-id="${esc(p.id)}">${p.status == 'kept' ? `<button class="shot" data-id="${esc(p.id)}" aria-label="Open"><img src="${esc(file(p))}" alt="" loading="lazy"></button>` : '<i></i>'}<div><b>${esc(p.place)}, ${esc(p.country)}</b><p>${STATE[p.status]}${p.status == 'kept' ? `, opened ${many(p.views, 'time', 'times')}${told(p) ? ', ' + told(p) : ''}` : ''}</p>${p.reason ? `<p>${esc(p.reason)}</p>` : ''}<p>${p.status == 'checking' ? '<button class="link" data-a="again">Check it now</button> ' : ''}<button class="link" data-a="rm">Delete</button></p></div></li>`).join('') || '<li class="none">Nothing yet. Your first one will show up here.</li>';
   }; mine(); listen($('.mine'), () => L);
   const check = async id => {
     const r = await call(location.origin + '/api/review', { method: 'POST', own: true, json: { id } }); const p = L.find(x => x.id == id); if (p) { p.status = r.keep ? 'kept' : 'declined'; p.reason = r.reason; } if (live()) mine(); return r;
@@ -217,43 +210,20 @@ async function adding(live) {
     if (b.dataset.a == 'rm') { if (await remove(p)) { L = L.filter(x => x != p); mine(); } return; }
     b.disabled = true; b.textContent = 'Checking'; try { const r = await check(p.id); toast(r.keep ? 'It is on the wall' : 'Not added this time'); } catch (x) { mine(); toast(x.code == 409 ? 'This one cannot be checked again. Delete it and send it once more.' : 'The checker did not answer. Try again later.'); }
   });
-  // What was chosen: null, a photo, or a video with the second it should start at.
-  let pick = null; const MOST = 30, HEAVY = 50 * 1024 * 1024, moving = x => /^video\//.test(x.type) || /\.(mov|mp4|m4v|webm)$/i.test(x.name);
-  const blank = () => { pick = null; const d = $('.drop'), c = $('#cut'); $('img,video', d)?.remove(); $('span', d).textContent = 'Choose a photo or video'; c.hidden = true; c.innerHTML = ''; };
-  f.f.onchange = () => {
-    const x = f.f.files[0], d = $('.drop'), c = $('#cut'); blank(); $('.err', f).textContent = ''; if (!x) return; const me1 = pick = { file: x, video: moving(x), at: 0 };
-    $('span', d).textContent = 'Choose a different one'; if (pick.video && x.size > HEAVY) { $('.err', f).textContent = `That video is ${Math.round(x.size / 1048576)} MB and the most is 50. Trim it on your phone, or film in 1080p.`; f.f.value = ''; blank(); return; }
-    const u = URL.createObjectURL(x), m = document.createElement(pick.video ? 'video' : 'img'); urls.push(u);
-    if (!pick.video) { m.alt = 'The photo you chose'; m.onerror = e => { e.stopPropagation(); m.remove(); }; m.src = u; d.prepend(m); return; }
-    m.muted = m.playsInline = true; m.preload = 'auto'; m.setAttribute('aria-label', 'The video you chose'); m.onerror = e => { e.stopPropagation(); m.remove(); if (pick == me1) $('span', d).textContent = 'This browser cannot show that video, but you can still send it. The first 30 seconds are used.'; };
-    m.onloadedmetadata = () => {
-      if (pick != me1) return; const long = m.duration; m.currentTime = .1; if (!isFinite(long)) return;
-      if (long < 2) { $('.err', f).textContent = 'That video is shorter than two seconds. Choose a longer one.'; f.f.value = ''; return blank(); }
-      if (long <= MOST + .5) return; const last = Math.min(600, Math.floor(long - MOST)); c.hidden = false;
-      c.innerHTML = `<label>Which 30 seconds?<small id="cw"></small><input type="range" name="at" min="0" max="${last}" step="1" value="0"></label><button type="button" class="link" id="cp1">Play this part</button>`;
-      const r = $('input', c), show = () => { me1.at = +r.value; $('#cw').textContent = `From ${clock(me1.at)} to ${clock(me1.at + MOST)}, out of ${clock(Math.floor(long))}`; r.setAttribute('aria-valuetext', $('#cw').textContent); }; show();
-      r.oninput = () => { show(); m.pause(); m.currentTime = me1.at + .1; }; $('#cp1').onclick = () => { m.currentTime = me1.at; m.play().catch(() => { }); }; m.ontimeupdate = () => { if (m.currentTime > me1.at + MOST) m.pause(); };
-    }; m.src = u; d.prepend(m);
-  };
-  // A video takes a while to leave a phone, so this one shows how far it is.
-  const send = async (path, body, type) => { const a = await bearer(), bar = $('#up'); return new Promise((ok, bad) => { const q = new XMLHttpRequest(); q.open('POST', SB + path); for (const [k, v] of [['apikey', KEY], ['Authorization', 'Bearer ' + a], ['Content-Type', type]]) q.setRequestHeader(k, v); q.upload.onprogress = e => { bar.hidden = false; bar.value = e.loaded / e.total; }; q.onload = () => { bar.hidden = true; q.status < 300 ? ok() : bad(oops(q.status)); }; q.onerror = q.ontimeout = () => { bar.hidden = true; bad(oops(0)); }; q.timeout = 6e5; onLeave(() => q.abort()); q.onabort = () => bad(oops(0)); q.send(body); }); };
-  const TYPE = x => /webm/i.test(x.type + x.name) ? 'video/webm' : /quicktime|\.mov$/i.test(x.type + x.name) ? 'video/quicktime' : 'video/mp4';
+  f.f.onchange = () => { const d = $('.drop'), x = f.f.files[0]; $('img', d)?.remove(); if (!x) return; const u = URL.createObjectURL(x), i = new Image(); urls.push(u); i.alt = 'The photo you chose'; i.src = u; i.onerror = e => { e.stopPropagation(); i.remove(); }; d.prepend(i); $('span', d).textContent = 'Choose a different one'; };
   f.onsubmit = e => {
-    e.preventDefault(); $('#out').innerHTML = ''; const P = pick; if (!P) return;
-    busy(f, P.video ? 'Sending your video' : 'Sending your photo', async () => {
-      const link = f.link.value.trim(); if (link && !away(link)) throw Object.assign(Error(), { say: 'That link is not from a site we can show. Use YouTube, TikTok, Instagram, Vimeo, Reddit, Google Maps or Tripadvisor.' });
-      const v = $('.drop video'), x = P.video ? { w: 720, h: 720 } : await ready(P.file); // a video is measured by the server
-      const id = crypto.randomUUID(), row = { id, place: f.place.value.trim(), country: f.country.value, theme: f.theme.value, line: f.line.value.trim().replace(/\s+/g, ' '), w: x.w, h: x.h, kind: P.video ? 'video' : 'photo', start_at: P.at, link: link ? away(link).href : null };
-      v?.pause();
+    e.preventDefault(); $('#out').innerHTML = '';
+    busy(f, 'Sending your photo', async () => {
+      const x = await ready(f.f.files[0]), id = crypto.randomUUID(), row = { id, place: f.place.value.trim(), country: f.country.value, theme: f.theme.value, line: f.line.value.trim().replace(/\s+/g, ' '), w: x.w, h: x.h };
       try {
         await call('/rest/v1/photos', { method: 'POST', own: true, json: row, headers: { Prefer: 'return=minimal' } });
-      } catch (z) { if (z.o?.message == 'daily limit') z.say = z.o.hint == 'person' ? `That is ${P.video ? 'three videos' : 'ten photos'} today. Come back tomorrow with more.` : `The wall has taken all the ${P.video ? 'videos' : 'photos'} it can today. Try again tomorrow.`; if (z.code == 'signin') z.say = 'You were signed out. Reload the page and sign in again.'; throw z; }
-      try { P.video ? await send(`/storage/v1/object/clips/${me.id}/${id}`, P.file, TYPE(P.file)) : await call(`/storage/v1/object/unchecked/${me.id}/${id}.jpg`, { method: 'POST', own: true, body: x.blob, headers: { 'Content-Type': 'image/jpeg' } }); }
-      catch (z) { call('/rest/v1/photos?id=eq.' + id, { method: 'DELETE', own: true }).catch(() => { }); z.say = `The ${noun(row)} did not finish sending. Try again.`; throw z; }
-      L.unshift({ ...row, user_id: me.id, status: 'checking', views: 0, likes: 0, talk: 0, created_at: new Date().toISOString(), profiles: { handle: me.handle } }); if (!live()) return; mine(); $('.btn', f).textContent = P.video ? 'Preparing and checking it. This can take a minute or two' : 'Having a look at it';
+      } catch (z) { if (z.o?.message == 'daily limit') z.say = z.o.hint == 'person' ? 'That is ten photos today. Come back tomorrow with more.' : 'The wall has taken all the photos it can today. Try again tomorrow.'; if (z.code == 'signin') z.say = 'You were signed out. Reload the page and sign in again.'; throw z; }
+      try { await call(`/storage/v1/object/unchecked/${me.id}/${id}.jpg`, { method: 'POST', own: true, body: x.blob, headers: { 'Content-Type': 'image/jpeg' } }); }
+      catch (z) { call('/rest/v1/photos?id=eq.' + id, { method: 'DELETE', own: true }).catch(() => { }); z.say = 'The photo did not finish sending. Try again.'; throw z; }
+      L.unshift({ ...row, user_id: me.id, status: 'checking', views: 0, likes: 0, talk: 0, created_at: new Date().toISOString(), profiles: { handle: me.handle } }); if (!live()) return; mine(); $('.btn', f).textContent = 'Having a look at it';
       let r = null; try { r = await check(id); } catch { } if (!live()) return;
-      f.reset(); blank(); if (r?.keep && P.video) { const [now] = await list('id=eq.' + id, true).catch(() => []); if (now) L = L.map(p => p.id == id ? now : p); if (!live()) return; mine(); }
-      $('#out').innerHTML = !r ? `<p class="warn">Your ${noun(row)} arrived, but the checker did not answer. It is waiting under “What you shared”, where you can try the check again.</p>` : r.keep ? `<div class="won"><h2>It's on the wall</h2><p>Everyone can see it now, signed ${esc(me.handle)}.</p><a class="btn" href="/people/${esc(me.handle)}">See my page</a></div>` : `<div class="warn"><b>Not added this time.</b> ${esc(r.reason)}</div>`;
+      f.reset(); $('.drop img')?.remove(); $('.drop span').textContent = 'Choose a photo';
+      $('#out').innerHTML = !r ? '<p class="warn">Your photo arrived, but the checker did not answer. It is waiting under “Your photos”, where you can try the check again.</p>' : r.keep ? `<div class="won"><h2>It's on the wall</h2><p>Everyone can see it now, signed ${esc(me.handle)}.</p><a class="btn" href="/people/${esc(me.handle)}">See my page</a></div>` : `<div class="warn"><b>Not added this time.</b> ${esc(r.reason)}</div>`;
       $('#out').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
     });
   };
