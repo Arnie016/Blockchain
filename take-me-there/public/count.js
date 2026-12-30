@@ -1,12 +1,12 @@
 // Counting visits. Vercel counts pages without cookies for everybody. Google Analytics starts only for people who say yes here,
 // never when the browser asks not to be tracked, and it never gets search words, trips, names or who is coming.
 const KEY = 'tmt-count', HOSTS = ['take-me-there-tau.vercel.app', 'takemethere.arnz.dev'];
-const PAGES = ['', 'explore', 'find', 'do', 'country', 'trip', 'plan', 'show', 'connect', 'flights', 'passport', 'photos', 'photo', 'share', 'people', 'bucket', 'reviews', 'operators', 'numbers', 'about', 'terms', 'to'];
-const EVENTS = ['trip_planned', 'show_played', 'options_opened', 'site_checked', 'request_sent', 'connector_copied'];
+const PAGES = ['', 'explore', 'find', 'do', 'country', 'trip', 'plan', 'show', 'connect', 'flights', 'passport', 'photos', 'photo', 'share', 'people', 'bucket', 'reviews', 'with', 'operators', 'numbers', 'about', 'terms', 'to'];
+const EVENTS = ['trip_planned', 'show_played', 'options_opened', 'site_checked', 'request_sent', 'enquiry_started', 'connector_copied'];
 const get = () => { try { return localStorage[KEY]; } catch { return 'no'; } }, no = () => navigator.globalPrivacyControl === true || ['1', 'yes'].includes(navigator.doNotTrack || window.doNotTrack || ''), here = HOSTS.includes(location.hostname);
 export const choice = () => no() ? 'blocked' : get() || '';
 // The address with everything personal cut off: only the kind of page, and the name of an answer page.
-const page = () => { const [a = '', b = ''] = location.pathname.split('/').slice(1); return location.origin + '/' + (PAGES.includes(a) ? a : 'other') + (a == 'to' && /^[a-z0-9-]{3,80}$/.test(b) ? '/' + b : ''); };
+const page = () => { const [a = '', b = ''] = location.pathname.split('/').slice(1); return location.origin + '/' + (PAGES.includes(a) ? a : 'other') + (['to', 'with'].includes(a) && /^[a-z0-9-]{3,80}$/.test(b) ? '/' + b : ''); };
 let frame = null, ready = false, last = ''; const wait = [];
 const tell = (name, more) => { const m = { count: { name, page: page(), more } }; ready ? frame.contentWindow.postMessage(m, location.origin) : wait.push(m); };
 // Google's script runs in an empty page of its own (count.html), because on this page it could read links that hold your dates and party.

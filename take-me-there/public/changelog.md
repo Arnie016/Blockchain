@@ -1,4 +1,7 @@
 # What is new
+## 30 December 2026
+- Every listed host has a short link of their own to share, and their page can be sent on WhatsApp.
+- The form for hosts suggests what guests most want to know before they come: the full price, parking, hot water, food, times and cancelling.
 ## 29 December 2026
 - Speak to the guide in all 22 official Indian languages. New: Assamese, Urdu, Nepali, Konkani, Kashmiri, Sindhi, Sanskrit, Santali, Manipuri, Bodo, Maithili and Dogri. Ten languages are also read aloud. The new twelve are shown on the screen, and read aloud only if your phone has a voice for them.
 - Ask Claude, ChatGPT or another connected assistant how to book a place. It gets the place’s own website, phone and email, and a message ready to send. You make the booking yourself.
