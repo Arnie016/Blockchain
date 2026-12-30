@@ -104,8 +104,11 @@ const ideas = () => [...Object.keys(MEAN)];
 // One place by its name and town, the way the trip page names it.
 let IDX; const get = id => { if (!IDX) { IDX = new Map(); for (const p of load()) IDX.set(p.n + '|' + p.p, p); } const p = IDX.get(id); return p ? card(p) : null; };
 // Wider meanings, used only when planning, where a loose word should still find something.
+const OLD = 'old (?:town|city|quarter)|historic\\w*|medieval|ancient|ruins?|citadels?|fortress(?:es)?|medinas?|madrasa\\w*|madrassa\\w*|medress\\w*|mausoleums?|minarets?|unesco|silk road|caravanserais?|bazaars?';
 const MALABAR = 'malabar food|mappila food|thalassery biryani|kozhikode halwa', MORE = {
   theyyam: 'theyyams?|teyyam|kaliyattam', theyyams: 'theyyams?|teyyam|kaliyattam', teyyam: 'theyyams?|teyyam|kaliyattam', theyam: 'theyyams?|teyyam|kaliyattam', biryani: 'bir[iy]+ani', biriyani: 'bir[iy]+ani',
+  ...Object.fromEntries(['old city', 'old town', 'historic city', 'historic town', 'ancient city', 'old quarter', 'silk road'].map(k => [k, OLD])),
+  craft: 'crafts?|handicrafts?|artisans?|weav(?:ing|ers?)|pottery|ceramics?|workshops?|carpets?|silk', handicraft: 'crafts?|handicrafts?|artisans?|weav(?:ing|ers?)|pottery|ceramics?|carpets?', market: 'markets?|bazaars?|souks?', mountain: 'mountains?|peaks?|summits?|passes|alpine|cable ?cars?', monastery: 'monaster(?:y|ies)|convents?|abbeys?',
   ...Object.fromEntries(['malabar food', 'malabar cuisine', 'malabari food', 'mappila food', 'moplah food', 'north kerala food', 'kozhikode food', 'thalassery food'].map(k => [k, MALABAR])),
   'hawker food': 'hawker\\w*|food cent(?:re|er)s?|kopitiams?|street food|night markets?', hawker: 'hawker\\w*|food cent(?:re|er)s?|kopitiams?', tiger: 'tiger (?:reserve|safari|sanctuary)s?|tigers?(?= (?:in the wild|sightings?|spotting))|(?:see|spot|sighting|home to|population of)[^.]{0,30} tigers?|(?:national park|sanctuary|jungle)[^.]{0,80}tigers?', elephant: 'elephants?', fort: 'forts?|fortress(?:es)?|citadels?',
   food: 'street food|hawker\\w*|night markets?|food (?:stalls?|courts?|markets?|tours?)|cooking class\\w*|local (?:food|dishes|cuisine)', kids: 'kids|children|famil(?:y|ies)|playground|zoo|aquarium|theme park|amusement park', temple: 'temples?|wats?|shrines?|pagodas?|monaster(?:y|ies)', beach: 'beach(?:es)?', sea: 'beach(?:es)?|seaside|coast(?:al|line)?|seafront|islands?',

@@ -7,6 +7,7 @@
 - "Tell us" at the foot of the pages and in the planner: say what is broken, wrong or missing.
 - Look further now searches Instagram too.
 - Fixed: "for two" was taken for something you wanted to see.
+- Better routes: Uzbekistan trips now reach Bukhara, the Lake District is known by name, and one niche wish no longer pushes out the towns nobody should miss.
 - The guide no longer shows its notes about how to word an answer. If a page fails to load, it tries once more by itself, and "Try again" now works.
 - Every listed host has a short link of their own to share, and their page can be sent on WhatsApp.
 - The form for hosts suggests what guests most want to know before they come: the full price, parking, hot water, food, times and cancelling.
