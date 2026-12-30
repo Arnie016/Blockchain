@@ -2,6 +2,7 @@
 ## 30 December 2026
 - Search for a place and a number of days, like "Finland for four days", anywhere on the site and it opens in the planner. A search such as "hiking in Finland" offers a plan beside its results.
 - See all your days at once at the top of the itinerary. Tap one and you are there at once, however long the trip is. The same yellow mark shows which day you are reading.
+- On a phone, the map starts when you open it. It no longer holds up a trip while it is out of sight, or a wish while you type it.
 - The list asks for a "start date" and no longer a "first day", so it is not mistaken for Day 1 of the plan.
 - Photographs that do not load no longer make the page jump.
 - Say what the trip is for: being outdoors, eating well, history, going out, or taking it slow. The itinerary says how many stops really fit.
