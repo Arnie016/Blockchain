@@ -4,6 +4,8 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto
 // Wikimedia Commons stores a file under the first letters of its name's MD5.
 const pic = f => { if (!f) return ''; const h = crypto.createHash('md5').update(f).digest('hex'); return h[0] + '/' + h.slice(0, 2) + '/' + encodeURIComponent(f); };
 let P;
+// Places the guides miss, checked by hand against other sources. An entry here replaces the guide's own entry of the same name and town.
+const EXTRA = require('../data/more.json'), GONE = new Set(['Muthappan Temple|Kannur', 'Parassinikkadavu|Taliparamba', 'Theyyam Temple|Kanhangad', 'Othens Restaurant|Kannur', ...EXTRA.map(e => e.n + '|' + e.p)]); // the first two are the riverside temple again
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function load() {
   if (P) return P;
@@ -11,6 +13,7 @@ function load() {
     const a = JSON.parse(l);
     return { k: a[0], n: a[1], la: a[2], lo: a[3], x: a[4], d: a[5], c: a[6], p: a[7], im: a[8], y: a[9], u: a[10], N: norm(a[1]), D: norm(a[5]), W: norm(a[7] + ' ' + a[6]) };
   });
+  P = P.filter(p => p.c != 'India' || !GONE.has(p.n + '|' + p.p)).concat(EXTRA.map(e => ({ k: e.k, n: e.n, la: e.la, lo: e.lo, x: 1, d: e.d, c: e.c, p: e.p, im: '', y: e.y, u: '', N: norm(e.n), D: norm(e.d), W: norm(e.p + ' ' + e.c) })));
   // Towns with long guides are the ones many travellers go to.
   const n = {}; for (const p of P) n[p.p] = (n[p.p] || 0) + 1; for (const p of P) p.w = Math.min(3, Math.log2(n[p.p]) / 2.2);
   return P;
@@ -101,7 +104,9 @@ const ideas = () => [...Object.keys(MEAN)];
 // One place by its name and town, the way the trip page names it.
 let IDX; const get = id => { if (!IDX) { IDX = new Map(); for (const p of load()) IDX.set(p.n + '|' + p.p, p); } const p = IDX.get(id); return p ? card(p) : null; };
 // Wider meanings, used only when planning, where a loose word should still find something.
-const MORE = {
+const MALABAR = 'malabar food|mappila food|thalassery biryani|kozhikode halwa', MORE = {
+  theyyam: 'theyyams?|teyyam|kaliyattam', theyyams: 'theyyams?|teyyam|kaliyattam', teyyam: 'theyyams?|teyyam|kaliyattam', theyam: 'theyyams?|teyyam|kaliyattam', biryani: 'bir[iy]+ani', biriyani: 'bir[iy]+ani',
+  ...Object.fromEntries(['malabar food', 'malabar cuisine', 'malabari food', 'mappila food', 'moplah food', 'north kerala food', 'kozhikode food', 'thalassery food'].map(k => [k, MALABAR])),
   'hawker food': 'hawker\\w*|food cent(?:re|er)s?|kopitiams?|street food|night markets?', hawker: 'hawker\\w*|food cent(?:re|er)s?|kopitiams?', tiger: 'tiger (?:reserve|safari|sanctuary)s?|tigers?(?= (?:in the wild|sightings?|spotting))|(?:see|spot|sighting|home to|population of)[^.]{0,30} tigers?|(?:national park|sanctuary|jungle)[^.]{0,80}tigers?', elephant: 'elephants?', fort: 'forts?|fortress(?:es)?|citadels?',
   food: 'street food|hawker\\w*|night markets?|food (?:stalls?|courts?|markets?|tours?)|cooking class\\w*|local (?:food|dishes|cuisine)', kids: 'kids|children|famil(?:y|ies)|playground|zoo|aquarium|theme park|amusement park', temple: 'temples?|wats?|shrines?|pagodas?|monaster(?:y|ies)', beach: 'beach(?:es)?', sea: 'beach(?:es)?|seaside|coast(?:al|line)?|seafront|islands?',
   museum: 'museums?', history: 'historic\\w*|ruins?|castles?|fort(?:ress)?|ancient|palaces?|medieval', nature: 'national parks?|forests?|waterfalls?|hik(?:e|es|ing)|nature reserve|gorge|wildlife|lakes?', view: 'view ?points?|panoram\\w*|lookouts?|observation deck|rooftop|(?:great|best|good|beautiful|stunning) views?', shopping: 'markets?|bazaars?|souvenirs?|handicrafts?', art: 'art (?:museum|galler(?:y|ies)|centre|center)|street art|murals?|galler(?:y|ies)', sauna: 'saunas?|hammams?|turkish baths?|spa', nightlife: 'nightlife|live music|night ?clubs?|jazz|rooftop bar', hiking: 'hik(?:e|es|ing)|trek(?:s|king)?|trails?', architecture: 'architect\\w*', music: 'live music|concerts?|jazz|opera|orchestra', church: 'church(?:es)?|cathedrals?|basilicas?', garden: 'gardens?|arboretum|parks?', 'national park': 'national parks?', skiing: 'ski(?:ing|s)?|snowboard\\w*|slopes?', reindeer: 'reindeer', husky: 'husk(?:y|ies)|dog ?sled\\w*', surfing: 'surf\\w*', vegetarian: 'vegetarian|vegan', island: 'islands?', wildlife: 'wildlife|safari|national park|bird ?watching|sanctuary', wine: 'win(?:e|ery|eries)|vineyards?', coffee: 'coffee|roaster\\w*'
@@ -122,4 +127,4 @@ let ALL; function heat(wants, only) { // only: a set of countries, for "in South
   const o = { n, by: Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 24), dots: Object.entries(cell).sort((a, b) => b[1] - a[1]).slice(0, 1400).map(([k, v]) => [...k.split(',').map(Number), v]) };
   if (!T.length && !only) ALL = o; return o;
 }
-module.exports = { find, near, get, ideas, topic, heat, pic, known: w => !!wide(norm(w)), warm: load };
+module.exports = { find, near, get, ideas, EXTRA, GONE, topic, heat, pic, known: w => !!wide(norm(w)), warm: load };

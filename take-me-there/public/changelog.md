@@ -1,5 +1,12 @@
 # What is new
 ## 30 December 2026
+- Theyyam and Malabar food are in the planner, with places checked by hand. The trip reminds you that theyyam is worship and not a show. "North Kerala" works as a place.
+- A trip that asks for something special now starts in a town that has it.
+- Share a trip on WhatsApp, Telegram or by email, with a much shorter link. Print it or save it as a PDF.
+- Agree to a plan: add your name, send the link back, and everyone sees who has said yes. If the trip changes, the names come off.
+- "Tell us" at the foot of the pages and in the planner: say what is broken, wrong or missing.
+- Look further now searches Instagram too.
+- Fixed: "for two" was taken for something you wanted to see.
 - The guide no longer shows its notes about how to word an answer. If a page fails to load, it tries once more by itself, and "Try again" now works.
 - Every listed host has a short link of their own to share, and their page can be sent on WhatsApp.
 - The form for hosts suggests what guests most want to know before they come: the full price, parking, hot water, food, times and cancelling.
