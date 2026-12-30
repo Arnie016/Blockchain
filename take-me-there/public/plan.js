@@ -179,7 +179,11 @@ const hosted = b => { if (!host || bare(b.t) != host.town || X.plan.ask.land != 
 // All the days at once, in order: the shape of the trip before its details. It stays in reach, and shows which day is being read.
 const face = d => { const S = d.slots.map(s => P(s.id)); return S.find(p => p.im && p.k != 'e') || S.find(p => p.k != 'e') || S[0]; };
 const strips = () => X.plan.days.length < 2 ? '' : `<div class="dst" role="group" aria-label="Your days">${X.plan.days.map((d, i) => { const p = face(d); return `<button data-go="${i}"${p ? ` data-id="${esc(p.id)}"` : ''} aria-label="Go to day ${i + 1}, ${esc(bare(X.plan.bases[d.b].t))}${p ? ', ' + esc(p.n) : ''}">${p ? thumb(p) : icon('s')}<b>Day ${i + 1}</b><small>${esc(bare(X.plan.bases[d.b].t))}</small></button>`; }).join('')}</div>`;
-const reading = g => { const L = $$('.dst button', g); if (!L.length) return; let due = 0; const at = () => { due = 0; const y = g.getBoundingClientRect().top + 130; let i = 0; $$('.dy', g).forEach(n => { if (n.getBoundingClientRect().top < y) i = +n.dataset.d; }); if (g.scrollTop + g.clientHeight > g.scrollHeight - 4) return; L.forEach((b, j) => { if (j == i && !b.hasAttribute('aria-current')) { const s = b.parentNode, x = b.offsetLeft; if (x < s.scrollLeft || x + b.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = x - 40; } j == i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); }; g.addEventListener('scroll', () => { due ||= requestAnimationFrame(at); }, { passive: true }); at(); };
+// The tile and the day it stands for carry the same yellow mark.
+const here = (g, i) => { $$('.dy', g).forEach(n => n.classList.toggle('now', +n.dataset.d == i)); $$('.dst button', g).forEach((b, j) => { if (j == i && !b.hasAttribute('aria-current')) { const s = b.parentNode, x = b.offsetLeft; if (x < s.scrollLeft || x + b.offsetWidth > s.scrollLeft + s.clientWidth) s.scrollLeft = x - 40; } j == i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); };
+// A tapped day is there at once. The days then settle a short way, from the side the trip moved. Nothing waits for it, and nothing moves for people who asked for less motion.
+let settle = null; const land = i => { const g = $('.troll'), n = $(`.dy[data-d="${i}"]`); if (!n) return; settle?.cancel(); const from = g.scrollTop; n.scrollIntoView({ block: 'start' }); here(g, i); const way = Math.sign(g.scrollTop - from); if (way && !calm) settle = $('.rt').animate([{ transform: `translateY(${way * 20}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2, 0, 0, 1)' }); };
+const reading = g => { if (!$('.dst', g)) return; let due = 0; const at = () => { due = 0; const y = g.getBoundingClientRect().top + 130; let i = 0; $$('.dy', g).forEach(n => { if (n.getBoundingClientRect().top < y) i = +n.dataset.d; }); if (g.scrollTop + g.clientHeight > g.scrollHeight - 4) return; here(g, i); }; g.addEventListener('scroll', () => { due ||= requestAnimationFrame(at); }, { passive: true }); at(); };
 const purpose = () => { const f = St.fit(X.plan, X.near); if (!f) return ''; const w = esc(f.w.join(', ').replace(/, ([^,]*)$/, ' and $1')); return `<br>${f.n ? `${f.n} of ${f.all} stops fit ${w}.` : `No stop mentions ${w}. Refine the trip to try something else.`}`; };
 const more = (k, h, inner) => `<details class="mr" data-mr="${k}"${unfolded.has(k) ? ' open' : ''}><summary>${h}</summary>${inner}</details>`;
 function drawTrip(fresh) {
@@ -396,7 +400,7 @@ export async function planner(live) {
     if (h.one) return hands('', h.one); if (h.view) return sheet(h.view); if ('adds' in h) { adding = h.adds === '' ? null : +h.adds; return drawTrip(); }
     if ('care' in h) return $('#care')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
     if (h.tick) { const T = X.done; T[h.tick] ? delete T[h.tick] : T[h.tick] = 1; save(); return drawTrip(); }
-    if (h.go) return $(`.dy[data-d="${h.go}"]`)?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); if (h.todo == 'send') return share();
+    if (h.go) return land(+h.go); if (h.todo == 'send') return share();
     if (h.todo == 'check') return hands(); if (h.todo == 'shut') return $('.sp .bad')?.closest('.sp').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
     if (h.todo == 'date') { fix = true; drawTrip(); const n = $('[data-date]'); n.scrollIntoView({ block: 'center' }); n.focus({ preventScroll: true }); try { n.showPicker(); } catch { } return; }
     if ('up' in h || 'dn' in h) { const id = open, [d, i] = where(id); move(id, d, 'up' in h ? i - 1 : i + 2); open = id; drawTrip(); return $(`.alt [data-${'up' in h ? 'up' : 'dn'}]`)?.focus({ preventScroll: true }); }
@@ -426,6 +430,8 @@ export async function planner(live) {
     if ('ck' in h) return check(X, P, save); if ('ckcopy' in h) return copyFound(X); if ('inscopy' in h) return copyCover(X.plan, P, X.fam);
     if ('book' in h) return hands();
   });
+  // A photograph that does not load leaves an icon in its place, so nothing below it moves.
+  root.addEventListener('error', e => { const n = e.target; if (n.tagName == 'IMG' && n.matches('.so img, .dst img')) n.outerHTML = icon(P(n.closest('[data-id]')?.dataset.id)?.k); else if (n.className == 'ban') n.outerHTML = '<div class="ban"></div>'; }, true);
   root.addEventListener('toggle', e => { const k = e.target.dataset?.mr; if (k) e.target.open ? unfolded.add(k) : unfolded.delete(k); }, true);
   // Private host sample for a review on this machine: there is no such file on the live site, and nothing asks for it there.
   if (/^(?:localhost|127\.|192\.168\.|10\.)/.test(location.hostname) && u.searchParams.has('pilot')) fetch('/pilot/host.json').then(r => r.ok ? r.json() : null).then(h => { if (h && live()) { host = h; drawTrip(); } }).catch(() => { });
