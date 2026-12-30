@@ -50,7 +50,7 @@ export async function makeMap(el, on) {
   let pins = [], extra = [], trip = null, hotPin = null, streets = 0, night = true, spin = 0;
 
   const stopSpin = () => { cancelAnimationFrame(spin); spin = 0; };
-  const turn = () => { if (calm) return; stopSpin(); let last = performance.now(); const f = now => { if (!document.hidden) { const c = map.getCenter(); c.lng += (now - last) * .0022; map.setCenter(c); } last = now; spin = requestAnimationFrame(f); }; spin = requestAnimationFrame(f); };
+  const turn = () => { if (calm) return; stopSpin(); let last = performance.now(); const f = now => { if (!document.hidden && getComputedStyle(el).visibility != 'hidden') { const c = map.getCenter(); c.lng += (now - last) * .0022; map.setCenter(c); } last = now; spin = requestAnimationFrame(f); }; spin = requestAnimationFrame(f); };
   for (const e of ['mousedown', 'touchstart', 'wheel']) map.on(e, stopSpin);
   const tip = document.createElement('div'); tip.className = 'mtip'; tip.hidden = true; el.append(tip); let by = {};
   map.on('mousemove', e => { const f = night ? map.queryRenderedFeatures(e.point, { layers: ['land'] })[0] : null; map.getCanvas().style.cursor = f?.properties.on ? 'pointer' : ''; tip.hidden = !f?.properties.on; if (f) { tip.textContent = f.properties.n + (by[f.properties.n] ? ', ' + by[f.properties.n].toLocaleString('en') + (by[f.properties.n] == 1 ? ' place' : ' places') : ''); tip.style.transform = `translate(${e.point.x + 14}px,${e.point.y + 14}px)`; } });

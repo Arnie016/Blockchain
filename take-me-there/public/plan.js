@@ -224,7 +224,8 @@ async function air() {
   f.innerHTML = `Nearest airport to ${esc(bare(t.bases[0].t))} is ${esc(a.city)} (${a.i}).${H ? ` <a href="${gflights(H.i, a.i, D)}" target="_blank" rel="noopener">Flights there</a>, <a href="${gflights(z.i, H.i, D && plus(D, t.ask.days - 1))}" target="_blank" rel="noopener">flights home from ${esc(z.city)}</a>. Prices open live on Google Flights.` : ' Say where you start and the flight searches appear here.'}`;
 }
 const pinned = p => ({ ...p, pic: p.im ? pic(p.im, 330) : '' });
-const drawMap = (mv = true) => { if (!map || !X.plan) return; const T = { ...X.plan, P: Object.fromEntries(X.plan.days.flatMap(d => d.slots.map(s => [s.id, pinned(P(s.id))]))) }; map.size(); map.plan(T, day, mv); };
+// On a phone the streets load when the map is opened, not behind the itinerary.
+const drawMap = (mv = true) => { if (!map || !X.plan) return; if (narrow() && tab != 'map') return map.stopSpin(); const T = { ...X.plan, P: Object.fromEntries(X.plan.days.flatMap(d => d.slots.map(s => [s.id, pinned(P(s.id))]))) }; map.size(); map.plan(T, day, mv); };
 const draw = fresh => { drawAsk(); drawTrip(fresh); if (X.plan) drawMap(); else glow(); };
 let lit = ''; async function glow(h) { if (!map) return; if (h) return map.glow(h); try { map.glow(await (await fetch('/api/plan')).json(), false); if (!lit) map.turn(); } catch { } }
 
@@ -286,7 +287,7 @@ export async function planner(live) {
 
   /* ---------- from a sentence to a trip ---------- */
   const understand = async text => { const b = St.budget(text), words = b ? text.replace(b.cut, ' ') : text; return St.review(text, await post({ read: words.slice(0, 300) }, AbortSignal.timeout(8000)), b); };
-  const reviewing = (q, keep) => { gen++; X.req = keep ? { ...q, keep } : q; ed = fail = ''; job = {}; draft = null; save(); show('ask'); drawAsk(); $('.rv h1')?.focus({ preventScroll: true }); tell('Check what I understood, then press Organize my trip'); };
+  const reviewing = (q, keep) => { gen++; X.req = keep ? { ...q, keep } : q; ed = fail = ''; job = {}; draft = null; save(); show('ask'); drawAsk(); if (narrow()) map?.stopSpin(); $('.rv h1')?.focus({ preventScroll: true }); tell('Check what I understood, then press Organize my trip'); };
   async function organize() {
     const q = X.req; if (!q || job.on) return; if (St.missing(q)) { ed = 'land'; return drawAsk(); }
     if (X.plan && X.made == St.keyOf(q)) { X.req = null; save(); drawAsk(); return reveal(); } // the same wish again: the trip is already there
@@ -423,7 +424,7 @@ export async function planner(live) {
   // Private host sample for a review on this machine: there is no such file on the live site, and nothing asks for it there.
   if (/^(?:localhost|127\.|192\.168\.|10\.)/.test(location.hostname) && u.searchParams.has('pilot')) fetch('/pilot/host.json').then(r => r.ok ? r.json() : null).then(h => { if (h && live()) { host = h; drawTrip(); } }).catch(() => { });
   // With the keyboard up, the planner is as tall as what is left, and the site's own menu makes room.
-  const vv = window.visualViewport, room = () => { const kb = narrow() && vv && innerHeight - vv.height > 140; document.body.classList.toggle('kb', !!kb); root.style.setProperty('--vvh', kb ? vv.height + 'px' : ''); if (kb) scrollTo(0, 0); }; vv?.addEventListener('resize', room); onLeave(() => { vv?.removeEventListener('resize', room); document.body.classList.remove('kb'); });
+  const vv = window.visualViewport, room = () => { const kb = narrow() && vv && innerHeight - vv.height > 140; document.body.classList.toggle('kb', !!kb); root.style.setProperty('--vvh', kb ? vv.height + 'px' : ''); if (kb) scrollTo(0, 0); }; vv?.addEventListener('resize', room); const wide = matchMedia('(min-width:961px)'), turned = () => drawMap(); wide.addEventListener('change', turned); onLeave(() => { wide.removeEventListener('change', turned); vv?.removeEventListener('resize', room); document.body.classList.remove('kb'); });
   const hit = p => place(p, X.plan && p.c == X.plan.ask.land ? { on: () => !!where(p.n + '|' + p.p), flip: () => where(p.n + '|' + p.p) ? drop(p.n + '|' + p.p) : add(p), add: 'Add to this trip', off: 'Take it off this trip' } : null);
   root.addEventListener('pointerover', e => { if (e.pointerType != 'mouse') return; const el = e.target.closest('.sp, .nm[data-id]'); map?.hot(el ? pinned(P(el.dataset.id) || {}) : null); });
   const back = () => { if (!X.plan) drawAsk(); }; $('#place').addEventListener('close', back); onLeave(() => $('#place').removeEventListener('close', back));
