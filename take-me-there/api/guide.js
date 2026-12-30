@@ -235,7 +235,8 @@ module.exports = async (req, res) => {
           live.on('text', x => { one.first ||= Date.now(); feed(x); });
           const r = await live.finalMessage(); now1 = null;
           steps.push({ ...one, model: r.model || t.model, t1: Date.now(), output: { role: 'assistant', content: noted(r.content) }, usage: r.usage, stop: r.stop_reason });
-          for (const x of r.content) if (x.type == 'thinking' && x.thinking) write({ t: 'think', v: String(x.thinking).slice(0, 900) });
+          // Its notes on what to look up are shown as steps. Its notes on how to word the answer are not: the answer follows them.
+          if (r.stop_reason == 'tool_use') for (const x of r.content) if (x.type == 'thinking' && x.thinking) write({ t: 'think', v: String(x.thinking).slice(0, 900) });
           if (r.stop_reason == 'refusal') { if (!said && !buf.trim()) feed(DECLINE); break; }
           const cut = r.content.findLastIndex(x => x.type == 'fallback'), calls = r.content.filter((x, j) => x.type == 'tool_use' && j > cut);
           if (r.stop_reason != 'tool_use' || !calls.length) { // it drew the trip and then said nothing: ask once for the words

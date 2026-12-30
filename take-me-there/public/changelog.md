@@ -1,5 +1,6 @@
 # What is new
 ## 30 December 2026
+- The guide no longer shows its notes about how to word an answer. If a page fails to load, it tries once more by itself, and "Try again" now works.
 - Every listed host has a short link of their own to share, and their page can be sent on WhatsApp.
 - The form for hosts suggests what guests most want to know before they come: the full price, parking, hot water, food, times and cancelling.
 ## 29 December 2026
