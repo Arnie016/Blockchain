@@ -1,5 +1,9 @@
 # What is new
 ## 30 December 2026
+- Planning on a phone is simpler. Say your wish, check what was understood, and press "Organize my trip". The itinerary opens by itself, and a saved trip opens on the itinerary too.
+- Every stop says why it is there and has one clear next step: details, availability, or directions. "Before you go" lists what is still open.
+- Swap, move, keep, add or take off a stop, with Undo right there. A new answer never replaces a change you made yourself: you choose which one to keep.
+- Every stop says how sure its price and times are. "Booked" is only ever something you mark yourself.
 - Theyyam and Malabar food are in the planner, with places checked by hand. The trip reminds you that theyyam is worship and not a show. "North Kerala" works as a place.
 - A trip that asks for something special now starts in a town that has it.
 - Share a trip on WhatsApp, Telegram or by email, with a much shorter link. Print it or save it as a PDF.

@@ -1,0 +1,9 @@
+{
+  "note": "A made-up mangrove host in the shape of a real one, for tests. Not a listing. A real host's sample stays off the public repository until they agree to be published.",
+  "name": "Example Mangrove Host", "land": "Malaysia", "town": "Langkawi", "url": "https://host.example/tours", "read": "2026-12-30",
+  "choices": [
+    { "id": "kayak", "name": "Mangrove kayaking with lunch, 4 hours", "paddle": true, "pickup": false, "lunch": true, "price": "MYR 100", "about": "A guide leads you by kayak, with lunch", "url": "https://host.example/tour/kayak" },
+    { "id": "kayak-pickup", "name": "Mangrove kayaking with lunch and pickup, 6 hours", "paddle": true, "pickup": true, "lunch": true, "boat": true, "price": "MYR 200", "about": "Hotel pickup, a boat ride, about 2 hours of kayaking, and lunch", "url": "https://host.example/tour/kayak-pickup" },
+    { "id": "boat", "name": "Mangrove safari by boat with lunch and pickup, 6 hours", "paddle": false, "pickup": true, "lunch": true, "boat": true, "price": "", "about": "Hotel or port pickup, a boat all the way, and lunch", "url": "https://host.example/tour/boat" }
+  ]
+}

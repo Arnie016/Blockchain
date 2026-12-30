@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
   const b = req.body && typeof req.body == 'object' ? req.body : {}, a = b.ask && typeof b.ask == 'object' ? b.ask : {};
   if (!b.family && typeof b.people == 'string' && b.people) b.family = F.people(b.people.slice(0, 200)).who; // who is going, in words
   if (typeof b.read == 'string') { // a sentence, while it is still being typed: what was understood, and where on Earth it is
-    const { who, rest } = F.people(b.read.slice(0, 300)), said = P.read(rest); return out(200, { said, people: who ? [F.said(who), ...who.food.map(f => F.DIET[f])].filter(Boolean).join(', ') : '', ...(said.want?.length || said.part ? P.heat(said.want, said.part) : { n: 0, by: [], dots: [] }) });
+    const { who, rest } = F.people(b.read.slice(0, 300)), said = P.read(rest); return out(200, { said, who: who || null, ask: P.merge(null, said), people: who ? [F.said(who), ...who.food.map(f => F.DIET[f])].filter(Boolean).join(', ') : '', ...(said.want?.length || said.part ? P.heat(said.want, said.part) : { n: 0, by: [], dots: [] }) });
   }
   if (b.show && typeof b.show == 'object') { // the trip as a short show. Its sentences come from here, so they may be signed for the paid voice, a few shows a day for each visitor
     const r = require('../lib/show.js')({ ...b.show, who: b.family }); if (!r) return out(404, { error: 'This trip could not be opened.' });
