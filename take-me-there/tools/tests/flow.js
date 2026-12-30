@@ -5,7 +5,7 @@ const P = require(R + 'lib/plan.js'), F = require(R + 'lib/family.js'), HOST = J
 (async () => {
   const S = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(R + 'public/steps.js', 'utf8')));
   const see = t => { const b = S.budget(t), { who, rest } = F.people(b ? t.replace(b.cut, ' ') : t), said = P.read(rest); return S.review(t, { said, who, ask: P.merge(null, said) }, b); }, plan = q => P.make({ ...S.share(q)[0], who: q.who, must: [], no: [] });
-  let q = see('3 days in Langkawi, staying near Pantai Cenang, mangroves, good vegetarian food, relaxed pace, two people.');
+  const T0 = plan => S.todo({ plan }); let q = see('3 days in Langkawi, staying near Pantai Cenang, mangroves, good vegetarian food, relaxed pace, two people.');
   ok('the example is understood whole', q.area == 'Langkawi' && q.land == 'Malaysia' && q.days == 3 && q.pace == 1 && q.near == 'Pantai Cenang' && q.who.a == 2 && q.who.food[0] == 'veg' && q.want.includes('mangroves') && !q.want.some(w => /stay/.test(w)), q);
   ok('only the dates were not said', q.guess.join() == 'when', q.guess);
   const t = plan(q); ok('three days are drawn, with no stop twice', t.days.length == 3 && new Set(t.days.flatMap(d => d.slots.map(s => s.id))).size == t.days.flatMap(d => d.slots).length);
@@ -20,6 +20,15 @@ const P = require(R + 'lib/plan.js'), F = require(R + 'lib/family.js'), HOST = J
   // One answer about where things stand, and which answer may land.
   ok('stages', [{}, { req: 1 }, { plan: 1 }, { plan: 1, edited: 1 }, { plan: 1, held: 1 }, { req: 1, busy: 1 }, { req: 1, failed: 'x' }].map(S.stage).join() == 'empty,draft,ready,edited,held,busy,failed');
   ok('the newest request wins, and never over a change by hand', S.accept({ mine: 1, newest: 2, rev: 0, now: 0, wish: 1 }) == 'drop' && S.accept({ mine: 2, newest: 2, rev: 0, now: 1, wish: 1 }) == 'hold' && S.accept({ mine: 2, newest: 2, rev: 1, now: 1, wish: 1 }) == 'use' && S.accept({ mine: 2, newest: 2, rev: 1, now: 1, wish: false }) == 'hold');
+  // What the trip is for.
+  q = see('Finland for four days'); ok('Finland for four days is a place and a number of days', q.land == 'Finland' && q.days == 4 && !q.guess.includes('days') && !q.want.length, q);
+  ok('every goal can be set and taken back', S.GOALS.every(([id]) => { const a = { ...q, ...S.aim(q, id) }, z = { ...a, ...S.aim(a, id) }; return !S.aimed(q, id) && S.aimed(a, id) && !S.aimed(z, id) && z.want.join() == q.want.join() && z.pace == q.pace && z.guess.includes('pace'); }));
+  ok('a goal changes the days that are drawn', ['out', 'eat', 'past', 'late'].every(id => { const f = S.fit(plan({ ...q, ...S.aim(q, id) })); return f.n > 0 && f.n <= f.all; }) && S.fit(plan(q)) === null);
+  ok('where they sleep is not counted as a goal', !S.fit(t, 'Pantai Cenang').w.some(x => /cenang/i.test(x)) && S.fit(t, 'Pantai Cenang').n > 0, S.fit(t, 'Pantai Cenang'));
+  q = see('Finland for four days, we want to relax'); ok('relax is a pace and not a thing to look for', q.pace == 1 && !q.want.length && !q.guess.includes('pace'), q);
+  q = see('Finland for four days with friends to see the northern lights'); ok('a number of friends nobody gave stays a guess', q.who.kind == 'friends' && q.guess.includes('who') && q.want.join() == 'northern lights' && !see('Finland, 4 days with 3 friends').guess.includes('who'), q);
+  ok('northern lights need dark nights', S.dark(q.want, 0) && !S.dark(q.want, 2) && !S.dark(q.want, 9) && /too light/.test(S.dark(q.want, 6)) && !S.dark(['museums'], 6));
+  const G4 = S.todo({ plan: t, group: 1 }); ok('friends are asked after the date and before the bed', G4.map(x => x.do).slice(0, 3).join() == 'date,send,bed' && !G4[1].ok && S.todo({ plan: t, group: 1, others: 1 })[1].ok && S.todo({ plan: t, answer: 'open' })[0].do == 'send' && !T0(t).some(x => x.do == 'send'));
   // What is said about a stop.
   const at = '2026-12-30T10:00:00Z', kinds = [S.status({}, null), S.status({ u: 'x' }, null), S.status({ u: 'x' }, { k: 'link', at }), S.status({ u: 'x' }, { k: 'checked', at, src: 'x.org', t: 'there was room' }), S.status({ u: 'x' }, { k: 'you', at })];
   ok('five states, five sentences', new Set(kinds.map(x => x.k)).size == 5 && kinds.slice(1, 4).every(x => /not (?:checked|booked)/i.test(x.t)) && /x\.org/.test(kinds[3].t) && /^You marked/.test(kinds[4].t) && !kinds.slice(0, 4).some(x => /confirmed|^booked/i.test(x.t)), kinds);

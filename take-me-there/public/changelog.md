@@ -1,5 +1,10 @@
 # What is new
 ## 30 December 2026
+- Search for a place and a number of days, like "Finland for four days", anywhere on the site and it opens in the planner. A search such as "hiking in Finland" offers a plan beside its results.
+- See all your days at once at the top of the itinerary. Tap one to go to it, and the row shows which day you are reading.
+- Say what the trip is for: being outdoors, eating well, history, going out, or taking it slow. The itinerary says how many stops really fit.
+- Going with friends? Sending them the plan is now a step on your list, before you look for a bed. Whoever opens your link is asked to agree or change it first.
+- Trips for the northern lights say which months are dark enough.
 - Planning on a phone is simpler. Say your wish, check what was understood, and press "Organize my trip". The itinerary opens by itself, and a saved trip opens on the itinerary too.
 - Every stop says why it is there and has one clear next step: details, availability, or directions. "Before you go" lists what is still open.
 - Swap, move, keep, add or take off a stop, with Undo right there. A new answer never replaces a change you made yourself: you choose which one to keep.

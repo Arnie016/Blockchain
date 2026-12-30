@@ -28,11 +28,24 @@ export function against(b, sums, people, days) {
 
 /* ---------- what was understood ---------- */
 const DULL = /^(?:hotel |free |with )*(?:pick ?-?up|transfers?|drop ?-?off|budget|kid friendly|family friendly|total|max(?:imum)?|cheap|each|per person)(?: (?:pick ?-?up|transfers?|included|from .*))*$/;
+// What a trip can be for. Each one is only words the planner already matches, or a pace, so choosing it really changes the days.
+export const GOALS = [['out', 'Be outdoors', ['nature', 'hiking']], ['eat', 'Eat well', ['local food', 'market']], ['past', 'Learn its history', ['history', 'museums']], ['late', 'Go out at night', ['nightlife', 'live music']], ['slow', 'Take it slow', []]];
+export const aimed = (q, id) => { const w = GOALS.find(g => g[0] == id)[2]; return w.length ? w.every(x => q.want.includes(x)) : q.pace == 1; };
+export function aim(q, id) {
+  const w = GOALS.find(g => g[0] == id)[2], on = aimed(q, id); if (!w.length) return { pace: on ? 2 : 1, guess: on ? [...new Set([...q.guess, 'pace'])] : q.guess.filter(x => x != 'pace') };
+  const rest = q.want.filter(x => !w.includes(x)); return { want: on ? rest : [...rest, ...w].slice(-5) };
+}
+// Northern lights need dark nights. Visit Finland gives late August to early April: visitfinland.com/en/articles/the-best-times-to-see-northern-lights
+const LIGHTS = /northern lights|aurora(?! australis)/;
+export const dark = (want, month) => !(want || []).some(w => LIGHTS.test(flat(w))) ? '' : !month ? 'Northern lights need dark nights, so go between late August and early April.' : month > 4 && month < 8 ? 'The nights are too light for northern lights then. Go between late August and early April.' : '';
+// How much of the trip answers what they came for, counted from the planner's own matches.
+export const fit = (plan, near = '') => { const w = (plan.ask.want || []).filter(x => flat(x) != flat(near)), S = plan.days.flatMap(d => d.slots); return w.length ? { w, n: S.filter(s => s.y?.some(y => w.some(x => flat(x) == flat(y)))).length, all: S.length } : null; };
 // Everything the page shows before a trip is drawn. `guess` holds what nobody said, so the page can mark it.
 export function review(text, r, b = budget(text)) {
   const s = r.said || {}, a = r.ask || {}, near = s.near && (String(text).match(new RegExp(s.near.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))?.[0] || s.near), guess = [];
-  if (!s.days) guess.push('days'); if (!r.who) guess.push('who'); if (!s.month && !s.date && !s.season) guess.push('when'); if (!s.pace) guess.push('pace');
-  return { text: String(text), land: a.land || '', area: a.area || '', part: s.part || '', days: a.days || 5, month: a.month || 0, date: a.date || '', pace: a.pace || 2, want: (a.want || []).filter(w => !DULL.test(w)), not: a.not || [], near: near || '', who: r.who || null, budget: b, same: s.same || [], then: (s.also || []).filter(l => l != a.land).slice(0, 3), by: a.land ? [] : (r.by || []).slice(0, 9), n: r.n || 0, guess };
+  const rest = (a.want || []).filter(w => /^(?:relax|chill|unwind|rest|slow down)(?:ing|ed)?$/.test(w)), slow = rest.length && !s.pace;
+  if (!s.days) guess.push('days'); if (!r.who || r.who.about) guess.push('who'); if (!s.month && !s.date && !s.season) guess.push('when'); if (!s.pace && !slow) guess.push('pace');
+  return { text: String(text), land: a.land || '', area: a.area || '', part: s.part || '', days: a.days || 5, month: a.month || 0, date: a.date || '', pace: slow ? 1 : a.pace || 2, want: (a.want || []).filter(w => !DULL.test(w) && !rest.includes(w)), not: a.not || [], near: near || '', who: r.who || null, budget: b, same: s.same || [], then: (s.also || []).filter(l => l != a.land).slice(0, 3), by: a.land ? [] : (r.by || []).slice(0, 9), n: r.n || 0, guess };
 }
 // The least that has to be known. Dates can wait.
 export const missing = q => !q ? 'text' : !q.land ? 'land' : '';
@@ -77,9 +90,12 @@ const TRIP = { bugs: 1, water: 1, swim: 1, rain: 1, heat: 1, cold: 1, strike: 1,
 export const safety = (see, hush = []) => (see || []).filter(n => (TRIP[n.id] || /^road|^climb|^alt|^cold|^safe/.test(n.id)) && !hush.includes(n.id + n.t));
 export const beside = (see, id, hush = []) => safety(see, hush).filter(n => /^(?:boat|door|hard|theyyam)$/.test(n.id) && n.fix?.some(f => (f.do.t == 'show' && f.do.ids?.length == 1 && f.do.ids[0] == id) || (f.do.t == 'swap' && f.do.id == id)));
 // The short list, in the order the things have to happen. Each one is done when the trip says so, or when it is ticked.
-export function todo({ plan, done = {}, marks = {}, near = '', shut = 0 }) {
+export function todo({ plan, done = {}, marks = {}, near = '', shut = 0, group = 0, others = 0, answer = '' }) {
   const a = plan.ask, L = [], at = 'c:' + a.land + ':', S = plan.days.flatMap(d => d.slots.map(s => ({ s, p: plan.P[s.id] }))).filter(x => x.p);
-  L.push({ id: at + 'date', do: 'date', t: a.date ? 'First day chosen' : 'Choose your first day', l: 'Choose a day', ok: !!a.date, auto: 1 });
+  // Someone who was sent this trip answers first. Someone going with friends asks them before any bed is paid for.
+  if (answer) L.push({ id: at + 'answer', do: 'send', t: answer == 'yes' ? 'You agreed to this plan' : 'Say if you agree, or change something first', l: 'Answer', ok: answer == 'yes', auto: answer == 'yes' });
+  L.push({ id: at + 'date', do: 'date', t: a.date ? 'First day chosen' : dark(a.want, 0) ? 'Choose a first day between late August and early April' : 'Choose your first day', l: 'Choose a day', ok: !!a.date, auto: 1 });
+  if (group) L.push({ id: at + 'send', do: 'send', t: others ? `${many(others, 'friend has', 'friends have')} agreed to this plan` : 'Send the plan to your friends, so they can change it or agree', l: 'Send it', ok: others > 0, auto: others > 0 });
   plan.bases.forEach((b, i) => { if (b.n) L.push({ id: at + 'bed:' + b.t, do: 'bed', b: i, t: `Find a place to stay ${near && plan.bases.length == 1 ? 'near ' + near : 'in ' + bare(b.t)}, ${many(b.n, 'night', 'nights')}`, l: 'Find accommodation' }); });
   if (shut) L.push({ id: at + 'shut', do: 'shut', t: `${many(shut, 'stop is', 'stops are')} closed on the day you go`, l: 'Show', auto: 1 });
   const C = S.filter(x => act(x.p, marks[x.s.id]).do == 'one'), left = C.filter(x => !marks[x.s.id] || marks[x.s.id].k == 'link').length;
