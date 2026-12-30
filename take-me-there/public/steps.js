@@ -94,7 +94,8 @@ export function todo({ plan, done = {}, marks = {}, near = '', shut = 0, group =
   const a = plan.ask, L = [], at = 'c:' + a.land + ':', S = plan.days.flatMap(d => d.slots.map(s => ({ s, p: plan.P[s.id] }))).filter(x => x.p);
   // Someone who was sent this trip answers first. Someone going with friends asks them before any bed is paid for.
   if (answer) L.push({ id: at + 'answer', do: 'send', t: answer == 'yes' ? 'You agreed to this plan' : 'Say if you agree, or change something first', l: 'Answer', ok: answer == 'yes', auto: answer == 'yes' });
-  L.push({ id: at + 'date', do: 'date', t: a.date ? 'First day chosen' : dark(a.want, 0) ? 'Choose a first day between late August and early April' : 'Choose your first day', l: 'Choose a day', ok: !!a.date, auto: 1 });
+  // A start date is a date on the calendar. It never says "first day", which reads like Day 1 of the plan.
+  L.push({ id: at + 'date', do: 'date', t: a.date ? 'Start date set' : dark(a.want, 0) ? 'Set a start date between late August and early April' : 'Set your start date', l: 'Pick a date', ok: !!a.date, auto: 1 });
   if (group) L.push({ id: at + 'send', do: 'send', t: others ? `${many(others, 'friend has', 'friends have')} agreed to this plan` : 'Send the plan to your friends, so they can change it or agree', l: 'Send it', ok: others > 0, auto: others > 0 });
   plan.bases.forEach((b, i) => { if (b.n) L.push({ id: at + 'bed:' + b.t, do: 'bed', b: i, t: `Find a place to stay ${near && plan.bases.length == 1 ? 'near ' + near : 'in ' + bare(b.t)}, ${many(b.n, 'night', 'nights')}`, l: 'Find accommodation' }); });
   if (shut) L.push({ id: at + 'shut', do: 'shut', t: `${many(shut, 'stop is', 'stops are')} closed on the day you go`, l: 'Show', auto: 1 });
