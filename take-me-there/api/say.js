@@ -5,7 +5,7 @@ const { voices } = require('../lib/voice.js'), sarvam = require('../lib/sarvam.j
 module.exports = async (req, res) => {
   const key = process.env.DEEPGRAM_API_KEY, u = new URL(req.url, 'http://x'), t = u.searchParams.get('t') || '', l = u.searchParams.get('l') || 'en', k = u.searchParams.get('k') || '';
   const no = (code, why) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify({ error: why })); };
-  const voice = voices()[l.slice(0, 2).toLowerCase()];
+  const voice = voices()[sarvam.main(l)];
   if (!key || !(voice || sarvam.on(l))) return no(404, 'off');
   const want = createHmac('sha256', key).update('say|' + l + '|' + t).digest('hex').slice(0, 32);
   if (!t || t.length > 500 || k.length != 32 || !timingSafeEqual(Buffer.from(k), Buffer.from(want))) return no(403, 'unsigned');

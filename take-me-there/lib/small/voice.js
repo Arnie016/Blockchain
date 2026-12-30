@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
   const key = process.env.DEEPGRAM_API_KEY, oidc = req.headers['x-vercel-oidc-token'], out = { ears: 'browser', voice: 'browser' };
   res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
   const l = new URL(req.url, 'http://x').searchParams.get('l');
-  if (key && sarvam.on(l)) { out.ears = 'record'; out.voice = 'sarvam'; } // recorded on the page, understood in /api/hear, which counts the use
+  if (key && sarvam.hears(l)) { out.ears = 'record'; if (sarvam.on(l)) out.voice = 'sarvam'; } // recorded on the page, understood in /api/hear, which counts the use
   else if (key) {
     out.voice = 'deepgram'; out.speaks = Object.keys(voices());
     if (req.method == 'POST' && oidc) try {

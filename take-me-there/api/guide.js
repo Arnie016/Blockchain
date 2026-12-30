@@ -263,7 +263,7 @@ module.exports = async (req, res) => {
   // and no answer counts as a no, so the daily limit is a real ceiling on what the site can spend.
   const spotted = G.spot(last.text); if (spotted) notice(spotted); // clear cases show at once, whoever answers
   const g = await tell({ do: 'gate', sid: b.sid, who: b.who, mode: op ? 'ask' : mode, lang, land: String(req.headers['x-vercel-ip-country'] || '').toUpperCase(), op: op?.id, voice: b.voice === true, q });
-  sign = !!(dg && g?.id && (voices()[lang.slice(0, 2).toLowerCase()] || require('../lib/sarvam.js').on(lang)));
+  sign = !!(dg && g?.id && (voices()[lang.split('-')[0].toLowerCase()] || require('../lib/sarvam.js').on(lang)));
   const ok = g?.ai === true && tries.length ? await ai().catch(() => false) : false;
   if (!ok) { reset(); via = 'rules'; wordsFirst = true; try { await plain(); flush(); } catch (e) { err = 'rules ' + String(e.message).slice(0, 160); console.error('guide:', err); write({ t: 'say', v: 'Something went wrong on my side. Please ask again.' }); } }
   write({ t: 'end', via, ms: Date.now() - t0 });

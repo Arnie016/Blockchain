@@ -22,7 +22,7 @@ const FEATURE = { make_plan: 'plan', change_plan: 'plan', trip_cost: 'costs', wi
 // One turn of the guide. Only fixed words come out of here, never a word the traveller wrote.
 const ask = ({ q = '', mode = '', lang = '', voice, via = '', used = [], notice = '', land = '', err = '' }) => {
   const T = TOPIC.filter(([, r]) => r.test(q)).map(([k]) => k).slice(0, 3), risk = notice || G.spot(q), L = [...new Set([...lands(q), land].filter(Boolean))].slice(0, 3), F = [...new Set(used.map(u => FEATURE[u]).filter(Boolean))].slice(0, 4);
-  return ['area:' + (mode == 'ask' ? 'operator' : 'guide'), ...(T.length ? T : ['other']).map(t => 'topic:' + t), ...L.map(l => 'country:' + slug(l)), ...(L.length > 1 ? ['trip:several-countries'] : []), 'risk:' + (risk || 'none'), ...F.map(f => 'used:' + f), 'language:' + (slug(lang.slice(0, 2)) || 'unknown'), ...(voice ? ['by:voice'] : []), 'answered:' + (via || 'nobody'), ...(err ? ['check:failed-first'] : [])];
+  return ['area:' + (mode == 'ask' ? 'operator' : 'guide'), ...(T.length ? T : ['other']).map(t => 'topic:' + t), ...L.map(l => 'country:' + slug(l)), ...(L.length > 1 ? ['trip:several-countries'] : []), 'risk:' + (risk || 'none'), ...F.map(f => 'used:' + f), 'language:' + (slug(lang.split('-')[0].slice(0, 3)) || 'unknown'), ...(voice ? ['by:voice'] : []), 'answered:' + (via || 'nobody'), ...(err ? ['check:failed-first'] : [])];
 };
 
 // One email that arrived. A label is only a drawer to put it in: nothing is ever answered, paid or agreed to because of one.
