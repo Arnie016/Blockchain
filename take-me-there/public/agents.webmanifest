@@ -1,0 +1,8 @@
+{
+  "id": "/agents", "name": "Take me there for travel agents", "short_name": "Agent desk", "description": "Plan client trips, see every change before it happens, and send a clear itinerary.",
+  "start_url": "/agents", "scope": "/", "display": "standalone", "background_color": "#ffffff", "theme_color": "#141B4D", "categories": ["travel", "business"],
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/img/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
