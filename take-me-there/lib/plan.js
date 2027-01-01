@@ -215,7 +215,7 @@ function make(q) {
   // Other choices for each stop: close to it, the same sort of thing, and not already on the trip.
   for (const d of out) for (const s of d.slots) { const L = s._ || []; s.alt = L.filter(p => !used.has(p.id)).slice(0, 5).map(put); delete s._; const p = P[s.id]; if (d.date && shut(p.h, new Date(d.date + 'T12:00Z').getUTCDay())) s.shut = 1; }
   // Which wish a stop answers, so the page can say why it is there without guessing from prose.
-  const diet = who?.food.length ? who.food.map(f => F.DIET[f]).join(' and ') : ''; for (const d of out) for (const s of d.slots) { const p = P[s.id], y = wants.filter(x => x.m.test({ N: norm(p.n), D: norm(p.d) })).map(x => x.w); if (diet && p.k == 'e' && F.fit({ ...p, N: norm(p.n), D: norm(p.d) }, who, bands) > 4) y.push(diet); if (y.length) s.y = y; }
+  const diet = who?.food.length ? who.food.map(f => F.DIET[f]).join(' and ') : ''; for (const d of out) for (const s of d.slots) { const p = P[s.id], y = wants.filter(x => x.m.test({ N: norm(p.n), D: norm(p.d) }) || (p.k == 'e' && /^(?:good |local |great )?(?:food|eating|restaurants?)$/.test(x.w))).map(x => x.w); /* somewhere to eat answers a plain wish for food */ if (diet && p.k == 'e' && F.fit({ ...p, N: norm(p.n), D: norm(p.d) }, who, bands) > 4) y.push(diet); if (y.length) s.y = y; }
   for (const x of wants) { x.hits = O.L.filter(p => V.has(p) && x.m.test(p)).length; const on = out.some(d => d.slots.some(s => { const p = P[s.id]; return x.m.test({ N: norm(p.n), D: norm(p.d) }); })); x.on = on;
     if (!x.hits) notes.push({ t: 'none', w: x.w }); else if (!on) notes.push({ t: 'far', w: x.w }); }
   let far = 0; route.slice(1).forEach((t, i) => far += km(route[i], t));

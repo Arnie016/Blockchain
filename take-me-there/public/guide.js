@@ -2,6 +2,7 @@
 import { $, $$, esc, main, onLeave, toast } from '/app.js';
 import { did } from '/count.js';
 import { notice } from '/notice.js';
+import { pointed } from '/steps.js';
 import { LANGS, V, mem, uuid, who, say, hush, silent, mute, ear } from '/voice.js';
 
 const SB = 'https://uotidixfqtxldmhtmfzg.supabase.co', KEY = 'sb_publishable_B87fjOkbgG1b41I71I3kzQ_dL2IaRAr';
@@ -29,7 +30,7 @@ export async function guide(live, name) {
     <div class="gset"><label>Language <select id="glang">${LANGS.map(l => `<option value="${l[0]}"${l[0] == V.lang ? ' selected' : ''}>${esc(l[1])}</option>`).join('')}</select></label><label class="gtick"><input type="checkbox" id="galoud"${V.aloud ? ' checked' : ''}> Read answers aloud</label></div></div>
   <aside class="gplan"><h2>${esc(o.name)}</h2><p>${esc(o.about)}</p><button class="btn" id="gw">Write to them</button><div class="gwrite form"></div><p><a class="link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Ask about ${o.name}: ${location.origin}/with/${o.slug}`)}">Share on WhatsApp</a></p><p class="soft grisk">You travel at your own risk. Prices, times and availability are for the operator to tell you.</p></aside></div></section>`;
   const log = $('#glog'), q = $('#gq'); let busy = false;
-  const draw = () => { log.innerHTML = T.turns.length ? T.turns.map(t => `<div class="gturn"><p class="gme" dir="auto"><span class="soft">You</span> ${esc(t.q)}</p>${(t.notes || []).map(notice).join('')}<p class="gsay${t.says.length ? '' : ' wait'}" dir="auto">${t.says.map(esc).join(' ')}</p></div>`).join('') : '<div class="gstart"><p>Ask what you would ask them: what they run, when, for whom.</p></div>'; const v = T.turns.at(-1)?.via; $('#gnote').textContent = v == 'rules' ? 'Simple mode: the AI is not answering right now, so replies are in English.' : v ? 'Answered by AI from what they wrote. It can be wrong: ask them before you rely on it.' : ''; };
+  const draw = () => { log.innerHTML = T.turns.length ? T.turns.map(t => `<div class="gturn"><p class="gme" dir="auto"><span class="soft">You</span> ${esc(t.q)}</p>${(t.notes || []).map(notice).join('')}<div class="gsay${t.says.length ? '' : ' wait'}" dir="auto">${t.says.length ? pointed(t.says, t.notes, esc) : ''}</div></div>`).join('') : '<div class="gstart"><p>Ask what you would ask them: what they run, when, for whom.</p></div>'; const v = T.turns.at(-1)?.via; $('#gnote').textContent = v == 'rules' ? 'Simple mode: the AI is not answering right now, so replies are in English.' : v ? 'Answered by AI from what they wrote. It can be wrong: ask them before you rely on it.' : ''; };
   async function ask(text, voice) {
     text = String(text).trim().slice(0, 600); if (!text || busy) return; hush(); busy = true; if (voice) { V.aloud = true; $('#galoud').checked = true; } const t = { q: text, says: [], via: '' }; T.turns.push(t); q.value = ''; draw();
     const got = m => { if (m.t == 'say') { t.says.push(m.v); if (V.aloud) say(m); if (live()) draw(); } else if (m.t == 'notice') { (t.notes ||= []).push(m); if (live()) draw(); } else if (m.t == 'end') t.via = m.via; };

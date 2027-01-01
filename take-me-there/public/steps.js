@@ -39,7 +39,13 @@ export function aim(q, id) {
 const LIGHTS = /northern lights|aurora(?! australis)/;
 export const dark = (want, month) => !(want || []).some(w => LIGHTS.test(flat(w))) ? '' : !month ? 'Northern lights need dark nights, so go between late August and early April.' : month > 4 && month < 8 ? 'The nights are too light for northern lights then. Go between late August and early April.' : '';
 // How much of the trip answers what they came for, counted from the planner's own matches.
-export const fit = (plan, near = '') => { const w = (plan.ask.want || []).filter(x => flat(x) != flat(near)), S = plan.days.flatMap(d => d.slots); return w.length ? { w, n: S.filter(s => s.y?.some(y => w.some(x => flat(x) == flat(y)))).length, all: S.length } : null; };
+// An answer as points to scan: one sentence each, with the closing question on its own. One or two words of warning in a crisis are never cut up, so the page decides when to ask.
+export function points(says) {
+  const L = []; for (const s of says.join(' ').trim().split(/(?<=[.!?…]["'”’)]*)\s+|(?<=[。！？।॥])\s*/u)) { if (!s) continue; const b = L.at(-1); if (b && (/(?:^|[\s(])(?:St|Mt|Ft|Dr|Mr|Mrs|Ms|No|approx|vs|\p{Lu})\.$/u.test(b) || /^\p{Ll}/u.test(s))) L[L.length - 1] = b + ' ' + s; else L.push(s); }
+  const ask = L.length > 1 && /[?？؟]["'”’)]*$/.test(L.at(-1)) ? L.pop() : ''; return { L, ask };
+}
+export const pointed = (says, notes = [], f = x => x) => { const { L, ask } = points(says); return L.length < 2 || notes.some(n => /^(?:crisis|emergency|child)$/.test(n.k)) ? `<p>${says.map(f).join(' ')}</p>` : `<ul>${L.map(s => `<li>${f(s)}</li>`).join('')}</ul>${ask ? `<p>${f(ask)}</p>` : ''}`; };
+export const fit = (plan, near = '') => { const w = (plan.ask.want || []).filter(x => flat(x) != flat(near)), S = plan.days.flatMap(d => d.slots); return w.length ? { w, n: S.filter(s => s.y?.some(y => w.some(x => flat(x) == flat(y)))).length, all: S.length, none: w.filter(x => !S.some(s => s.y?.some(y => flat(y) == flat(x)))) } : null; };
 // Everything the page shows before a trip is drawn. `guess` holds what nobody said, so the page can mark it.
 export function review(text, r, b = budget(text)) {
   const s = r.said || {}, a = r.ask || {}, near = s.near && (String(text).match(new RegExp(s.near.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'))?.[0] || s.near), guess = [];
@@ -80,7 +86,7 @@ export function status(p, m) {
   if (m?.k == 'you') return { k: 'you', t: `You marked this booked, ${when(m.at)}` };
   if (m?.k == 'checked') return { k: 'checked', t: `Checked ${when(m.at)}${m.src ? ' on ' + m.src : ''}: ${m.t}. Not booked` };
   if (m?.k == 'link') return { k: 'link', t: `${m.t || 'Their page was opened'}, ${when(m.at)}. Not booked` };
-  if (reach(p)) return { k: 'open', t: 'Price and times not checked' }; return { k: 'idea', t: 'Suggested' };
+  if (reach(p)) return { k: 'open', t: 'Price and times not checked' }; return { k: 'idea', t: '' };
 }
 export const directions = (b, a) => `https://www.google.com/maps/dir/?api=1${a ? `&origin=${a.la},${a.lo}` : ''}&destination=${b.la},${b.lo}`;
 
